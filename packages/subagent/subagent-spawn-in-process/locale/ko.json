@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "subagent-spawn-in-process",
+    "description": "현재 프로세스에서 새로운 하위 에이전트를 생성하고 독립적인 작업을 수행합니다."
+  }
+}

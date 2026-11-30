@@ -64,6 +64,49 @@ export const en: Record<SubagentSettingsLocaleKey, string> = {
   subagentModelSelectionOff: 'Subagents use configured defaults or inherit the parent agent\'s model. Saved model choices are retained.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  overridden: '재정의됨',
+  reset: '기본값으로 재설정',
+  readOnly: '이 배포는 설정을 읽기 전용으로 저장합니다.',
+  unavailable: '이 플러그인은 로드되지 않았으므로 지금은 구성할 수 없습니다.',
+  save: '저장',
+  saving: '저장 중…',
+  saveFailed: '배포에서 이러한 값을 허용하지 않았습니다. 그것들은 당신이 정정하도록 남겨두었습니다.',
+  subagentTitle: '서브에이전트',
+  subagentDescription: '하위 에이전트 재귀 깊이, 개수 및 모델을 설정합니다.',
+  subagentLimitsTitle: '한계',
+  subagentMaxDepth: '최대 재귀 깊이',
+  subagentDepthHelpLabel: '최대 재귀 깊이에 대해',
+  subagentDepthHelp: '에이전트가 생성할 수 있는 하위 에이전트 수준 수를 제한합니다.',
+  subagentDepthZero: '하위 에이전트 비활성화',
+  subagentDepthOne: '주 에이전트만 하위 에이전트를 생성할 수 있습니다.',
+  subagentDepthOverride: '도구가 자체 최대 재귀 깊이를 정의하는 경우 해당 설정이 우선적으로 적용됩니다.',
+  subagentMaxActive: '하위 에이전트 병렬 처리 제한',
+  subagentCapacityHelpLabel: '하위 에이전트 병렬 처리 제한 정보',
+  subagentCapacityHelp: '모든 재귀 수준에서 동일한 기본 에이전트 아래에 있는 총 라이브 하위 에이전트입니다. 주 Agent는 제외됩니다. 한도에 도달하면 새 시작 요청이 거부됩니다.',
+  subagentDepthInvalid: '0 이상의 정수를 입력하세요.',
+  subagentCapacityInvalid: '1 이상의 정수를 입력하세요.',
+  subagentModelSelectionTitle: '모델 선택',
+  subagentDefaultModel: '기본 하위 에이전트 모델',
+  subagentDefaultModelInherit: '상위 에이전트와 동일',
+  subagentDefaultModelHint: '에이전트가 모델을 선택하지 않고 Subagent를 시작할 때 사용됩니다. 자체적으로 구성된 모델이 있는 위임 도구는 해당 모델을 유지합니다.',
+  subagentModelSelectionToggle: '에이전트가 하위 에이전트에 대한 모델을 선택할 수 있도록 허용',
+  subagentModelSelectionChoose: '활성화되면 에이전트는 아래 승인된 모델 중에서 각 하위 에이전트에 대한 공급자, 모델 및 추론 노력을 선택할 수 있습니다. 변경 사항은 모든 세션에 즉시 적용됩니다.',
+  subagentModelSelectionAllowed: '에이전트가 선택할 수 있는 모델',
+  subagentModelSelectionLoading: '모델 로드 중…',
+  subagentModelSelectionLoadFailed: '모델을 로드할 수 없습니다.',
+  subagentModelSelectionRetry: '재시도',
+  subagentModelSelectionPartial: '일부 모델 제공자를 로드할 수 없습니다. 저장된 선택 사항은 제거 가능한 상태로 유지됩니다.',
+  subagentModelSelectionUnavailable: '현재는 이용할 수 없습니다',
+  subagentModelSelectionUnavailableGroup: '저장되었으나 현재는 사용할 수 없습니다.',
+  subagentModelSelectionEmpty: '현재 모델을 광고하는 모델 제공자가 없습니다.',
+  subagentModelSelectionRequired: '저장하기 전에 하나 이상의 모델을 선택하세요.',
+  subagentModelSelectionConflict: '다른 곳에서 설정이 변경되었습니다. 초안을 삭제하고 다시 시도하세요.',
+  subagentModelSelectionOff: '하위 에이전트는 구성된 기본값을 사용하거나 상위 에이전트의 모델을 상속합니다. 저장된 모델 선택 사항은 유지됩니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Simplified Chinese copy. */
 export const zh: Record<SubagentSettingsLocaleKey, string> = {
   overridden: '已覆盖',

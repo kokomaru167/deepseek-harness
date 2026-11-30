@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "클로드 코드 후크",
+    "description": "Claude Code Hooks.json에서 후크를 실행하거나 하네스 차단 지점의 설정을 실행합니다."
+  }
+}

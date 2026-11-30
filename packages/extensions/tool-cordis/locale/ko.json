@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tool-cordis",
+    "description": "플러그인을 개발하기 전에 AI가 서버와 브라우저에서 사용 가능한 API를 쿼리하도록 합니다."
+  }
+}

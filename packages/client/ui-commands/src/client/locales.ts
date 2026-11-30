@@ -74,6 +74,39 @@ export const en = {
   'notice.attachmentsUnsupported': '/{command} does not accept attachments; remove them first',
 } satisfies Record<CommandKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'section.add': '추가',
+  'section.commands': '명령',
+  'label.goal': '골',
+  'label.plan': '계획',
+  'label.feedback': '피드백',
+  'label.compact': '콤팩트',
+  'label.permission': '허가',
+  'label.export': '내보내기',
+  'description.goal': '장기 실행 작업의 목표 설정 또는 보기',
+  'description.plan': '계획 모드 시작 또는 종료',
+  'description.feedback': '이 세션에 대한 피드백을 기록하세요',
+  'description.compact': '오래된 대화 기록을 압축',
+  'description.permission': '권한 사전 설정 전환(샌드박스 모드 + 승인 정책)',
+  'description.export': '이 세션 로그를 ZIP 아카이브로 다운로드하세요.',
+  'token.goal': builtinCommandTokens.en.goal,
+  'token.plan': builtinCommandTokens.en.plan,
+  'token.feedback': builtinCommandTokens.en.feedback,
+  'token.compact': builtinCommandTokens.en.compact,
+  'token.permission': builtinCommandTokens.en.permission,
+  'token.export': builtinCommandTokens.en.export,
+  'search.placeholder': '검색…',
+  'search.aria': '필터 옵션',
+  'status.loading': '옵션 로드 중…',
+  'status.applying': '신청 중…',
+  'status.empty': '옵션 없음',
+  'overlay.aria': '/{command} options',
+  'listbox.aria': '/{command} 일치',
+  'notice.attachmentsUnsupported': '/{command}는 첨부 파일을 허용하지 않습니다. 먼저 제거하세요',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'section.add': '追加',

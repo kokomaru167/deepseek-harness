@@ -47,6 +47,29 @@ export const en: Record<WorkflowRunKey, string> = {
   'status.interrupted': 'Interrupted',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'run.title': '{name}',
+  'run.members.one': '{count}명의 회원',
+  'run.members.other': '{count}명의 회원',
+  'run.empty': '멤버가 시작되지 않았습니다.',
+  'phase.unassigned': '무단계',
+  'phase.empty': '빈 단계 이름',
+  'statusCount.running': '{count}개 실행 중',
+  'statusCount.completed': '{count} 완료됨',
+  'statusCount.failed': '실패 {count}',
+  'statusCount.cancelled': '취소됨 {count}',
+  'statusCount.interrupted': '중단됨 {count}',
+  'member.empty': '빈 멤버 이름',
+  'member.open': 'Open {name}',
+  'status.running': '실행 중',
+  'status.completed': '완료',
+  'status.failed': '실패',
+  'status.cancelled': '취소됨',
+  'status.interrupted': '중단됨',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Union of this namespace's dictionary keys. */
 export type WorkflowRunKey = keyof typeof zh
 

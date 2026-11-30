@@ -27,6 +27,25 @@ export const en: Record<ShellSettingsLocaleKey, string> = {
   invalidNumber: 'Enter a number, or leave blank to use the default.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: '쉘',
+  description: '각 명령이 실행될 수 있는 시간과 출력할 수 있는 양을 제한합니다.',
+  timeoutMs: '명령 시간 초과(ms)',
+  timeoutMsHint: '하나의 명령이 종료되기 전에 실행될 수 있는 시간입니다.',
+  maxOutputBytes: '스트림당 출력 한도(바이트)',
+  maxOutputBytesHint: '이 이후의 출력은 손실되지 않고 임시 파일로 유출됩니다.',
+  overridden: '재정의됨',
+  reset: '기본값으로 재설정',
+  readOnly: '이 배포는 설정을 읽기 전용으로 저장합니다.',
+  unavailable: '이 플러그인은 로드되지 않았으므로 지금은 구성할 수 없습니다.',
+  save: '저장',
+  saving: '저장 중…',
+  saveFailed: '배포에서 이러한 값을 허용하지 않았습니다. 그것들은 당신이 정정하도록 남겨두었습니다.',
+  invalidNumber: '숫자를 입력하세요. 기본값을 사용하려면 공백으로 남겨두세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Simplified Chinese copy. */
 export const zh: Record<ShellSettingsLocaleKey, string> = {
   title: '终端',

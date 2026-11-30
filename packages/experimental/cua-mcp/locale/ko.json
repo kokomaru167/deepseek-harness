@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "컴퓨터는 MCP 서버를 사용합니다.",
+    "description": "cua-mcp 프로필의 Codex, Claude Code 및 기타 MCP 클라이언트에 컴퓨터 사용 제공: cua_run_code는 데스크톱 응용 프로그램에 대해 영구 프로그램을 실행하고 cua_reset은 해당 프로그램을 지웁니다."
+  }
+}

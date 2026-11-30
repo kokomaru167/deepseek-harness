@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "compaction-basic",
+    "description": "컨텍스트가 임계값에 도달하면 모델을 사용하여 역사적 내용을 요약합니다."
+  }
+}

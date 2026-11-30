@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "api-session-controller",
+    "description": "세션 읽기, 실행 제어 및 상태 업데이트 기능을 클라이언트에 제공합니다."
+  }
+}

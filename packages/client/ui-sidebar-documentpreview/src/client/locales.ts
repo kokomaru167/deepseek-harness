@@ -61,6 +61,33 @@ export const en = {
   retry: 'Retry',
 } satisfies Record<SidebarDocumentPreviewKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  loading: '문서 렌더링 중...',
+  loadMore: '더 불러오기',
+  changed: '파일이 변경되어 이전 내용이 표시됩니다.',
+  reloadNow: '리로드',
+  reload: '파일을 다시 읽어보세요',
+  autoRefresh: '자동 새로고침',
+  'autoRefresh.enable': '자동 새로고침 활성화',
+  'autoRefresh.disable': '자동 새로고침 비활성화',
+  'wrap.enable': '줄 바꿈 켜기',
+  'wrap.disable': '줄 바꿈 끄기',
+  'wrap.aria': '줄 바꿈',
+  openWith: '다음으로 열기',
+  'viewer.text': '일반 텍스트',
+  resourceUnavailable: '파일 리소스 서비스를 이용할 수 없습니다.',
+  rendererUnavailable: '{name} 미리보기를 사용할 수 없습니다.',
+  unsupportedFile: '이 파일 형식에 대해서는 아직 미리보기를 사용할 수 없습니다.',
+  'error.notFound': '파일을 찾을 수 없습니다. 이동되었거나 삭제되었을 수 있습니다.',
+  'error.tooLarge': '이 페이지는 {limit} 한도를 초과하여 읽을 수 없습니다.',
+  'error.notText': '이 파일 형식에 대해서는 아직 미리보기를 사용할 수 없습니다.',
+  'error.notRegularFile': '일반 파일이 아니며 표시할 내용이 없습니다.',
+  'error.unavailable': 'Read failed: {message}',
+  retry: '재시도',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'loading': 'ドキュメントをレンダリング中…',

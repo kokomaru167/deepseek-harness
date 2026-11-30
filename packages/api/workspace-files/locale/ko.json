@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "api-workspace-files",
+    "description": "작업 공간 파일 읽기, 디렉터리 목록 및 파일 정보 업데이트를 제공합니다."
+  }
+}

@@ -37,6 +37,43 @@ export const en = {
   statusFailed: 'Could not confirm this code’s status. It may still work; retry or cancel it.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  ...pairing.en,
+  title: '원격 연결',
+  qrTitle: 'QR코드 로그인',
+  addressTitle: '액세스 주소',
+  addressDescription: '아래 방법을 사용하여 다른 장치에서 DeepSeek Harness에 로그인하세요.',
+  copyLink: '링크 복사',
+  linkWarningTitle: '이 로그인 링크를 비공개로 유지하세요',
+  linkWarning: '이 링크에는 로그인 자격 증명이 포함되어 있습니다. 이 주소에 접근할 수 있는 사람은 누구나 이 주소를 사용하여 로그인할 수 있습니다. 자신의 장치에만 보내십시오. 공개적으로 공유하지 마세요. 서버를 다시 시작하면 링크가 무효화됩니다.',
+  linkCopied: '링크 복사됨',
+  copyFailed: '로그인 링크를 복사할 수 없습니다. 클립보드 권한을 확인하고 다시 시도하세요.',
+  generate: 'QR코드 생성',
+  regenerate: '재생성',
+  cancel: '취소',
+  retry: '다시 시도해보세요',
+  qr: '일회용 로그인 QR 코드',
+  warningTitle: '이 코드를 비공개로 유지하세요',
+  warning: '이 코드가 있는 사람은 코드가 사용되거나 만료될 때까지 로그인할 수 있습니다. 비공개로 유지하세요.',
+  httpWarning: 'HTTP는 암호화 없이 로그인 자격 증명을 보냅니다. 신뢰할 수 있는 네트워크에서만 사용하세요.',
+  expires: 'Expires in {seconds}s',
+  used: '사용된 코드입니다. 로그인을 확인하려면 휴대전화를 확인하세요.',
+  expired: '이 코드는 만료되었습니다. 로그인하려면 새 계정을 만드세요.',
+  replaced: '이 코드를 다른 코드로 대체했습니다. 계속하려면 새 코드를 만드세요.',
+  loading: '원격 연결 로드 중',
+  creating: '로그인 코드 생성',
+  cancelling: '로그인 코드 취소 중',
+  /** Additional lines in this notice appear as numbered steps. */
+  'unreachable-host': '이 주소는 다른 기기에서 로그인하는 데 사용할 수 없습니다. LAN 주소나 이미 구성된 공용 또는 VPN 주소 등 연결 가능한 주소를 구성합니다.',
+  'untrusted-host': '로그인 방법을 사용하기 전에 호스트의 신뢰할 수 있는 호스트에서 이 주소를 허용합니다.',
+  loadFailed: '원격 연결 설정을 로드할 수 없습니다. 다시 시도해 보세요.',
+  createFailed: '코드 생성을 확인할 수 없습니다. 코드는 여전히 유효할 수 있습니다. 새로 만들면 교체됩니다.',
+  cancelFailed: '취소를 확인할 수 없습니다. 이 코드는 여전히 작동할 수 있습니다. 다시 취소해 보세요.',
+  statusFailed: '이 코드의 상태를 확인할 수 없습니다. 여전히 작동할 수 있습니다. 다시 시도하거나 취소하세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Typed keys for all panel content and accessible names. */
 export type RemoteConnectionLocaleKey = keyof typeof en
 

@@ -1,5 +1,9 @@
 /** Close-control copy owned by account notifications; notification content is server-localized. */
 export const en = { close: 'Close' }
+
+/** Korean feature dictionary. */
+export const ko = { close: '닫기' } satisfies Record<keyof typeof en, string>
+
 /** Chinese notification controls. */
 export const zh = { close: '关闭' }
 /** Japanese notification controls. */

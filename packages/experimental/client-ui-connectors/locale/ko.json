@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "커넥터",
+    "description": "공식 커넥터를 보고, 설치하고, 열 수 있도록 플러그인에 커넥터 탭을 추가합니다.",
+    "detail": "docs/DETAIL.md"
+  }
+}

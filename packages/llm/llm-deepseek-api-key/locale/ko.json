@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "llm-deepseek-api-key",
+    "description": "API 키를 사용하여 DeepSeek 모델 서비스에 연결합니다."
+  }
+}

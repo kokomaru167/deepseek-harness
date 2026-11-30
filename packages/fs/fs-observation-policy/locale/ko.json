@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "fs-observation-policy",
+    "description": "파일을 편집하기 전에 AI가 파일을 읽고 파일이 변경되면 내용을 다시 확인하도록 요구합니다."
+  }
+}

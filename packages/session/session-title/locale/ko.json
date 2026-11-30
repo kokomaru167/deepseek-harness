@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-title",
+    "description": "세션 제목을 저장하고 읽고 제목 생성 방법을 관리합니다."
+  }
+}

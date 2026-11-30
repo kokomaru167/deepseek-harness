@@ -61,6 +61,37 @@ export const en = {
   'address.unknown': 'The page navigated; this carrier cannot read its new URL.',
 } satisfies Record<SidebarBrowserKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'type.label': '브라우저',
+  'guide.title': '브라우저',
+  'guide.description': '웹페이지 탐색',
+  'shortcut.noSession': '먼저 세션을 열어주세요',
+  'address.placeholder': 'HTTP(S) 주소를 입력하세요',
+  'address.changed': 'URL이 변경되었습니다.',
+  back: '뒤로',
+  forward: '앞으로',
+  reload: '리로드',
+  go: '고',
+  external: '시스템 브라우저에서 열기',
+  'sandbox.disable': '샌드박스 제한 비활성화',
+  'sandbox.enable': '샌드박스 제한사항 복원',
+  'sandbox.warning': '샌드박스 제한이 비활성화됩니다. 페이지에서는 최상위 앱을 탐색하고 다운로드, 모달 대화 상자 및 입력 잠금을 사용할 수 있습니다.',
+  start: '탐색을 시작하려면 HTTP(S) 주소를 입력하세요.',
+  loading: '오프닝…',
+  'restore.previous': '이전에 열림',
+  'restore.action': '복원 페이지',
+  'error.empty': '주소를 입력하세요.',
+  'error.invalid': '해당 주소가 잘못되었거나 너무 깁니다.',
+  'error.protocol': 'HTTP 및 HTTPS 주소만 지원됩니다. 로컬 파일에는 문서 미리보기를 사용하세요.',
+  'error.credentials': '주소에는 사용자 이름이나 비밀번호가 포함될 수 없습니다.',
+  'error.application-origin': '내장된 브라우저가 DSH 애플리케이션 자체를 열 수 없습니다.',
+  'load.failed': '페이지를 로드할 수 없습니다. 다시 로드하거나 시스템 브라우저에서 엽니다.',
+  'load.failed.detail': '페이지 로드 실패({code}): {description}',
+  'address.unknown': '페이지가 탐색되었습니다. 이 운송업체는 새 URL을 읽을 수 없습니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Sidebar Browser labels, navigation controls, and failures. */

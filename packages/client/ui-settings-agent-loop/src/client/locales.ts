@@ -24,6 +24,23 @@ export const en: Record<AgentLoopSettingsLocaleKey, string> = {
   invalidNumber: 'Enter a number, or leave blank to use the default.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: '에이전트 루프',
+  description: '에이전트가 도구 호출을 전달하는 방법을 제어합니다.',
+  maxParallel: '병렬 도구 호출',
+  maxParallelHint: '한 단계 내에서 동시에 실행되는 병렬 안전 호출의 상한입니다.',
+  overridden: '재정의됨',
+  reset: '기본값으로 재설정',
+  readOnly: '이 배포는 설정을 읽기 전용으로 저장합니다.',
+  unavailable: '이 플러그인은 로드되지 않았으므로 지금은 구성할 수 없습니다.',
+  save: '저장',
+  saving: '저장 중…',
+  saveFailed: '배포에서 이러한 값을 허용하지 않았습니다. 그것들은 당신이 정정하도록 남겨두었습니다.',
+  invalidNumber: '숫자를 입력하세요. 기본값을 사용하려면 공백으로 남겨두세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Simplified Chinese copy. */
 export const zh: Record<AgentLoopSettingsLocaleKey, string> = {
   title: 'Agent 循环',

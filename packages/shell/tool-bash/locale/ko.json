@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tool-bash",
+    "description": "AI가 Bash 명령을 실행하고 구성에 따라 백그라운드 작업 및 권한 애플리케이션을 관리하도록 합니다."
+  }
+}

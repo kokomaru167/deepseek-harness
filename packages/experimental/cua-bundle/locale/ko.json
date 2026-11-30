@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "컴퓨터 사용",
+    "description": "에이전트가 컴퓨터의 애플리케이션을 직접 제어할 수 있도록 허용합니다.",
+    "detail": "docs/DETAIL.md"
+  }
+}

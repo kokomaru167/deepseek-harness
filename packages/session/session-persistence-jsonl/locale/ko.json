@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-persistence-jsonl",
+    "description": "후속 복구 및 읽기를 위해 세션 로그를 로컬 JSONL 파일로 저장합니다."
+  }
+}

@@ -6,6 +6,15 @@ export const en = {
   failed: 'Could not save preference',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: '공식 모델 API 사용 시 세션 로그 업로드',
+  description: 'DeepSeek 모델 및 제품 개선에 도움을 주세요.',
+  saved: '환경설정이 저장되었습니다',
+  failed: '환경설정을 저장할 수 없습니다',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Chinese preference copy. */
 export const zh: Record<keyof typeof en, string> = {
   title: '在使用官方模型 API 时上传 Session Log',

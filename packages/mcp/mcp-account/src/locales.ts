@@ -60,6 +60,35 @@ const en: Record<McpAccountKey, string> = {
   'badge.connecting': 'Connecting',
 }
 
+/** Korean feature dictionary. */
+const ko = {
+  'status.checking': '연결 확인 중',
+  'status.disconnected': '연결되지 않음',
+  'status.waiting-browser': '브라우저에서 확인을 기다리는 중',
+  'status.authorizing': '연결 중',
+  'status.connecting': '연결 중',
+  'status.connected': '연결됨',
+  'status.reconnect': '재연결 필요',
+  'status.unavailable': '지금은 연결할 수 없습니다',
+  'detail.reconnect.expired': '인증이 만료되었습니다. 다시 연결하세요.',
+  'detail.reconnect.binding': '인증이 더 이상 현재 설정과 일치하지 않습니다. 다시 연결하세요.',
+  'detail.unavailable': '기존 인증이 유지됩니다. 나중에 다시 시도하세요.',
+  hostBrowser: 'DSH를 실행하는 컴퓨터의 브라우저에서 인증이 완료되어야 합니다.',
+  failed: '인증이 완료되지 않았습니다. 다시 시도해 보세요.',
+  'action.reconnect': '다시 연결',
+  'action.open': '인증 페이지 열기',
+  'action.cancel': '취소',
+  'action.signOut': '로그아웃',
+  'action.reauthorize': '다시 인증',
+  'action.retry': '재시도',
+  'badge.connected': '연결됨',
+  'badge.disconnected': '연결되지 않음',
+  'badge.reconnect': '재연결',
+  'badge.unavailable': '사용할 수 없음',
+  'badge.connecting': '연결 중',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 const ja: Record<McpAccountKey, string> = {
   'status.checking': '接続を確認中',
@@ -234,5 +263,5 @@ const pt: Record<McpAccountKey, string> = {
  * @returns the text each browser resolves in its active language.
  */
 export function text(key: McpAccountKey): LocalizedText {
-  return { en: en[key], zh: zh[key], ja: ja[key], es: es[key], fr: fr[key], de: de[key], ru: ru[key], pt: pt[key] }
+  return { en: en[key], zh: zh[key], ja: ja[key], es: es[key], fr: fr[key], de: de[key], ru: ru[key], pt: pt[key], ko: ko[key] }
 }

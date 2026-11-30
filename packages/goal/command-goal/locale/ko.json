@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "command-goal",
+    "description": "사용자 명령을 통해 현재 세션 대상을 설정하고 관리합니다."
+  }
+}

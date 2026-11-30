@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "코덱스 후크",
+    "description": "하네스 차단 지점에서 Codex Hooks.json의 후크를 실행합니다."
+  }
+}

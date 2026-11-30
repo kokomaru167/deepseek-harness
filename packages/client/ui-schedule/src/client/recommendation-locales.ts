@@ -37,6 +37,44 @@ export const recommendationEn = {
   'recommend.workout.prompt': 'Create an automation task named "Weekly workout plan": every Sunday at 20:00, plan my workouts for next week around my goals and the days I can train, without asking me anything when it runs. Before creating it, ask me about my goals, how many days a week I can train, which days I am free, and where I train.',
 } as const
 
+/** Korean feature dictionary. */
+export const recommendationKo = {
+  'recommend.heading': '추천',
+  'recommend.dailyBrief.title': '일일 브리핑',
+  'recommend.dailyBrief.description': '작업공간의 최근 변화와 후속 조치가 필요한 사항, 오늘 가장 먼저 해야 할 일.',
+  'recommend.dailyBrief.schedule': '평일 9시',
+  'recommend.dailyBrief.prompt': '"일일 요약"이라는 자동화 작업을 만듭니다. 매주 평일 9시에 현재 작업 공간의 지난 24시간 변경 사항을 검토하고 후속 조치가 필요한 사항과 오늘 가장 먼저 해야 할 일을 나열합니다. 작업 영역이 코드 저장소인 경우 새 커밋, 검토 대기 중인 끌어오기 요청 및 실패한 CI도 처리합니다.',
+  'recommend.weeklyReview.title': '주간 리뷰',
+  'recommend.weeklyReview.description': '이번 주 작업 공간에서의 작업, 막바지 끝, 다음 주에 가장 먼저 해야 할 일.',
+  'recommend.weeklyReview.schedule': '금요일 16:00',
+  'recommend.weeklyReview.prompt': '"주간 검토"라는 자동화 작업을 만듭니다. 매주 금요일 16:00에 이번 주에 현재 작업 공간에서 수행한 작업을 검토하고 아직 완료되지 않은 작업과 다음 주에 먼저 해야 할 작업을 나열합니다. 작업 공간이 코드 저장소인 경우 이번 주에 내 커밋과 이번 주에 병합되었거나 아직 열려 있는 내가 열었던 끌어오기 요청만 살펴보세요. 여기에만 요약하세요. 작업 공간에서 파일을 변경하지 마십시오.',
+  'recommend.issueScan.title': '이슈 스캔',
+  'recommend.issueScan.description': '새로운 문제를 버그, 요청, 질문으로 분류하고 중복된 문제와 답변이 필요한 문제에 플래그를 지정합니다.',
+  'recommend.issueScan.schedule': '평일 10시',
+  'recommend.issueScan.prompt': '"이슈 스캔"이라는 자동화 작업을 만듭니다. 매주 평일 10시에 현재 작업 공간 저장소의 새 이슈를 스캔하고 이를 버그, 요청, 질문으로 분류하고 중복 항목과 답장이 필요한 항목에 플래그를 지정합니다. 여기에만 요약하세요. GitHub에 답장하지 마세요.',
+  'recommend.pluginCompat.title': '플러그인 호환성 확인',
+  'recommend.pluginCompat.description': '새로운 DSH 버전이 출시되면 설치된 플러그인과 자체 제작된 플러그인에 변경이 필요한지 확인하세요.',
+  'recommend.pluginCompat.schedule': '매일 10:00',
+  'recommend.pluginCompat.prompt': '"플러그인 호환성 확인"이라는 자동화 작업을 만듭니다. 매일 10시에 새 DSH 버전을 사용할 수 있는지 확인합니다. 그렇다면 업그레이드 가이드를 읽고, 내가 설치한 각 비공식 또는 자체 제작 플러그인이 영향을 받는지 확인하고, 변경할 내용과 방법을 나열하세요.',
+  'recommend.topicTracking.title': '주제 및 논문 추적',
+  'recommend.topicTracking.description': '선택한 주제에 관한 뉴스와 새로운 arXiv 논문을 검색하고 핵심 사항을 나열하세요.',
+  'recommend.topicTracking.schedule': '매일 9:00',
+  'recommend.topicTracking.prompt': '"주제 및 문서 추적"이라는 자동화 작업을 만듭니다. 매일 9시에 내가 팔로우하는 주제에 대한 새 기사와 arXiv 논문을 검색하고 각각에 대한 몇 가지 핵심 사항을 나열합니다. 만들기 전에 주제, 키워드, 출처를 물어보세요.',
+  'recommend.branchCleanup.title': '분기 및 작업 트리 정리',
+  'recommend.branchCleanup.description': '풀 요청이 병합되거나 닫힌 로컬 브랜치 및 작업 트리를 나열하고 확인 후 삭제합니다.',
+  'recommend.branchCleanup.schedule': '금요일 17:00',
+  'recommend.branchCleanup.prompt': '"분기 및 작업 트리 정리"라는 자동화 작업을 생성합니다. 매주 금요일 17:00에 풀 요청이 병합되거나 닫힌 현재 작업 공간의 로컬 분기 및 작업 트리를 나열하고 확인한 후에만 삭제합니다.',
+  'recommend.weather.title': '날씨와 여행',
+  'recommend.weather.description': '오늘과 앞으로 3일 동안의 날씨, 우산이나 따뜻한 옷이 필요할 때를 메모합니다.',
+  'recommend.weather.schedule': '매일 7:30',
+  'recommend.weather.prompt': '"날씨 및 여행"이라는 자동화 작업을 만듭니다. 매일 7시 30분에 오늘과 앞으로 3일 동안 내가 사는 도시의 날씨를 알려주고 언제 우산을 가져와야 하는지, 따뜻하게 옷을 입어야 하는지, 여행에 방해가 될지 알려줍니다. 도시를 만들기 전에 내 도시를 물어보세요.',
+  'recommend.workout.title': '주간 운동 계획',
+  'recommend.workout.description': '목표와 훈련 요일을 중심으로 다음 주 운동을 계획하세요.',
+  'recommend.workout.schedule': '일요일 20:00',
+  'recommend.workout.prompt': '"주간 운동 계획"이라는 자동화 작업을 만듭니다. 매주 일요일 20:00에 실행 시 아무 것도 묻지 않고 목표와 훈련할 수 있는 날짜를 중심으로 다음 주 운동을 계획합니다. 그것을 만들기 전에 내 목표, 일주일에 며칠 동안 훈련할 수 있는지, 자유로운 날은 언제인지, 어디서 훈련하는지 물어보세요.',
+} satisfies Record<keyof typeof recommendationEn, string>
+
+
 /** Simplified Chinese recommendation copy. */
 export const recommendationZh: Record<keyof typeof recommendationEn, string> = {
   'recommend.heading': '推荐',

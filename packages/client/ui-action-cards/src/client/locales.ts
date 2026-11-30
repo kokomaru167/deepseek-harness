@@ -11,6 +11,20 @@ export const en = {
   'settings.error': 'Could not save. Please try again.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  expandBrief: '더보기', collapseBrief: '간략히 표시',
+  dismiss: '지금은 아니야', dismissed: '해산',
+  unavailable: '이 작업을 수행할 수 없습니다. 플러그인에서 플러그인을 확인하세요.',
+  transport: '결과를 확인할 수 없습니다. 다시 시도하기 전에 카드를 다시 연결하고 확인하세요.',
+  'settings.title': '맞춤형 추천',
+  'settings.description': 'DSH에서 원하는 내용에 대한 답변 아래에 추천 카드를 표시합니다.',
+  'settings.details': '보관할 수 있는 페이지나 작은 도구를 원할 경우 생성을 클릭한 후 백그라운드에 구축된 새로운 개인화된 페이지를 제안합니다. 이 앱에서 어떤 작업을 수행하는 방법을 묻거나 기능이 누락되었다고 말하면 해당 기능을 제공하는 내장 플러그인을 권장하며 활성화를 클릭하면 활성화됩니다.',
+  'settings.detailsLabel': '맞춤형 추천에 대하여',
+  'settings.error': '저장할 수 없습니다. 다시 시도해 주세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Keys shared by every dictionary. */
 export type ActionCardKey = keyof typeof en
 

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-stats",
+    "description": "세션의 상호 작용 수, 시간 소비 등의 통계 정보를 요약합니다."
+  }
+}

@@ -42,6 +42,50 @@ export const en = {
   failed: 'Could not update permissions: {message}', queryFailed: 'Could not check system permissions: {message}',
   queryFailedHint: 'Try disabling and re-enabling this plugin, or restarting DeepSeek Harness. If the issue persists, check whether security software blocked the helper or reinstall DeepSeek Harness.',
 }
+
+/** Korean feature dictionary. */
+export const ko = {
+  previewNoticeTitle: '실험적인 기능',
+  previewNotice: '컴퓨터 사용은 실험적이므로 결과가 보장되지 않습니다. 상담원이 잘못된 버튼을 클릭하거나 잘못된 창을 입력했을 수도 있습니다. 중요한 환경이나 프로덕션 환경에서는 주의하십시오.',
+  ptcRecommendation: '에이전트가 동일한 프로그램에서 앱을 작동하고 다른 도구를 호출할 수 있도록 PTC 모드를 사용하는 것이 좋습니다. 설정 → 에이전트 사전 설정에서 기본값으로 설정할 수 있습니다.',
+  providerLookupFailed: '컴퓨터 사용 제공자를 식별할 수 없습니다: {message}',
+  approvalRisks: '위험',
+  approvalRiskTitle: '컴퓨터 사용 위험',
+  approvalRiskNotice: '상담원은 승인된 앱에만 접근할 수 있으며, 백그라운드에서 읽고 제어할 수 있습니다.\n⏎ 온라인 게임, 메시징 앱 및 기타 앱은 자동화를 제한할 수 있습니다. 해당 규칙을 위반하면 해당 앱이 있는 계정이 정지되거나 금지될 수 있습니다.\n⏎ 모든 책임은 본인에게 있습니다. 언제든지 자동 제어를 중지하려면 DeepSeek Harness에서 중지를 누르세요.',
+  title: '시스템 권한',
+  permissionsIntro: '컴퓨터를 사용하려면 다음 시스템 권한이 필요합니다.',
+  applicationsTitle: '컴퓨터 사용이 액세스할 수 있는 애플리케이션을 관리합니다.',
+  windowsSetupTitle: '데스크탑 환경 확인',
+  windowsSetupBody: '데스크탑이 잠겨 있습니다. 잠금을 해제하고 다시 시도해 보세요.',
+  windowsSessionUnknownTitle: '데스크톱 세션을 사용할 수 없습니다.',
+  windowsSessionUnknown: '사용 가능한 데스크탑을 검색할 수 없습니다. 로그인된 데스크톱 세션에서 DeepSeek Harness를 실행하고 다시 시도하세요.',
+  windowsLockedTitle: '데스크탑이 잠겼습니다.',
+  windowsLockedBody: '상담원이 앱을 보고 작동할 수 있도록 데스크톱을 잠금 해제합니다.',
+  windowsCaptureUnavailableTitle: '윈도우 스크린샷을 볼 수 없습니다',
+  windowsCaptureUnavailable: '이 데스크톱 환경은 창 캡처를 지원하지 않습니다. OS 버전과 그래픽 드라이버를 확인한 후 다시 시도하세요.',
+  windowsCaptureUnavailableNotice: '이 환경에서는 창 캡쳐를 할 수 없습니다. OS 버전과 그래픽 드라이버를 확인하거나 업데이트한 후 다시 시도하세요. DeepSeek Harness는 제한된 기능으로 접근성을 통해 앱을 계속 작동할 수 있습니다.',
+  windowsHelperFailed: '컴퓨터 사용 도우미에 연결할 수 없습니다: {message}',
+  windowsInstructions: '사용 중에는 데스크탑을 잠금 해제 상태로 유지하세요. 일부 작업에서는 대상 앱을 앞으로 가져와야 합니다.',
+  standardPrivileges: '현재 표준 사용자 권한으로 실행 중입니다. 더 높은 권한(예: 관리자)으로 실행되는 앱은 제어가 불가능할 수 있습니다.',
+  setupTitle: '사용 전 컴퓨터 사용 설정',
+  setupBody: '컴퓨터 사용이 활성화되어 있으며 실행하려면 접근성 및 화면 녹화 권한이 필요합니다. 플러그인 세부정보를 열어 설정을 완료하세요.',
+  setupQueryFailed: '컴퓨터 사용이 활성화되어 있으나 시스템 권한을 확인할 수 없습니다. 플러그인 세부정보를 열어 오류를 확인한 후 다시 시도하세요.',
+  openSetup: '설정 열기', later: '나중에', close: '닫기',
+  accessibility: '접근성', screenRecording: '화면 녹화',
+  accessibilityUse: '인터페이스 내용을 읽고 클릭하고 입력합니다.', screenRecordingUse: '선택한 애플리케이션 창을 캡처합니다.',
+  accessibilityPermission: '{application}이 인터페이스 콘텐츠를 읽고, 클릭하고, 입력할 수 있도록 허용합니다.',
+  screenRecordingPermission: '{application}이 선택한 애플리케이션 창을 캡처하도록 허용합니다.',
+  granted: '허용됨', unknown: '알 수 없음', request: '권한 요청', settings: '시스템 설정 열기', retry: '재시도',
+  allowedApps: '항상 허용되는 애플리케이션',
+  blockedApps: '신청 불가', retryApproval: '다시 요청 허용',
+  retryAllowed: '다음 애플리케이션 선택에서 다시 묻습니다. 액세스 권한이 부여되지 않았습니다.',
+  noApps: '항상 허용되거나 차단되는 애플리케이션이 없습니다.',
+  revoke: '취소', revoked: '애플리케이션 접근 권한이 취소되었습니다.', requested: '시스템 설정 하단의 안내를 따르세요.', opened: '시스템 설정 열림',
+  applicationsFailed: '애플리케이션 액세스를 로드할 수 없습니다: {message}', iconsFailed: '애플리케이션 아이콘을 로드할 수 없습니다: {message}',
+  failed: '권한을 업데이트할 수 없습니다: {message}', queryFailed: '시스템 권한을 확인할 수 없습니다: {message}',
+  queryFailedHint: '이 플러그인을 비활성화했다가 다시 활성화하거나 DeepSeek Harness를 다시 시작해 보세요. 문제가 지속되면 보안 소프트웨어가 도우미를 차단했는지 확인하거나 DeepSeek Harness를 다시 설치하세요.',
+} satisfies Record<keyof typeof en, string>
+
 /** Keys shared by all supported locale dictionaries. */
 export type CuaPermissionLocaleKey = keyof typeof en
 /** Chinese permission-page dictionary. */

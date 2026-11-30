@@ -43,6 +43,27 @@ export const en = {
   'chip.exitFailed': 'Failed to exit plan mode',
 } satisfies Record<PlanKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'chip.label': '계획',
+  'preview.title': '계획',
+  'preview.document': '계획 · 마크다운',
+  'preview.action': '오픈',
+  'preview.open': '사이드바에 계획 열기',
+  'preview.full': '전체 계획 보기',
+  'preview.openNamed': '개방형 계획: {title}',
+  'preview.loading': '계획 로드 중…',
+  'preview.failed': '계획을 로드할 수 없습니다',
+  'preview.invalidAddress': '잘못된 계획 주소',
+  'preview.notFound': '이 계획은 발견되지 않았습니다',
+  'preview.unavailable': '계획 미리보기를 사용할 수 없습니다.',
+  'preview.expired': '이 임시 계획 미리보기가 만료되었습니다. 보류 중인 검토 카드에서 다시 엽니다.',
+  'chip.on.aria': '계획 모드 켜짐, 누르면 꺼짐',
+  'chip.on.title': '계획 모드 켜기 - 끄려면 클릭하세요(/plan off)',
+  'chip.exitFailed': '계획 모드를 종료하지 못했습니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'chip.label': '計画',

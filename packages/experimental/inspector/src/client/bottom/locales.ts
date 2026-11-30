@@ -16,6 +16,16 @@ export const en: Record<keyof typeof zh, string> = {
   frameTitle: 'NodeJS inspector',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: 'NodeJS 검사기',
+  toggle: 'NodeJS 검사기 전환',
+  close: '축소',
+  resize: 'NodeJS 검사기 패널 크기 조정',
+  frameTitle: 'NodeJS 검사기',
+} satisfies Record<keyof typeof en, string>
+
+
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Shared Inspector frontend copy. */

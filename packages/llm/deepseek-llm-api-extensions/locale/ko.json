@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "deepseek-llm-api-extensions",
+    "description": "다른 플러그인이 DeepSeek 모델에 확장 필드 추가를 요청할 수 있도록 허용합니다."
+  }
+}

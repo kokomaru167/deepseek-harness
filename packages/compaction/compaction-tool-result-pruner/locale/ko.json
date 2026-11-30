@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "compaction-tool-result-pruner",
+    "description": "컨텍스트 압력이 높을 때 지나치게 긴 도구 출력을 간소화하고 첫 번째와 마지막 콘텐츠를 유지합니다."
+  }
+}

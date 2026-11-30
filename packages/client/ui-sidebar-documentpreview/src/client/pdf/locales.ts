@@ -1,4 +1,4 @@
-import { zoomEn, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh } from '../zoom/locales.ts'
+import { zoomEn, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh, zoomKo } from '../zoom/locales.ts'
 
 /** Copy owned by the PDF renderer. */
 export const zh = {
@@ -30,6 +30,21 @@ export const en = {
   unsupported: 'PDF preview requires the complete file contents.',
   retry: 'Retry',
 } satisfies Record<PdfLocaleKey, string>
+
+/** Korean feature dictionary. */
+export const ko = {
+  ...zoomKo,
+  title: 'PDF',
+  pageImage: 'PDF page {page}',
+  loading: '문서 렌더링 중...',
+  rendering: '렌더링 페이지…',
+  failed: 'Cannot display PDF: {message}',
+  password: '이 PDF에는 비밀번호가 필요합니다. 비밀번호로 보호된 미리보기는 지원되지 않습니다.',
+  workerFailed: 'PDF 렌더링 프로세스를 계속할 수 없습니다. 다시 시도해 주세요.',
+  unsupported: 'PDF 미리보기에는 전체 파일 내용이 필요합니다.',
+  retry: '재시도',
+} satisfies Record<keyof typeof en, string>
+
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {

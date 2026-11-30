@@ -76,6 +76,42 @@ export const en = {
   'error.unknown': 'Import failed: {message}',
 } satisfies Record<DeepseekChatImportKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'action.label': 'DeepSeek 채팅 가져오기',
+  'dialog.title': 'DeepSeek 채팅 기록 가져오기',
+  'dialog.description': 'DeepSeek 웹사이트(deepseek_data-*.zip)에서 내보낸 ZIP 파일과 세션을 수신하는 작업 공간을 선택합니다.',
+  'dialog.file': '파일 내보내기',
+  'dialog.chooseFile': '파일 선택…',
+  'dialog.changeFile': '변화',
+  'dialog.workspace': '작업공간',
+  'dialog.chooseWorkspace': '작업공간 선택',
+  'dialog.cancel': '취소',
+  'dialog.close': '닫기',
+  'dialog.import': '가져오기',
+  'dialog.importing': '가져오는 중…',
+  'dialog.importingCount': '{done}/{total} 가져오기',
+  'dialog.uploading': '{percent}% 업로드 중',
+  'dialog.done': '완료',
+  'result.imported.one': '{count} 세션을 {name} 작업공간으로 가져왔습니다.',
+  'result.imported.other': '{count}개의 세션을 {name} 작업공간으로 가져왔습니다.',
+  'result.omitted.one': '{count}개의 이전 대화가 가져오기 제한을 초과하여 가져오지 못했습니다.',
+  'result.omitted.other': '{count}개의 이전 대화가 가져오기 제한을 초과하여 가져오지 못했습니다.',
+  'result.skipped.one': '{count}개의 대화를 가져올 수 없습니다.',
+  'result.skipped.other': '{count}개의 대화를 가져올 수 없습니다.',
+  'error.missing-manifest': '이것은 DeepSeek 내보내기가 아닙니다. 매니페스트.json이 없습니다.',
+  'error.missing-index': 'DeepSeek 내보내기가 아닙니다. chat_session_index.json이 없거나 읽을 수 없습니다.',
+  'error.unsupported-version': '이 내보내기 형식 버전은 지원되지 않습니다.',
+  'error.unreadable-archive': '파일이 읽을 수 있는 ZIP 아카이브가 아닙니다.',
+  'error.no-conversations': '내보내기에 가져올 수 있는 대화가 없습니다.',
+  'error.too-large': '파일이 너무 큽니다. 한도는 {limit}입니다.',
+  'error.workspace-not-found': '선택한 작업공간이 더 이상 존재하지 않습니다. 다른 것을 선택하세요.',
+  'error.busy': '또 다른 가져오기가 실행 중입니다. 나중에 다시 시도하세요.',
+  'error.upload-failed': 'Upload failed: {message}',
+  'error.unknown': 'Import failed: {message}',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary, checked complete against the zh key set. */
 export const ja = {
   'action.label': 'DeepSeek のチャットをインポート',

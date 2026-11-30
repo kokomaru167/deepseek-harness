@@ -63,6 +63,28 @@ export const en = {
   'time.years': '{n}y',
 } satisfies Record<ReferenceKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'menu.addToChat': '채팅에 추가',
+  'menu.addToChatFailed': '파일을 추가할 수 없습니다. 채팅으로 돌아가서 다시 시도하세요.',
+  'section.files': '파일 및 폴더',
+  'section.subagents': '서브에이전트',
+  'section.sessions': '세션',
+  'candidate.noCwd': '(cwd 없음)',
+  'crumb.root': '작업공간',
+  'fileOpen.title': '파일을 열 수 없습니다',
+  'fileOpen.failed': '\'{path}\'을(를) 열 수 없습니다. 다시 시도하거나 이 메시지를 닫으세요.',
+  'fileOpen.close': '닫기',
+  'fileOpen.retry': '재시도',
+  'time.now': '지금',
+  'time.minutes': '{n}분',
+  'time.hours': '{n}h',
+  'time.days': '{n}d',
+  'time.months': '{n}월',
+  'time.years': '{n}y',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'menu.addToChat': 'チャットに追加',

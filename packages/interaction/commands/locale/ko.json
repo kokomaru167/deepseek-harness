@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "commands",
+    "description": "플러그인에서 제공하는 사용자 명령어를 등록하고 관리합니다."
+  }
+}

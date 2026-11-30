@@ -5,6 +5,12 @@ export const en = {
   escalation: (mode: string, justification: string): string => `Allow this operation with ${mode} permissions: ${justification}`,
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  escalation: (mode: string, justification: string): string => `이 작업에 ${mode} 권한을 허용할까요? ${justification}`,
+} satisfies typeof en
+
+
 /** Chinese escalation messages. */
 export const zh = {
   escalation: (mode: string, justification: string): string => `允许本次操作使用 ${mode} 权限：${justification}`,
@@ -46,7 +52,7 @@ export const pt = {
  * @param justification - raw model justification, preserved in every translation.
  * @returns localized approval text.
  */
-export function escalationDisplayReason(mode: string, justification: string): Record<'en' | 'zh' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string> {
+export function escalationDisplayReason(mode: string, justification: string): Record<'en' | 'zh' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt' | 'ko', string> {
   return {
     en: en.escalation(mode, justification),
     zh: zh.escalation(mode, justification),
@@ -56,5 +62,6 @@ export function escalationDisplayReason(mode: string, justification: string): Re
     de: de.escalation(mode, justification),
     ru: ru.escalation(mode, justification),
     pt: pt.escalation(mode, justification),
+    ko: ko.escalation(mode, justification),
   }
 }

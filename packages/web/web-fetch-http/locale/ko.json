@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "web-fetch-http",
+    "description": "로그인 없이 HTTP 또는 HTTPS 웹 콘텐츠를 읽습니다."
+  }
+}

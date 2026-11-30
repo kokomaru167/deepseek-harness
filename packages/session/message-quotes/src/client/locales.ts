@@ -16,6 +16,12 @@ export const en: Record<MessageQuotesKey, string> = {
   'quote.add': 'Quote text',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'quote.add': '인용 텍스트',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 export const ja = {
   'quote.add': 'テキストを引用',

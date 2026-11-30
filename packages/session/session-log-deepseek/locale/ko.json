@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-log-deepseek",
+    "description": "활성화되면 공식 모델 API 요청과 함께 세션 로그가 DeepSeek에 업로드됩니다."
+  }
+}

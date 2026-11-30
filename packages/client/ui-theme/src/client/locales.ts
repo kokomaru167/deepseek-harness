@@ -61,6 +61,36 @@ export const en = {
   'fontSize.more': 'More font settings',
 } satisfies Record<ThemeKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'appearance.title': '외관',
+  'appearance.light': '라이트',
+  'appearance.dark': '다크',
+  'appearance.system': '시스템',
+  'fontSize.text.title': '글꼴 크기',
+  'fontSize.text.description': '대화 내용에만 영향을 미칩니다',
+  'fontSize.text.increase': '글꼴 크기 늘리기',
+  'fontSize.text.decrease': '글꼴 크기를 줄이세요',
+  'fontSize.code.title': '코드 글꼴 크기',
+  'fontSize.code.description': '코드 블록, 인라인 코드 및 도구 출력에 사용됩니다.',
+  'fontSize.code.increase': '코드 글꼴 크기 늘리기',
+  'fontSize.code.decrease': '코드 글꼴 크기 감소',
+  'fontSize.terminal.title': '터미널 글꼴 크기',
+  'fontSize.terminal.description': '사이드바 터미널에 사용됨',
+  'fontSize.terminal.increase': '터미널 글꼴 크기 증가',
+  'fontSize.terminal.decrease': '터미널 글꼴 크기 줄이기',
+  'fontSize.unit': 'px',
+  'fontFamily.text.title': '텍스트 글꼴',
+  'fontFamily.text.description': '인터페이스 및 대화 텍스트에 사용됩니다. 글꼴을 쉼표로 구분하세요. 기본값을 위해 비워두세요',
+  'fontFamily.code.title': '코드 글꼴',
+  'fontFamily.code.description': '코드 블록, 인라인 코드 및 도구 출력에 사용됩니다. 글꼴을 쉼표로 구분하세요. 기본값을 위해 비워두세요',
+  'fontFamily.terminal.title': '터미널 글꼴',
+  'fontFamily.terminal.description': '사이드바 터미널에 사용됩니다. 글꼴을 쉼표로 구분하세요. 기본값을 위해 비워두세요',
+  'fontFamily.placeholder': '기본값',
+  'fontSize.more': '추가 글꼴 설정',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'appearance.title': '外観',

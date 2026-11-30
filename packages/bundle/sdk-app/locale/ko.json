@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "SDK 프로필",
+    "description": "표준 입력 및 출력을 통해 JSON-RPC를 제공하고 dsh-base를 통해 프로세스 수명주기를 관리합니다."
+  }
+}

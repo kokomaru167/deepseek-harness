@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "sandbox-local",
+    "description": "운영 체제별로 프로세스 격리를 제공하고 명령의 액세스 범위를 제한합니다."
+  }
+}

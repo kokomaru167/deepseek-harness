@@ -28,6 +28,18 @@ export const en: Record<SessionPanelKey, string> = {
   'project.actions': 'Working folder actions',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'panel.name': '세션 패널',
+  'toggle.show': '세션 패널 표시',
+  'toggle.hide': '세션 패널 숨기기',
+  'toggle.unavailable': '세션 패널을 표시하려면 채팅 보기로 전환하세요.',
+  'section.environment': '환경',
+  'project.label': '작업 폴더',
+  'project.actions': '작업 폴더 작업',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 export const ja = {
   'panel.name': 'セッションパネル',

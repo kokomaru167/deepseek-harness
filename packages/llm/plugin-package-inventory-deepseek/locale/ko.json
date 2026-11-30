@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "plugin-package-inventory-deepseek",
+    "description": "공식 모델 API 요청과 함께 현재 활성화된 플러그인 패키지 목록을 보냅니다."
+  }
+}

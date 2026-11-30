@@ -97,6 +97,54 @@ export const en: Record<FeishuTextKey, string> = {
   'notice.signed-out': 'Signed out of Feishu',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'section.title': '페이슈 계정',
+  'status.checking': '연결 확인 중',
+  'status.disconnected': '연결되지 않음',
+  'status.unavailable': '지금은 로그인을 확인할 수 없습니다',
+  'status.connected': '연결됨',
+  'step.downloading': 'Feishu CLI 다운로드',
+  'step.configuring': '1단계: Feishu 앱 연결',
+  'step.authorizing': '2단계: Feishu에 로그인',
+  'step.connecting': '연결 중',
+  'step.signing-out': '로그아웃',
+  'detail.no-app': '먼저 Feishu 앱(새 앱 또는 이미 보유하고 있는 앱)을 연결한 다음 Feishu에 로그인하세요. 그 후에는 대화에서 귀하가 승인한 Feishu 문서, 메시지 및 기타 기능을 사용할 수 있습니다.',
+  'detail.signed-out': 'Feishu 앱이 연결되었습니다. Feishu에 로그인하여 대화에 사용하세요.',
+  'detail.unavailable': '기존 설정과 로그인이 유지됩니다. 나중에 다시 시도하세요.',
+  'detail.missing': 'Feishu CLI를 다운로드할 수 없습니다. 네트워크나 프록시를 확인한 후 다시 시도하세요.',
+  'detail.connected': '대화에서 페이슈를 직접 사용하도록 에이전트에게 요청하세요.',
+  'detail.connectedAs': '{name}(으)로 로그인되었습니다. 상담원에게 대화에서 Feishu를 직접 사용하도록 요청하세요.',
+  'detail.configuring': 'Feishu 페이지에서 앱을 만들거나 선택한 다음 여기로 돌아와 로그인하세요. 페이지가 열리지 않으면 Feishu 페이지 열기를 선택하세요.',
+  'detail.authorizing': 'Feishu 페이지에서 승인을 확인한 후 여기로 돌아와 결과를 확인하세요. 페이지가 열리지 않으면 Feishu 페이지 열기를 선택합니다.',
+  hint: 'Feishu 계정은 이 컴퓨터 터미널의 Feishu CLI와 공유됩니다.',
+  'app.linked': 'Feishu 앱: {id}',
+  failed: '작업이 완료되지 않았습니다. 다시 시도해 보세요.',
+  'failed.linkApp': 'Feishu 앱 연결이 완료되지 않았습니다. Feishu 페이지에서 성공을 보고한 경우 로컬 구성 및 시스템 자격 증명에 대한 DSH 액세스를 확인한 다음 다시 연결할 때 기존 앱을 선택하세요.',
+  'action.connect': '페이슈 연결',
+  'action.linkApp': '링크 Feishu 앱',
+  'action.signIn': '페이슈에 로그인',
+  'action.open': 'Feishu 페이지 열기',
+  'action.cancel': '취소',
+  'action.signOut': '로그아웃',
+  'action.replaceApp': '앱 변경',
+  'action.retry': '재시도',
+  'badge.connected': '연결됨',
+  'badge.disconnected': '연결되지 않음',
+  'badge.connecting': '연결 중',
+  'badge.unavailable': '미확인',
+  'signOut.title': '페이슈에서 로그아웃하시겠습니까?',
+  'signOut.body': '이 컴퓨터 터미널의 lark-cli를 포함하여 Feishu CLI의 기본 계정이 로그아웃됩니다. 연결된 Feishu 앱은 유지됩니다.',
+  'replaceApp.title': '페이슈 앱을 바꿔볼까?',
+  'replaceApp.body': '앱을 만들거나 선택할 수 있는 Feishu 페이지가 열립니다. 그러면 터미널의 lark-cli를 포함하여 이 컴퓨터의 Feishu CLI가 해당 앱으로만 구성되고 Feishu에 다시 로그인됩니다.',
+  'activation.title': 'Feishu 계정을 연결하세요',
+  'activation.body': 'Feishu 플러그인이 켜져 있습니다. Feishu 계정을 연결하여 대화에 사용하세요.',
+  'notice.app-linked': 'Feishu 앱이 연결되었습니다. 다음으로 Feishu에 로그인합니다.',
+  'notice.connected': '페이슈 연결됨',
+  'notice.signed-out': 'Feishu에서 로그아웃됨',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 export const ja: Record<FeishuTextKey, string> = {
   'section.title': 'Feishu アカウント',
@@ -380,4 +428,4 @@ export const pt: Record<FeishuTextKey, string> = {
 }
 
 /** The dictionary of every shipped language. */
-export const dictionaries = { zh, en, ja, es, fr, de, ru, pt }
+export const dictionaries = { zh, en, ja, es, fr, de, ru, pt , ko }

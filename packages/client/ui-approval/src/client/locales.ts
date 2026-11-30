@@ -25,6 +25,18 @@ export const en = {
   allowAlways: 'Always allow',
 } satisfies Record<ApprovalKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  waiting: '승인 대기 중',
+  'detail.aria': '승인 세부정보',
+  escalation: '{toolName} 도구가 권한 있는 실행을 요청합니다.',
+  reject: '거부',
+  allow: '허용',
+  allowOnce: '한 번만 허용',
+  allowAlways: '항상 허용',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'waiting': '承認待ち',

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "NodeJS 인스펙터",
+    "description": "Ctrl/Cmd+Shift+를 누릅니다. 개발 및 디버깅을 위해 하단 패널에서 Chrome DevTools를 엽니다."
+  }
+}

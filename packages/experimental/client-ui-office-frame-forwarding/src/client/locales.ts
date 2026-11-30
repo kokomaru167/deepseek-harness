@@ -74,6 +74,46 @@ export const en: Record<keyof typeof zh, string> = {
   slide: 'Slide',
   slideList: 'Slide list',
 }
+
+/** Korean feature dictionary. */
+export const ko = {
+  selection: '문서 선택',
+  zoom: '줌',
+  viewControls: '문서 보기 컨트롤',
+  zoomOut: '축소',
+  zoomIn: '확대',
+  zoomValue: '{percent}%',
+  play: '플레이',
+  playbackControls: '슬라이드쇼 컨트롤',
+  stop: '슬라이드쇼 종료',
+  previous: '뒤로',
+  next: '앞으로',
+  pause: '일시정지',
+  resume: '이력서',
+  fitWidth: '폭에 맞게',
+  fitPage: '페이지 맞춤',
+  editor: '오피스 문서',
+  loading: '문서를 여는 중…',
+  loadingFonts: '폰트 준비중…',
+  loadingEngine: '엔진 시동…',
+  loadingDocument: '문서를 가져오는 중…',
+  loadingPaint: '렌더링 페이지…',
+  retry: '재시도',
+  reconnect: '재연결',
+  reconnecting: '문서 표시를 복원하는 중…',
+  waitingForFrames: '그래픽 메모리를 기다리는 중입니다. 다른 보기에서 일부가 해제되면 그리기가 다시 시작됩니다.',
+  channelPaused: '문서 표시가 일시중지되었습니다: {message}',
+  reload: '리로드',
+  failure: 'Document operation failed: {message}',
+  sheet: '시트',
+  sheetList: '시트 목록',
+  selectRow: 'Select row {label}',
+  selectColumn: 'Select column {label}',
+  selectSheet: '시트 전체 선택',
+  slide: '슬라이드',
+  slideList: '슬라이드 목록',
+} satisfies Record<keyof typeof en, string>
+
 /** Japanese dictionary with the same controls. */
 export const ja: Record<keyof typeof zh, string> = {
   selection: 'ドキュメントの選択範囲',

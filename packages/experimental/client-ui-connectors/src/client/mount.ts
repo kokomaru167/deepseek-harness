@@ -12,7 +12,7 @@ import { ConnectorsController } from './connectors-store.ts'
 import { ConnectorsTab } from './ConnectorsTab.tsx'
 import { CustomServersController } from './custom-servers-store.ts'
 import { CustomServersSection } from './CustomServersSection.tsx'
-import { en, ja, es, fr, de, ru, pt, zh } from './locales.ts'
+import { en, ja, es, fr, de, ru, pt, zh , ko } from './locales.ts'
 
 /** Dictionary namespace owned by this plugin. */
 const NS = 'connectors'
@@ -32,7 +32,7 @@ export const inject = ['slots', 'locale', 'remote', 'remote.pluginManager']
  * @returns the disposer that withdraws the section and its add action before their Remote.
  */
 export async function mountConnectors(ctx: ClientContext, contribution: TypertRemoteContribution): Promise<() => Promise<void>> {
-  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt }), 'connectors: dictionaries')
+  ctx.effect(() => ctx.locale.register(NS, { zh, en, ja, es, fr, de, ru, pt , ko }), 'connectors: dictionaries')
   const controller = new ConnectorsController(ctx)
   ctx.effect(() => () => { controller.dispose() }, 'connectors: controller')
   ctx.effect(() => {

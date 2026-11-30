@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "IM 세션 명령",
+    "description": "메시지가 에이전트에 도달하기 전에 IM 채팅에서 전송된 /clear, /new, /stop, /status 및 /help를 처리합니다."
+  }
+}

@@ -51,6 +51,29 @@ export const en = {
   'badge.workspaceWriteHint': "Commands run in the agent's workspace sandbox, including commands you type here.",
 } satisfies Record<keyof typeof zh, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'shortcut.noSession': '먼저 세션을 선택하세요',
+  recoveryFailed: 'Terminal recovery failed: {message}', retryRecovery: '단말기 복구 재시도',
+  shell: '쉘 선택', shellLoading: '포탄 로딩…', shellEmpty: '사용할 수 있는 포탄 없음', description: '세션 작업공간에서 명령 실행',
+  title: '터미널', new: '새 터미널', loading: '터미널 환경을 읽는 중…', creating: '시작…',
+  connecting: '연결 중…', disconnected: '연결이 끊어졌습니다.', reconnect: '재연결',
+  readonly: '이 보기는 읽기 전용입니다.', control: '장악하라',
+  closed: '터미널이 폐쇄되었습니다.', exited: '프로세스가 종료되었습니다({code})', failed: 'Terminal error: {message}',
+  rename: '터미널 이름', unavailable: '사용할 수 없음', retry: '재시도',
+  cleanupFailed: '"{title}" 터미널을 종료할 수 없습니다: {message}',
+  missingTerminal: '이 터미널은 더 이상 존재하지 않습니다. 새 터미널을 엽니다.',
+  inputFull: '입력 버퍼가 가득 찼습니다. 다시 연결하고 다시 시도해 보세요.',
+  attachmentEnded: '단말기 연결이 종료되었습니다. 계속하려면 다시 연결하세요.',
+  invalidOutput: '터미널 화면을 수신할 수 없습니다. 복구하려면 다시 연결하세요.',
+  terminalLimit: '터미널 한계에 도달했습니다. 사용하지 않는 터미널을 닫고 다시 시도하십시오. 종료된 터미널도 한도에 포함됩니다.',
+  'badge.agent': '에이전트', 'badge.agentHint': '에이전트가 열었습니다. 여기에 입력하면 됩니다. 그러면 에이전트는 해당 내용을 읽을 수만 있습니다.',
+  'badge.sandbox': '샌드박스',
+  'badge.readOnlyHint': '여기에 입력하는 명령을 포함하여 명령은 에이전트의 읽기 전용 샌드박스에서 실행됩니다.',
+  'badge.workspaceWriteHint': '여기에 입력하는 명령을 포함하여 명령은 에이전트의 작업 영역 샌드박스에서 실행됩니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'shortcut.noSession': '先にセッションを選択してください',

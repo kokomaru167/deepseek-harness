@@ -35,6 +35,23 @@ export const en = {
   'action.clear': 'Clear goal',
 } satisfies Record<GoalKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'phase.active': '지속적인 목표',
+  'phase.active.disarmed': '비활성 골',
+  'phase.paused': '일시중지된 목표',
+  'phase.blocked': '막힌 골',
+  'objective.aria': '목표 목표',
+  'commandInput.aria': '명령 입력',
+  'action.save': '골 저장',
+  'action.cancel': '편집 취소',
+  'action.pause': '목표 일시정지',
+  'action.resume': '재개 목표',
+  'action.edit': '목표 편집',
+  'action.clear': '클리어 골',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'phase.active': '進行中の目標',

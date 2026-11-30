@@ -39,6 +39,26 @@ export const en = {
   changed: 'The file changed while being read. Reopen the preview.',
 } satisfies Record<OfficePreviewKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: '오피스 문서',
+  loading: '문서 렌더링 중...',
+  retry: '재시도',
+  viewMissingFonts: '누락된 글꼴: {count}. 보려면 클릭하세요.',
+  missingFontsTitle: '글꼴 누락',
+  missingFontsDescription: '이 글꼴은 이 미리보기에 사용할 수 없습니다. 텍스트와 레이아웃은 원본 문서와 다를 수 있습니다.',
+  missingFontsCount: '글꼴: {count}',
+  closeDetails: '글꼴 세부정보 닫기',
+  unavailable: 'Office 미리보기를 사용할 수 없습니다. DeepSeek Harness를 실행하는 컴퓨터에서 문서 미리보기 서비스를 활성화합니다.',
+  invalid: '이 Office 파일은 미리 볼 수 없습니다. 손상되었거나 비밀번호로 보호되어 있거나 확장자가 잘못되었을 수 있습니다.',
+  tooLarge: 'Office 파일 또는 변환된 PDF가 미리보기 크기 제한을 초과했습니다. 파일 크기를 줄이거나 미리보기 구성을 조정하세요.',
+  failed: 'Office 변환으로 인해 사용 가능한 PDF가 생성되지 않았습니다. 파일을 확인하고 다시 시도해 보세요.',
+  timeout: 'Office 변환 시간이 초과되었습니다. 다시 시도해 보세요.',
+  busy: 'Office 미리보기가 사용 중입니다. 잠시 후 다시 시도하세요.',
+  changed: '읽는 중에 파일이 변경되었습니다. 미리보기를 다시 엽니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'title': 'Office ドキュメント',

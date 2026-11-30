@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-plugin-manager",
+    "description": "플러그인 패키지를 보고 설치하며 작업을 활성화, 비활성화하고 재시도합니다."
+  }
+}

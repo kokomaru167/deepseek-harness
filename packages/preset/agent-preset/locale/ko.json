@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "agent-preset",
+    "description": "에이전트 사전 설정과 그것이 사용하는 플러그인 조합을 선언합니다."
+  }
+}

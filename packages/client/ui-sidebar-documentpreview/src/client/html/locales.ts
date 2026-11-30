@@ -17,6 +17,15 @@ export const en = {
   failed: 'This HTML document could not be previewed.',
 } satisfies Record<HtmlPreviewKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: 'HTML',
+  frame: 'HTML 문서 미리보기',
+  loading: '문서 렌더링 중...',
+  failed: '이 HTML 문서를 미리 볼 수 없습니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** HTML preview selection and status text. */

@@ -21,6 +21,17 @@ export const en = {
   'footnotes': 'Footnotes',
 } satisfies Record<MarkdownPreviewKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'viewer.label': '마크다운',
+  'summary.title': '컨텍스트 요약',
+  'summary.expired': '이 미리보기는 더 이상 사용할 수 없습니다. 다시 로드한 후에는 이전 창의 콘텐츠가 유지되지 않습니다.',
+  'code.copy': '복사',
+  'code.copied': '복사됨',
+  'footnotes': '각주',
+} satisfies Record<keyof typeof en, string>
+
+
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Markdown document renderer and its code/footnote controls. */

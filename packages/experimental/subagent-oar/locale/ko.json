@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "OAR 하위 에이전트",
+    "description": "Codex 및 Claude Code 구성을 사용하여 OAR을 통해 설치된 코딩 에이전트에 작업을 위임합니다."
+  }
+}

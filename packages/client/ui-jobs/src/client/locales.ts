@@ -91,6 +91,51 @@ export const en: Record<JobKey, string> = {
   'terminal.expandAria': 'Expand {n} collapsed output lines',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'list.aria': '백그라운드 작업',
+  'indicator.running': '실행 중인 백그라운드 작업: {count}',
+  'section.settledCount': '완료 {count}',
+  'section.clear': '클리어',
+  'live.more': '달리기 {count}개 더 표시',
+  'live.foldName': '{label}(백그라운드 작업 실행 중)',
+  'settled.more': '{count}개 더 표시 완료됨',
+  'settled.foldName': '{label}(완료된 백그라운드 작업)',
+  'fold.less': '간략히 표시',
+  'row.expandAria': '{label}의 실시간 출력 표시',
+  'row.collapseAria': '{label}의 실시간 출력 숨기기',
+  'kill.stop': '작업 중지',
+  'kill.stopAria': '작업 중지 {label}',
+  'kill.confirm': '확인하려면 다시 클릭하세요.',
+  'kill.confirmAction': '정지 확인',
+  'kill.failed': '중지 실패',
+  'status.running': '달리기',
+  'status.stopping': '정지',
+  'status.completed': '완료',
+  'status.killed': '취소됨',
+  'status.failed': '실패',
+  'duration.seconds': '{seconds}s',
+  'duration.minutes': '{minutes}m {seconds}s',
+  'duration.hours': '{hours}h {minutes}m',
+  'output.gap': '… 이전 출력이 떨어졌습니다 …',
+  'output.error': 'live output stream interrupted: {error}',
+  'terminal.signal': 'signal {signal}',
+  'terminal.exitCode': 'exit {code}',
+  'terminal.noExitCode': '종료 코드 없음',
+  'terminal.commandLine': '명령줄 {n}',
+  'terminal.running': '달리기',
+  'terminal.failed': '실패',
+  'terminal.done': '완료',
+  'terminal.copy': '복사',
+  'terminal.copied': '복사됨',
+  'terminal.noOutput': '(출력 없음)',
+  'terminal.collapse': '축소',
+  'terminal.collapseAria': '출력 축소',
+  'terminal.expand': '{n}줄 더 표시',
+  'terminal.expandAria': '접힌 출력 라인 {n}개 확장',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Key domain of the `job` namespace (zh is the source of truth). */
 export type JobKey = keyof typeof zh
 

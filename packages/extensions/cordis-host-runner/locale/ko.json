@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "cordis-host-runner",
+    "description": "임시 동적 플러그인 정의를 관리하고 해당 서버 부분을 실행합니다."
+  }
+}

@@ -38,6 +38,23 @@ export const en = {
   'confirm.enable': 'Enable Full access',
 } satisfies Record<PermissionSettingsKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'title': '기본 세션 권한',
+  'description': '새 세션에 대한 기본 권한 모드를 선택하세요',
+  'loading': '로드 중',
+  'unavailable': '사용할 수 없음',
+  'preset.readOnly': '읽기 전용',
+  'preset.workspaceWrite': '작업공간 쓰기',
+  'preset.fullAccess': '전체 액세스',
+  'confirm.title': '전체 액세스를 활성화하시겠습니까?',
+  'confirm.description': '전체 액세스를 통해 새 세션은 확인 단계를 줄이고 민감한 작업, 파일 변경 또는 외부 명령을 포함한 더 많은 작업을 직접 수행할 수 있습니다. 후속 작업을 신뢰하는 경우에만 사용하세요.',
+  'confirm.acknowledge': '위험을 이해하고 계속하고 싶습니다',
+  'confirm.cancel': '취소',
+  'confirm.enable': '전체 액세스 활성화',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Simplified Chinese dictionary for the current-session popup gate. */
 export const accessZh = {
   'mode': '访问模式，当前：{name}',
@@ -82,6 +99,28 @@ export const accessEn = {
   'auto.confirm.acknowledge': 'I understand these risks and want to continue',
   'auto.confirm.enable': 'Enable Auto review',
 } satisfies Record<PermissionAccessKey, string>
+
+/** Korean feature dictionary. */
+export const accessKo = {
+  'mode': '액세스 모드, 현재: {name}',
+  'close': '닫기',
+  'preset.readOnly': '읽기 전용',
+  'preset.workspaceWrite': '작업공간 쓰기',
+  'preset.fullAccess': '전체 액세스',
+  'confirm.title': '전체 액세스를 활성화하시겠습니까?',
+  'confirm.description': '전체 액세스를 통해 확인 단계가 줄어들고 에이전트가 민감한 작업, 파일 변경, 외부 명령 등 더 많은 작업을 직접 수행할 수 있습니다. 현재 작업을 신뢰할 때만 사용하세요.',
+  'confirm.acknowledge': '위험을 이해하고 계속하고 싶습니다',
+  'confirm.cancel': '취소',
+  'confirm.enable': '전체 액세스 활성화',
+  'auto.label': '자동 리뷰',
+  'auto.badge': 'EXP',
+  'auto.description': '모든 기본 도구 호출 및 PTC 내부 호출에 대한 실험적인 동일 모델 검토 후 샌드박스 없이 실행됩니다.',
+  'auto.confirm.title': '자동 검토를 활성화하시겠습니까(실험적)?',
+  'auto.confirm.description': '샌드박스 없이 자동 검토가 실행됩니다. 모든 기본 도구 호출 및 PTC 내부 호출 전에 현재 에이전트와 동일한 모델이 이를 허용할지 여부를 검토합니다. 거부하는 각 통화를 승인하거나 거부합니다. 이 기능은 실험적이며 작업을 거짓으로 허용하거나 거부할 수 있으며 추가 토큰을 사용합니다.',
+  'auto.confirm.acknowledge': '이러한 위험을 이해하고 계속하고 싶습니다.',
+  'auto.confirm.enable': '자동 검토 활성화',
+} satisfies Record<keyof typeof accessEn, string>
+
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {

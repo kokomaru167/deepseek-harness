@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "llm-deepseek-account",
+    "description": "로그인된 DeepSeek 계정을 사용하여 모델 서비스에 연결합니다."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-secret-mask",
+    "description": "보낸 메시지에서 인식된 키, 토큰 및 비밀번호를 마스킹합니다."
+  }
+}

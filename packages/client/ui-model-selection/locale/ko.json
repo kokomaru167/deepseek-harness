@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-model-selection",
+    "description": "사용 가능한 모델을 확인하고 현재 세션에서 사용되는 모델을 전환합니다."
+  }
+}

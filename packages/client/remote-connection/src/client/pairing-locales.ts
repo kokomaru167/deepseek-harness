@@ -17,6 +17,26 @@ export const en = {
   'pairing.failed': 'Could not confirm your decision. Refresh the list before trying again.',
 } as const
 
+/** Korean feature dictionary. */
+export const ko = {
+  'pairing.title': '페어링 요청',
+  'pairing.description': '다른 기기에서 이 앱을 열고 페어링을 요청하세요. 승인하기 전에 코드를 비교하세요.',
+  'pairing.permission': '승인을 통해 해당 브라우저는 다른 기기 승인을 포함하여 이 앱에 대한 전체 액세스 권한을 부여받습니다.',
+  'pairing.code': '페어링 코드',
+  'pairing.sourceIp': '소스 IP',
+  'pairing.sourceIpUnknown': '알 수 없음',
+  'pairing.approve': '승인',
+  'pairing.deny': '거부',
+  'pairing.retry': '재시도',
+  'pairing.loading': '페어링 요청 로드 중',
+  'pairing.readFailed': '요청을 로드할 수 없습니다. 목록 새로고침을 다시 시도하세요.',
+  'pairing.approved': '요청 승인됨',
+  'pairing.denied': '요청이 거부되었습니다.',
+  'pairing.unavailable': '이 요청은 더 이상 승인을 기다리고 있지 않습니다.',
+  'pairing.failed': '결정을 확인할 수 없습니다. 다시 시도하기 전에 목록을 새로 고치세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Keys shared by the pairing dictionaries. */
 export type PairingLocaleKey = keyof typeof en
 

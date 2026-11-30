@@ -37,6 +37,25 @@ export const en: Record<keyof typeof zh, string> = {
   'dialog.commandFailed': 'Could not start the Session export.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'menu.copyMarkdown': '세션을 마크다운으로 복사',
+  'menu.download': '세션 로그 다운로드',
+  'menu.feedback': '피드백',
+  'toast.copied': '세션이 마크다운으로 복사되었습니다.',
+  'toast.preparationFailed': '복사할 세션을 읽을 수 없습니다. 다시 시도해 보세요.',
+  'toast.clipboardFailed': '클립보드에 쓸 수 없습니다. 클립보드 권한을 확인하고 다시 시도하세요.',
+  'dialog.session': '세션: {sessionId}',
+  'dialog.preparingTitle': '세션 내보내기',
+  'dialog.preparingDescription': '선택한 세션, 해당 하위 세션 및 첨부 파일이 포함된 ZIP을 준비합니다.',
+  'dialog.successTitle': '세션 다운로드가 시작되었습니다',
+  'dialog.successDescription': '브라우저가 세션 ZIP을 다운로드 중입니다.',
+  'dialog.errorTitle': '세션 내보내기 실패',
+  'dialog.close': '닫기',
+  'dialog.commandFailed': '세션 내보내기를 시작할 수 없습니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Stable locale keys consumed by the shared modal. */
 export type SessionLogDownloadKey = keyof typeof zh
 

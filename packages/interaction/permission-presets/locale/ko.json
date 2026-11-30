@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "permission-presets",
+    "description": "사용자가 선택한 권한 모드를 관리하고 해당 샌드박스 및 승인 전략을 통합합니다."
+  }
+}

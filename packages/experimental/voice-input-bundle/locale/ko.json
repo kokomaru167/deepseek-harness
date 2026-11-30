@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "음성 입력",
+    "description": "DeepSeek 계정이나 API 키를 통해 DeepSeek 클라우드 인식으로 지시하거나 로컬 SenseVoice 모델을 다운로드하세요.",
+    "detail": "docs/DETAIL.md"
+  }
+}

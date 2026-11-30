@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tool-subagent-control",
+    "description": "AI가 하위 에이전트에 메시지를 보내거나 해당 작업을 중단하도록 합니다."
+  }
+}

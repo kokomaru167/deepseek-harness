@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-trajectory",
+    "description": "메시지, 도구 호출, 시간 소비, 토큰 등의 실행 기록을 라운드별로 봅니다."
+  }
+}

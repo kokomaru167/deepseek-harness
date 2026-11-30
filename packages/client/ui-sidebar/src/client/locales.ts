@@ -31,6 +31,21 @@ export const en = {
   'version.copied': 'Version copied',
 } satisfies Record<SidebarKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'panels.unpinTooltip': '왼쪽 사이드바에서 고정 해제',
+  'panels.unpin': '사이드바에서 {name} 고정 해제',
+  'session.new': '새 세션',
+  'session.new.label': '새 세션',
+  'toggle.open': '사이드바 열기',
+  'toggle.collapse': '사이드바 접기',
+  'panels.label': '글로벌 패널',
+  'navigation.label': '내비게이션',
+  'panels.more': '더보기',
+  'version.copied': '버전 복사됨',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'panels.unpinTooltip': '左サイドバーから固定解除',

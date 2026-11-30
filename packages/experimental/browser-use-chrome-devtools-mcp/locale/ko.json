@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "브라우저 사용(Chrome DevTools)",
+    "description": "실행된 Chrome에서 모델이 Chrome DevTools MCP를 통해 웹페이지를 검사하고 작동하도록 합니다."
+  }
+}

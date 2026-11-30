@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "shell-env",
+    "description": "명령 실행 도구에 대한 DSH 환경 변수를 통합된 방식으로 제공합니다."
+  }
+}

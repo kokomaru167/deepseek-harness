@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "compaction-image-offload",
+    "description": "모델 이미지 예산을 초과하는 기록 이미지를 첨부 파일 참조로 교체하고 요청을 다시 시도합니다."
+  }
+}

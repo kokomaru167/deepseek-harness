@@ -107,6 +107,42 @@ export const en: Record<OpenInAppKey, string> = {
   'app.terminal': 'Terminal',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'menu.openIn': '다음에서 열기',
+  'menu.openInSidebar': '사이드바에서 열기',
+  'menu.openInFloat': '플로팅 패널에서 열기',
+  'menu.finder': 'Finder에 표시',
+  'menu.reveal': '폴더에 표시',
+  'menu.defaultApp': '기본 애플리케이션에서 열기',
+  'menu.external': '외부 브라우저에서 열기',
+  'menu.copyLink': '링크 주소 복사',
+  'menu.copyPath': '파일 경로 복사',
+  'menu.copyDirectoryPath': '폴더 경로 복사',
+  'menu.copied': '복사됨',
+  'menu.copyFailed': '복사할 수 없습니다. 콘텐츠가 사용 가능한지 확인한 후 다시 시도하세요.',
+
+  'open.title': 'Open in {app}',
+  'path.appDefault': '{app} (default)',
+  'path.appsError': '애플리케이션을 로드할 수 없습니다',
+  'shortcut.busy': '작업공간 열기',
+  'shortcut.unavailable': '현재 작업공간이나 로컬 애플리케이션을 사용할 수 없습니다.',
+  'open.tooltip': '로컬로 열기',
+  'path.open': '오픈',
+  'path.more': '다양한 여는 방법',
+  'path.reveal': '파일 위치 표시',
+  'path.opened': '다른 기기에서 열림',
+  'path.revealed': '다른 장치에 표시된 파일 위치',
+  'path.openError': '열 수 없습니다. 다시 시도해 보세요.',
+  'path.revealError': '파일 위치를 표시할 수 없습니다. 다시 시도해 보세요.',
+  ...PRODUCT_NAMES,
+  'app.finder': '파인더',
+  'app.explorer': '파일 탐색기',
+  'app.filemanager': '파일',
+  'app.terminal': '터미널',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Key domain of the `open-in-app` namespace (zh is the source of truth). */
 export type OpenInAppKey = keyof typeof zh
 

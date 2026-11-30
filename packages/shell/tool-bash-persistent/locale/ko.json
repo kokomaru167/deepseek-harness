@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tool-bash-persistent",
+    "description": "상태를 보존하는 Bash 세션에서 AI가 지속적으로 명령을 실행하도록 합니다."
+  }
+}

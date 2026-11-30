@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "terminal-bash",
+    "description": "여러 호출에서 상태를 유지하는 쉘 터미널을 제공합니다."
+  }
+}

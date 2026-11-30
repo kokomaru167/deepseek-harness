@@ -71,6 +71,39 @@ export const en: Record<ReadAloudKey, string> = {
   'sample.credential': 'The sample could not be played. Check your DeepSeek sign-in, API key, or balance',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'read': '소리내어 읽기',
+  'stop': '읽기 중지',
+  'notice.no-text': '이 답글에는 소리내어 읽을 텍스트가 없습니다.',
+  'notice.failed': '읽기가 중단되었습니다. 계속하려면 다시 소리내어 읽기를 선택하세요.',
+  'notice.rate-limited': '음성 합성 요청이 너무 많습니다. 계속하려면 잠시 후 다시 소리내어 읽기를 선택하세요.',
+  'notice.service-unavailable': '지금은 음성합성을 할 수 없습니다. 계속하려면 잠시 후 다시 소리내어 읽기를 선택하세요.',
+  'notice.timeout': '음성 합성 시간이 초과되었습니다. 계속하려면 다시 소리내어 읽기를 선택하세요.',
+  'notice.service-error': '음성 합성에 실패했습니다. 계속하려면 다시 소리내어 읽기를 선택하세요.',
+  'notice.sign-in-required': '소리내어 읽으려면 DeepSeek 계정 로그인 또는 API 키가 필요합니다.',
+  'notice.api-key-invalid': 'DeepSeek API 키가 잘못되었습니다. 모델 설정에서 교체',
+  'notice.quota-exceeded': 'DeepSeek 잔고가 너무 낮아서 계속 읽을 수 없습니다.',
+  'notice.text-rejected': '이 내용은 소리내어 읽을 수 없습니다',
+  'settings.signInRequired': 'DeepSeek에 로그인하거나 답장 아래에 소리내어 읽기 버튼을 표시하도록 API 키를 구성하세요.',
+  'settings.signIn': 'DeepSeek에 로그인',
+  'settings.unavailable': '음성 합성이 준비되지 않아 아직 답글을 소리내어 읽을 수 없습니다.',
+  'settings.billing': '소리내어 읽기는 제출된 문자별로 DeepSeek 계정 또는 API 키에 요금이 청구되는 DeepSeek 클라우드 음성 합성을 사용합니다. 답변은 한 번에 한 세그먼트씩 제출되며, 읽기를 중지하면 더 이상 세그먼트가 제출되지 않습니다.',
+  'settings.languages': '읽기는 중국어, 광둥어, 영어, 일본어, 한국어, 말레이어, 아랍어, 인도네시아어, 태국어, 베트남어를 지원합니다. 응답 텍스트에서 언어가 감지됩니다.',
+  'settings.guide': '음성합성 가이드',
+  'settings.guideUrl': 'https://api-docs.deepseek.com/guides/tts',
+  'settings.voice': '보이스',
+  'settings.sample': '들어봐',
+  'settings.sampleStop': '정지',
+  'settings.sampleLanguage': 'ko',
+  'settings.voiceFailed': '음성이 저장되지 않았습니다. 잠시 후에 다시 시도해 보세요.',
+  'voice.stella': '스텔라(여성)',
+  'voice.tide': '타이드(남성)',
+  'sample.unavailable': '샘플을 재생할 수 없습니다. 지금은 음성 합성을 사용할 수 없습니다.',
+  'sample.credential': '샘플을 재생할 수 없습니다. DeepSeek 로그인, API 키 또는 잔액을 확인하세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Experimental read-aloud control, notices, and bundle details. */

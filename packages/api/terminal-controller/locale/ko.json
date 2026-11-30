@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "api-terminal-controller",
+    "description": "클라이언트에게 세션 터미널을 생성, 입력, 읽기 및 복원할 수 있는 기능을 제공합니다."
+  }
+}

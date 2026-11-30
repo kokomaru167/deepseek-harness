@@ -30,6 +30,19 @@ export const en = {
   'menu.userOnly': 'user-only',
 } satisfies Record<SkillKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'row.title': '스킬',
+  'row.running': '000 : 로딩 스킬',
+  'row.preparing': '000 : 스킬 로딩 준비 중',
+  'row.failed': '스킬 로드 실패',
+  'row.stopped': '스킬 로드가 중지되었습니다.',
+  'row.instructions': '지침',
+  'row.inspect': '검사',
+  'menu.userOnly': '사용자 전용',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'row.title': 'スキル',

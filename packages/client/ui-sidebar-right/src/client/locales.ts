@@ -93,6 +93,49 @@ export const en = {
   'tab.unavailable': 'Nothing here can view this kind of content yet.',
 } satisfies Record<SidebarRightKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'menu.close': '닫기',
+  'menu.closeOthers': '다른 탭 닫기',
+  'menu.closeRight': '오른쪽 탭 닫기',
+  'command.close': '현재 페이지나 창을 닫는다',
+  'command.refresh': '현재 페이지 새로고침',
+  'command.noRefresh': '이 페이지는 새로 고칠 수 없습니다',
+  'command.toggle': '오른쪽 사이드바 전환',
+  'command.fullscreen': '패널 전체 화면 전환',
+  'command.noSession': '먼저 세션을 선택하세요',
+  'command.noFocus': '오른쪽 사이드바 창에 먼저 초점을 맞춥니다.',
+  'command.stale': '페이지가 변경되었습니다. 다시 집중해',
+  'command.collapsed': '오른쪽 사이드바를 먼저 확장하세요',
+  'command.float': '플로팅 패널에서는 이 작업을 사용할 수 없습니다.',
+  'command.empty': '먼저 페이지를 열어주세요',
+  'command.budget': '두 개의 창으로 제한됩니다.',
+  'command.width': '분할하기엔 폭이 부족해서 사이드바를 넓혀보세요',
+  'chrome.expand': '사이드바 열기',
+  'chrome.expandAria': '오른쪽 사이드바 열기',
+  'chrome.collapse': '사이드바 접기',
+  'chrome.collapseAria': '오른쪽 사이드바 접기',
+  'chrome.toFullscreen': '전체 화면',
+  'chrome.exitFullscreen': '전체 화면 종료',
+  'dock.emptyPane': '빈 창',
+  'dock.splitPane': '분할',
+  'dock.splitPaneDisabled': '두 개의 창으로 제한됩니다.',
+  'dock.splitPaneNarrow': '분할하기엔 폭이 부족해서 사이드바를 넓혀보세요',
+  'dock.closeTab': '닫기',
+  'dock.addTab': '새 탭',
+  'dock.dockFloat': '사이드바로 다시 보내기',
+  'dock.closeFloat': '닫기',
+  'dock.drop.center': '여기로 이동',
+  'dock.drop.left': '왼쪽 분할 추가',
+  'dock.drop.right': '오른쪽 분할 추가',
+  'dock.drop.top': '상단 분할 추가',
+  'dock.drop.bottom': '하단 분할 추가',
+  'tab.guide.title': '시작',
+  'tab.guide.more': '추가 도구',
+  'tab.unavailable': '아직 이런 콘텐츠를 볼 수 있는 곳은 없습니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'menu.close': '閉じる',

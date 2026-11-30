@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "api-gateway",
+    "description": "클라이언트의 인터페이스 호출을 수신하여 해당 서비스에 배포합니다."
+  }
+}

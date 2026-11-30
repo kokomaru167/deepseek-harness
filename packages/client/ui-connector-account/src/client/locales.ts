@@ -25,6 +25,16 @@ export const en: Record<ConnectorAccountKey, string> = {
   'notice.action-failed': 'The action did not finish. Try again.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  close: '닫기',
+  'action.cancel': '취소',
+  'activation.later': '나중에',
+  'failure.details': 'Diagnostic: {details}',
+  'notice.action-failed': '작업이 완료되지 않았습니다. 다시 시도해 보세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 export const ja: Record<ConnectorAccountKey, string> = {
   close: '閉じる',

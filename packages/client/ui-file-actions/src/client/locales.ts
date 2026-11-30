@@ -35,6 +35,23 @@ export const en = {
   'path.revealError': 'Could not show the file location. Try again.',
 } satisfies Record<FileActionKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'menu.finder': 'Finder에 표시',
+  'menu.reveal': '폴더에 표시',
+  'menu.saveAs': '다른 이름으로 저장…',
+  'menu.copied': '복사됨',
+  'menu.copyImage': '이미지 복사',
+  'menu.download': '다운로드',
+  'menu.saveFailed': '저장할 수 없습니다. 소스와 대상을 확인한 후 다시 시도하세요.',
+  'menu.copyFailed': '복사할 수 없습니다. 콘텐츠가 사용 가능한지 확인한 후 다시 시도하세요.',
+  'menu.saved': '저장됨',
+  'menu.downloadStarted': '다운로드가 시작되었습니다',
+  'menu.downloaded': '다운로드 완료',
+  'path.revealError': '파일 위치를 표시할 수 없습니다. 다시 시도해 보세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** ja file-action labels. */
 export const ja = {
   'menu.finder': 'Finder に表示',

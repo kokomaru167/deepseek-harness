@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "작업공간 종속성",
+    "description": "번들 Python, Node.js 및 pnpm 런타임에 대한 절대 경로를 제공합니다."
+  }
+}

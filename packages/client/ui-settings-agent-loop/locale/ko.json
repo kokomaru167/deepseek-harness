@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-settings-agent-loop",
+    "description": "동시에 실행되는 도구 호출 수의 상한을 구성합니다."
+  }
+}

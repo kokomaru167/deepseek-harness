@@ -3,7 +3,7 @@
  * can switch language with `config.locale` (`zh` by default).
  */
 
-export type SessionCommandsLocale = 'zh' | 'en'
+export type SessionCommandsLocale = 'zh' | 'en' | 'ko'
 
 /** Command names the plugin answers itself; the same order `/help` lists them in. */
 export type BuiltinCommandName = 'stop' | 'clear' | 'new' | 'status' | 'help'
@@ -106,7 +106,39 @@ const en: SessionCommandStrings = {
   age: { seconds: '{count}s ago', minutes: '{count}m ago', hours: '{count}h ago' },
 }
 
-const tables: Record<SessionCommandsLocale, SessionCommandStrings> = { zh, en }
+/** Korean feature dictionary. */
+const ko = {
+  stopped: '{count}개의 세션이 중지되었습니다.',
+  nothingToStop: '실행 중인 세션이 없습니다.',
+  reset: '{count} 세션을 재설정합니다. 다음 차례는 새로운 맥락에서 시작됩니다.',
+  nothingToReset: '재설정할 세션이 없습니다.',
+  noSession: '이 채팅에는 아직 세션이 없습니다.',
+  denied: '이 명령을 실행할 수 없습니다.',
+  done: '완료되었습니다.',
+  interrupted: '이 명령은 결과가 기록되기 전에 이미 시작되었습니다(결과를 알 수 없음, 다시 실행할 수 없음).',
+  helpTitle: '명령:',
+  colon: ':',
+  describe: {
+    stop: '실행 중인 세션을 중지합니다.',
+    clear: '세션 지우기(컨텍스트 재설정)',
+    new: '새 세션 시작(컨텍스트 재설정)',
+    status: '세션 상태 표시',
+    help: '이 도움말 표시',
+  },
+  status: {
+    session: '세션',
+    model: '모델',
+    state: '상태',
+    queued: '대기 중',
+    activity: '마지막 활성',
+    running: '달리기',
+    idle: '유휴',
+  },
+  age: { seconds: '{count}초 전', minutes: '{count}분 전', hours: '{count}시간 전' },
+} satisfies SessionCommandStrings
+
+
+const tables: Record<SessionCommandsLocale, SessionCommandStrings> = { zh, en, ko }
 
 /**
  * Reply strings of one locale.

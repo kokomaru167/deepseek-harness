@@ -1,5 +1,5 @@
 /** Account settings copy, owned by the account feature. */
-import { onboardingZh, onboardingEn, onboardingJa, onboardingEs, onboardingFr, onboardingDe, onboardingRu, onboardingPt } from './locales/onboarding.ts'
+import { onboardingZh, onboardingEn, onboardingJa, onboardingEs, onboardingFr, onboardingDe, onboardingRu, onboardingPt, onboardingKo } from './locales/onboarding.ts'
 
 /** English account dictionary. */
 export const en = {
@@ -34,6 +34,41 @@ export const en = {
   quotaDescription: 'DeepSeek Harness cannot start a new task with this account when no balance is available. Would you like to top up? You can also top up later in Settings → Account.',
   quotaTopUp: 'Top up',
 } as const
+
+/** Korean feature dictionary. */
+export const ko = {
+  modelSignInRequired: '모델을 사용할 수 없습니다. 로그인한 후 다시 시도해 주세요.',
+  sessionExpired: '로그아웃하셨습니다. 다시 로그인해 주세요.',
+  ...onboardingKo,
+  close: '닫기', addApiKey: 'API 키 추가', retry: '다시 로그인',
+  loginTitle: '시작하다', loginDescription: '시작하려면 DeepSeek 계정에 로그인하거나 API 키를 추가하세요. 프로젝트와 파일은 로컬에 저장됩니다.',
+  browserTitle: '로그인 대기 중', browserPrompt: '페이지가 자동으로 열리지 않나요?', copyLink: '로그인 링크 복사', copiedLink: '링크 복사됨', copyFailed: '복사 실패',
+  browserDescription: '을 클릭한 다음 브라우저에서 열어 로그인을 완료하세요.',
+  timeoutTitle: '로그인 시간이 초과되었습니다', timeoutDescription: '계속하려면 다시 로그인하세요.',
+  failureTitle: '로그인할 수 없습니다',
+  platformFailed: '작업을 완료할 수 없습니다. 다시 시도해 보세요.', platformRetry: '재시도',
+  loading: '로드 중…', backToHarness: 'DeepSeek 하네스로 돌아가기',
+  settings: '설정', contactUs: '피드백', menu: '계정 메뉴',
+  nav: '계정', signedIn: 'DeepSeek에 로그인됨', signedOut: '로그인되지 않음',
+  signIn: '로그인', signOut: '로그아웃',
+  signOutUnknownDescription: '실행 중인 작업을 확인할 수 없습니다. 로그아웃하면 이 계정을 사용하는 작업이 중단될 수 있습니다. 지금 로그아웃하시겠습니까?',
+  signOutDescription: '로그아웃해도 데이터는 삭제되지 않습니다. 이 계정에 다시 로그인할 수 있습니다.',
+  signOutRunningDescription: '현재 작업이 실행 중입니다. 로그아웃하면 작업이 중단됩니다. 지금 로그아웃하시겠습니까?', cancel: '취소', open: '브라우저 열기',
+  initializing: '로그인을 시작하는 중…', waiting: '브라우저에서 계속',
+  completing: '로그인 완료 중…', expired: '로그인이 만료되었습니다. 다시 시도해 보세요.',
+  failed: '작업을 완료할 수 없습니다. 다시 시도해 보세요.',
+  noResponse: '뭔가 잘못됐어요. 네트워크 연결을 확인하고 다시 시도해 주세요.',
+  settingsSignedOutTitle: 'DeepSeek Harness에 로그인되어 있지 않습니다.',
+  settingsSignedOutDescription: 'DeepSeek Harness에 로그인하여 전용 API 키를 받으세요.',
+  signInDescription: '시작하려면 DeepSeek 계정을 사용하세요.',
+  profileUnavailable: '아직 계정 정보를 확인할 수 없습니다.',
+  balance: '충전 잔액', bonusBalance: '잔액 부여', balanceUnavailable: '플랫폼 보기', balanceSignedOut: '보려면 로그인하세요.',
+  accountInfo: '추가 계정 정보', more: '더보기', usage: '사용량 보기', topUp: '충전',
+  quotaTitle: '잔액 없음',
+  quotaDescription: 'DeepSeek Harness는 잔액이 없으면 이 계정으로 새 작업을 시작할 수 없습니다. 충전하시겠습니까? 나중에 설정 → 계정에서 충전할 수도 있습니다.',
+  quotaTopUp: '충전',
+} satisfies Record<keyof typeof en, string>
+
 /** Account locale keys. */
 export type AccountKey = keyof typeof en
 /** Chinese account settings copy. */

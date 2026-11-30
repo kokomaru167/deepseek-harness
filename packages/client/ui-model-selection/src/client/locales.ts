@@ -65,6 +65,34 @@ export const en = {
   'empty.efforts': 'This model provides no reasoning effort levels.',
 } satisfies Record<ModelKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'provider.account': 'DeepSeek 계정',
+  'command.label': '모델',
+  'command.description': '이 대화의 모델을 선택하세요',
+  'option.loadError': '카탈로그를 로드하지 못했습니다: {message}',
+  'trigger.fallback': '모델 선택',
+  'trigger.loading': '모델 로드 중…',
+  'trigger.selectAria': '모델 선택',
+  'trigger.aria': 'Select model, current {model}',
+  'trigger.ariaEffort': 'Select model, current {model}, reasoning effort {effort}',
+  'menu.aria': '모델 및 추론 노력',
+  'menu.model': '모델',
+  'menu.effort': '노력',
+  'effort.providerDefault': '기본값',
+  'status.loading': '모델 목록 새로고침…',
+  'error.action': 'Model operation failed: {message}',
+  'error.sessionInUse': '이 세션이 이미 사용 중입니다. 실행 중인 다른 DSH 인스턴스(예: dsh 웹 또는 데스크톱 앱)에서 사용 중일 수 있습니다. 실행 중인 다른 DSH 인스턴스를 종료하고 다시 시도하십시오.',
+  'action.reload': '리로드',
+  'warning.groupLoad': '{name} 로드 실패: {message}',
+  'search.placeholder': '모델 검색…',
+  'search.clear': '검색 지우기',
+  'search.empty': '일치하는 모델이 없습니다.',
+  'empty.models': '사용 가능한 모델이 없습니다.',
+  'empty.efforts': '이 모델은 추론 노력 수준을 제공하지 않습니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'provider.account': 'DeepSeek アカウント',

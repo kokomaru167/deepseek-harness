@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "컴퓨터 사용(Cua Driver MCP)",
+    "description": "000 : 별도로 설치된 cua-driver 실행파일을 통해 모델이 데스크탑을 동작시키도록 합니다."
+  }
+}

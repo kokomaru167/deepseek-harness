@@ -82,6 +82,45 @@ export const en = {
   'status.completed': 'Completed',
 } satisfies Record<TeamKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'progress.completed': '{count}개 완료됨',
+  'progress.active': '{count} 진행 중',
+  'progress.pending': '{count}개 보류 중',
+  'list.more': '{count}개 더 표시',
+  'list.less': '간략히 표시',
+  'list.foldName': '{label}(공유 작업)',
+  'command.title': '상담원 팀워크',
+  'command.running': '실행 중',
+  'command.done': '완료',
+  'command.failed': '실패',
+  'command.failedReason': 'Failed: {reason}',
+  'mode.label': '상담원 팀워크 활성화',
+  'mode.on': '켜기',
+  'mode.off': '끄기',
+  'mode.description': '복잡한 작업에 대한 더 나은 결과를 얻기 위해 공유 작업 보드를 통해 에이전트 간의 작업 및 진행 상황을 조정하고 그에 따라 더 높은 토큰 비용을 지불합니다.',
+  'mode.failed': 'Could not confirm the agent teamwork setting was saved. Try again: {message}',
+  'disable.title': '상담원 팀워크를 비활성화하시겠습니까?',
+  'disable.description': '대화 중에 상담원 팀워크를 비활성화하면 공유 작업 도구 및 팀 조정 지침의 사용이 중지됩니다.',
+  'disable.warning': '비활성화하면 캐시 재사용에 영향을 미치고 후속 토큰 사용 및 비용이 증가하며 현재 작업에 대한 공동 작업에 영향을 미칠 수 있습니다.',
+  'disable.cancel': '취소',
+  'disable.confirm': '비활성화',
+  'disable.close': '닫기',
+  loading: '작업 보드 로드 중…',
+  unavailable: '작업 게시판을 사용할 수 없습니다.',
+  failure: '잘못된 지속 작업 레코드: {message}',
+  empty: '아직 공유된 작업이 없습니다. 대화를 통해 만들어 보세요.',
+  tasks: '공유된 작업',
+  owner: '소유자',
+  unowned: '소유하지 않음',
+  'hover.owner': 'Owner: {name}',
+  blocked: '종속성에 의해 차단됨',
+  'status.pending': '보류 중',
+  'status.in_progress': '진행중',
+  'status.completed': '완료',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'progress.completed': '{count}件完了',

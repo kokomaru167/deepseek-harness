@@ -2630,7 +2630,7 @@ export type SessionCommandAllow = 'all' | 'admins'
  * can switch language with `config.locale` (`zh` by default).
  */
 
-export type SessionCommandsLocale = 'zh' | 'en'
+export type SessionCommandsLocale = 'zh' | 'en' | 'ko'
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-im-session-commands -->
 

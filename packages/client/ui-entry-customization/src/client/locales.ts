@@ -9,6 +9,18 @@ export const en = {
   'createPrompt.rightbar': 'Create a DSH plugin with a right sidebar entry.',
 } as const
 
+/** Korean feature dictionary. */
+export const ko = {
+  'pinTooltip': '왼쪽 사이드바에 고정',
+  'pin': '{name}을(를) 사이드바에 고정',
+  install: '다른 플러그인 찾아보기',
+  create: '플러그인 만들기',
+  'createPrompt.sidebar': '왼쪽 사이드바 항목이 있는 DSH 플러그인을 만듭니다.',
+  'createPrompt.conversation': 'DSH 대화 보기 플러그인을 만듭니다.',
+  'createPrompt.rightbar': '오른쪽 사이드바 항목이 있는 DSH 플러그인을 만듭니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Chinese counterpart of the entry-customization dictionary. */
 export const zh: Record<keyof typeof en, string> = {
   'pinTooltip': '固定到左侧栏',

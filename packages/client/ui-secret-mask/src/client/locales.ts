@@ -27,6 +27,13 @@ export const en = {
   'secret.hide': 'Hide secret',
 } satisfies Record<SecretMaskKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'secret.reveal': '비밀 표시',
+  'secret.hide': '비밀 숨기기',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'secret.reveal': 'シークレットを表示',

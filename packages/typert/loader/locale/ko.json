@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "typert-loader",
+    "description": "쿼리를 위해 플러그인에서 생성된 유형 정보를 로드하고 런타임에 호출합니다."
+  }
+}

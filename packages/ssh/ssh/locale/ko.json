@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "SSH 연결",
+    "description": "OpenSSH 연결 및 버전이 지정된 POSIX 원격 도우미를 공유합니다."
+  }
+}

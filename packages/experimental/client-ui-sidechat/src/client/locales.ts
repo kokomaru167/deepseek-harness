@@ -25,6 +25,19 @@ export const en: Record<keyof typeof zh, string> = {
   'subagentSource': 'A subagent conversation cannot start a side conversation.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'command': '사이드 대화',
+  'command.description': '현재 지점에서 분기하여 오른쪽 사이드바에서 계속',
+  'title': '사이드 대화',
+  'loading': '대화 시작 중…',
+  'openFailed': '대화를 열 수 없습니다',
+  'createFailed': '사이드 대화를 만들 수 없습니다. 나중에 다시 시도하세요.',
+  'noTurn': '이 세션에는 완료된 차례가 없습니다.',
+  'subagentSource': '하위 에이전트 대화는 사이드 대화를 시작할 수 없습니다.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese side conversation copy. */
 export const ja: Record<keyof typeof zh, string> = {
   'command': 'サイド会話',

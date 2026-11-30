@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "command-compact",
+    "description": "사용자가 명령을 통해 현재 세션 컨텍스트를 적극적으로 압축하도록 합니다."
+  }
+}

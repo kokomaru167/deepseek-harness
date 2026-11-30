@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "추론의 기계 번역",
+    "description": "상담원이 작성할 때 확장된 Think 행을 선택한 언어로 번역하고 원본 보기를 다시 전환합니다.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-projection-cache",
+    "description": "세션 목록과 같은 기능을 통해 빠르게 읽을 수 있도록 세션 로그에서 생성된 상태를 캐시합니다."
+  }
+}

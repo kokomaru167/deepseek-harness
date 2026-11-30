@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-query-sqlite",
+    "description": "구성에 따라 활성화되면 세션 기록을 쿼리하고 SQLite 전체 텍스트 검색을 제공합니다."
+  }
+}

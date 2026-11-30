@@ -103,6 +103,57 @@ export const en: Record<SubagentKey, string> = {
   'readonly.oneShot.body': 'One-shot tasks do not accept follow-ups; review the full execution record here.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'section.title': '서브에이전트',
+  'indicator.running': '실행 중인 하위 에이전트: {count}',
+  'progress.completed': '{count}개 완료됨',
+  'progress.active': '{count} 진행 중',
+  'progress.inactive': '{count}개 실행되지 않음',
+  'progress.external': '외부 {count}개',
+  'list.more': '{count}개 더 표시',
+  'list.less': '간략히 표시',
+  'list.foldName': '{label}(하위 에이전트)',
+  'duration.seconds': '{seconds}s',
+  'duration.minutes': '{minutes}m {seconds}s',
+  'duration.hours': '{hours}h {minutes}m {seconds}s',
+  'duration.days': '{days}d',
+  'duration.daysHours': '{days}d {hours}h',
+  'duration.months': '~{months}mo',
+  'duration.monthsDays': '~{months}mo {days}d',
+  'duration.years': '~{years}y',
+  'duration.yearsMonths': '~{years}y {months}mo',
+  'duration.exactDays': '{days}d {hours}h {minutes}m {seconds}s',
+  'tokens.thousand': '{value}K',
+  'tokens.million': '{value}M',
+  'tokens.total': '{value} tok',
+  'hover.owner': 'Owner: {name}',
+  'loading.label': '하위 에이전트 로드 중…',
+  'load.idle': '하위 에이전트가 로드되지 않았습니다.',
+  'load.error': '하위 에이전트를 로드할 수 없습니다.',
+  'retry': '재시도',
+  'mode.external': '외부 태스크',
+  'mode.oneShot': '원샷',
+  'mode.continuable': '연속 가능',
+  'mode.unknown': '알 수 없는 모드',
+  'readonly.unknown.body': '하위 세션을 읽어 계속할 수 있는지 확인합니다.',
+  'activity.running': '달리기',
+  'activity.completed': '완료',
+  'activity.inactive': '실행되지 않음',
+  'branch.collapse': '{label} 하위 항목 접기',
+  'branch.expand': '{label} 하위 항목 확장',
+  'switcher.aria': '하위 에이전트 전환: {title}',
+  'tree.aria': '하위 에이전트 세션',
+  'open.sidebar': '사이드바에서 열기',
+  'open.floatWindow': '플로팅 패널에서 열기',
+  'open.sidebar.aria': '사이드바에서 {label} 열기',
+  'sidebar.chat': '채팅',
+  'readonly.oneShot.title': '원샷 하위 에이전트 레코드',
+  'readonly.title': '이 하위 에이전트는 현재 읽기 전용입니다.',
+  'readonly.oneShot.body': '일회성 작업은 후속 작업을 허용하지 않습니다. 여기에서 전체 실행 기록을 검토하세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Key domain of the `subagent` namespace (zh is the source of truth). */
 export type SubagentKey = keyof typeof zh
 

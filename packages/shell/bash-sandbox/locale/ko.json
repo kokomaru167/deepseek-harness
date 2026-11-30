@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "bash-sandbox",
+    "description": "현재 샌드박스 권한 내에서 Bash 명령을 실행합니다."
+  }
+}

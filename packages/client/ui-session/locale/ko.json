@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-session",
+    "description": "세션 제어 및 상태를 React 인터페이스 구성 요소에 연결합니다."
+  }
+}

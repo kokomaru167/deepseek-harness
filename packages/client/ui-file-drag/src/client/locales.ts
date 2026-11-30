@@ -4,6 +4,10 @@ export const zh = { failed: '拖放失败，请重试' }
 /** English file drag failure copy. */
 export const en = { failed: 'Drag failed. Try again.' } satisfies Record<keyof typeof zh, string>
 
+/** Korean feature dictionary. */
+export const ko = { failed: '드래그에 실패했습니다. 다시 시도해 보세요.' } satisfies Record<keyof typeof en, string>
+
+
 /** Japanese file drag failure copy. */
 export const ja = { failed: 'ドラッグ＆ドロップに失敗しました。もう一度お試しください。' } satisfies Record<keyof typeof zh, string>
 

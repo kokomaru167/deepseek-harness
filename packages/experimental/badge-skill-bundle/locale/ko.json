@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DSH 배지 스킬",
+    "description": "에이전트가 문서, 풀 요청 및 기타 출력에 \"powered by dsh\" 배지를 추가할 수 있습니다.",
+    "detail": "docs/DETAIL.md"
+  }
+}

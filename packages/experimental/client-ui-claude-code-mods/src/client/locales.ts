@@ -22,6 +22,15 @@ export const en = {
   'press.stale': 'That button belonged to an earlier drawing; the band has refreshed',
 } satisfies Record<ModsBandKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  band: '클로드 코드 모드',
+  pressing: '일하는 중…',
+  'press.failed': 'The button failed: {message}',
+  'press.stale': '그 버튼은 이전 그림에 속해 있었습니다. 밴드가 새로워졌어',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'band': 'Claude Code の改造',

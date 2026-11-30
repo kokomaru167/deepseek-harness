@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "소리내어 읽기",
+    "description": "읽기 도우미는 DeepSeek 계정 또는 API 키를 통해 DeepSeek 클라우드 음성 합성으로 큰 소리로 응답합니다. 합성 비용은 캐릭터별로 청구됩니다.",
+    "detail": "docs/DETAIL.md"
+  }
+}

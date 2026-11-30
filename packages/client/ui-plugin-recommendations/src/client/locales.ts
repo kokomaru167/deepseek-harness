@@ -69,6 +69,41 @@ export const en = {
   'install-failed': 'Could not install. Retry, or install it from Connectors in Plugins.',
 } satisfies Record<RecommendationKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  heading: '추천 플러그인',
+  official: '공식',
+  detailsFor: '세부정보 보기: {title}',
+  'version-error': '이 플러그인은 이 DSH 버전과 호환되지 않습니다. DSH를 업데이트하고 다시 시도하세요.',
+  'management-error': '플러그인을 활성화할 수 없습니다. 세부정보를 열어 오류를 확인한 후 다시 시도하세요.',
+  enable: '활성화',
+  dismiss: '지금은 아니야',
+  working: '일하는 중…',
+  scope: '활성화 시 모든 대화에서 사용 가능',
+  enabled: '활성화됨',
+  'already-enabled': '플러그인에서 이미 선택되어 있습니다. 세부정보를 열어 런타임 상태를 확인하세요.',
+  dismissed: '해산',
+  'restart-required': '저장되었습니다. 적용하려면 DSH를 다시 시작하세요.',
+  failed: '활성화할 수 없습니다. 다시 시도하거나 플러그인을 확인하세요.',
+  retry: '재시도 활성화',
+  unconfirmed: '플러그인 활성화 여부를 확인할 수 없습니다. 다시 확인해 보세요.',
+  'lookup-failed': '이 플러그인의 세부정보를 로드할 수 없습니다. 다시 시도해 보세요.',
+  retryLookup: '다시 시도해보세요',
+  unavailable: '지금은 이 플러그인을 활성화할 수 없습니다. 플러그인을 확인하세요.',
+  unknown: '이 권장 사항을 사용할 수 없습니다. 대화를 다시 시작하세요.',
+  'access-denied': '이 프로필을 변경할 권한이 없습니다.',
+  'not-live-root': '원래 대화에서 이 추천을 사용하세요.',
+  closing: '서비스를 다시 로드하는 중입니다. 잠시 후 다시 시도하세요.',
+  transport: '결과를 확인할 수 없습니다. 새로고침하고 다시 시도하세요.',
+  install: '설치 및 활성화',
+  installing: '설치 중…',
+  connect: '계정 연결',
+  'builds-blocked': '이 패키지에는 pnpm이 실행되지 않은 설치 스크립트가 있습니다. 허용되면 스크립트는 귀하의 권한으로 여기에서 실행되고 권한은 이 프로필에 저장됩니다. 신뢰하는 패키지만 허용하세요.',
+  approveBuilds: '이 스크립트를 허용하고 다시 시도하세요.',
+  'install-failed': '설치할 수 없습니다. 다시 시도하거나 플러그인의 커넥터에서 설치하세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese card copy. */
 export const ja = {
   heading: 'おすすめのプラグイン',

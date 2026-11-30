@@ -1,6 +1,6 @@
 /** Locale bundles for the agent-preset hero chip, header label, and management section. */
 
-import { guideEn, guideJa, guideEs, guideFr, guideDe, guideRu, guidePt, guideZh, type PresetGuideKey } from './guide-locales.ts'
+import { guideEn, guideJa, guideEs, guideFr, guideDe, guideRu, guidePt, guideZh, guideKo, type PresetGuideKey } from './guide-locales.ts'
 
 /** Locale keys these surfaces render. */
 export type AgentPresetSettingsKey =
@@ -78,6 +78,52 @@ export const en: Record<AgentPresetSettingsKey, string> = {
   createPluginMissing: 'Creator mode is not included in this configuration',
 
 }
+
+/** Korean feature dictionary. */
+export const ko = {
+  ...guideKo,
+  builtInGroup: '내장', customGroup: '커스텀',
+  sectionIntro: '에이전트 도구와 작동 방식을 선택하세요. 일상적인 작업에는 표준 모드를 사용하고 DSH에 기능을 추가하려면 Creator 모드를 사용하세요.',
+
+  seatHint: '새 작업에 대한 에이전트 사전 설정을 선택하세요.',
+  headerHint: '이 작업이 시작될 때 선택된 에이전트 사전 설정',
+  nav: '에이전트 사전 설정',
+
+  setDefault: '새 작업 기본값으로 설정',
+  view: '구성 보기',
+
+  presetStandardName: '표준 모드',
+  presetStandardDescription:
+    '코드, 파일, 정보로 작업하세요. 필요에 따라 검색, 편집, 터미널 명령 및 기타 도구를 사용할 수 있어 대부분의 작업에 적합합니다.',
+  presetPtcName: 'PTC 모드',
+  presetPtcDescription:
+    '모든 표준 모드 기능을 포함합니다. 일괄적으로 도구를 호출한 다음 결과를 필터링, 구성, 중복 제거, 계산 또는 요약하는 작업에 더 적합합니다.',
+  presetMinimalName: '미니멀 모드',
+  presetMinimalDescription:
+    '에이전트는 컨텍스트 압축과 함께 터미널 및 이미지 읽기를 사용합니다. 기본 성능을 테스트하고 비교하는 데 유용합니다.',
+  presetCordisName: '크리에이터 모드',
+  presetCordisDescription:
+    '대화를 통해 DSH를 맞춤설정하세요. 에이전트가 기능이나 UI를 추가하는 플러그인을 작성하거나 도구와 프롬프트를 결합하여 나만의 모드를 만들도록 하세요.',
+
+  inUse: '새 작업 기본값',
+
+  noDescription: '설명이 없습니다.',
+  brokenBadge: '불러오지 못했습니다.',
+
+  switchRefused: '{name}(으)로 전환할 수 없습니다: {reason}',
+  standardUnavailable: '표준 모드를 사용할 수 없습니다. 복원하거나 사용 가능한 다른 모드를 선택하세요.',
+
+  close: '닫기',
+
+  creatorDraft: '상담원이 사전 설정을 만드는 것을 도와주세요',
+  createPlugin: '에이전트가 플러그인을 생성하도록 허용',
+  createPluginDescription: '크리에이터 모드로 들어가서 나만의 DSH 플러그인 만들기',
+  createPluginChecking: '크리에이터 모드 사용 가능 여부 확인',
+  createPluginUnavailable: '일시적으로 사용할 수 없습니다. 다시 시도하려면 이 메뉴를 다시 여세요.',
+  createPluginMissing: '이 구성에는 크리에이터 모드가 포함되어 있지 않습니다.',
+
+} satisfies Record<keyof typeof en, string>
+
 
 /** Simplified Chinese copy. */
 export const zh: Record<AgentPresetSettingsKey, string> = {

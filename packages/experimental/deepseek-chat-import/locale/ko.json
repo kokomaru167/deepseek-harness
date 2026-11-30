@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DeepSeek 채팅 가져오기",
+    "description": "새 세션 옆에 있는 버튼을 사용하여 DeepSeek 웹사이트에서 채팅 내보내기 ZIP을 업로드합니다. 각 대화는 선택한 작업 공간의 세션이 됩니다.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -22,6 +22,25 @@ export const en = {
   copy: 'Copy', copied: 'Copied', codeTitle: 'Code block', wrap: 'Wrap lines', unwrap: 'Unwrap lines', footnotes: 'Footnotes',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  provider: '번역 서비스', google: '구글', bing: '빙',
+  deepseekAccount: 'DeepSeek Flash — 계정(유료)', deepseekOfficial: 'DeepSeek Flash — 공식 API(유료)',
+  providerUnavailableOption: '{provider} — unavailable',
+  providerUnavailable: '이 공급자는 사용할 수 없습니다. DeepSeek 계정이나 공식 API 공급자를 구성하거나 사용 가능한 서비스를 선택하세요.',
+  paidNotice: '캐시되지 않은 각 조각은 선택한 계정 또는 공식 API 자격 증명을 통해 별도의 유료 DeepSeek Flash 요청을 보냅니다. 추론을 다시 열면 저장된 결과가 재사용됩니다. 공급자, 언어, 원본 텍스트 또는 요청 설정을 변경하면 새로운 유료 요청이 전송될 수 있습니다.',
+  anonymousNotice: 'Bing과 Google에는 번역 로그인이나 API 키가 필요하지 않습니다. 익명의 엔드포인트는 요청을 거부하거나 제한할 수 있습니다.', targetLanguage: '대상 언어',
+  targetLanguageHint: '자동은 UI 언어를 따릅니다. zh, en, ja와 같은 언어 코드도 작동합니다.',
+  privacy: '확장된 추론이 선택한 서비스로 전송됩니다. 개인 코드나 대화 세부정보가 포함될 수 있습니다.',
+  translation: '번역 보기', original: '원문보기', retry: '재시도', failed: '번역에 실패했습니다. 원본을 보여줍니다.',
+  translating: '추론을 번역하다', invalidProvider: '번역 서비스를 선택하세요.', invalidLanguage: '자동 또는 zh, en, ja 등의 언어 코드를 입력하세요.',
+  overridden: '재정의됨', reset: '기본값으로 재설정',
+  unavailable: '번역 기본 설정을 사용할 수 없습니다.', readOnly: '이 배포는 설정을 읽기 전용으로 저장합니다.',
+  saveFailed: '배포에서 이러한 값을 허용하지 않았습니다. 그것들은 당신이 정정하도록 남겨두었습니다.', save: '저장', saving: '저장 중…',
+  copy: '복사', copied: '복사됨', codeTitle: '코드 블록', wrap: '줄 바꿈', unwrap: '줄바꾸기 해제', footnotes: '각주',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Locale dictionary key union. */
 export type CotTranslationKey = keyof typeof en
 

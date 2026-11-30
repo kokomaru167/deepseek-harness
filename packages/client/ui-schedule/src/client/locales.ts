@@ -49,6 +49,28 @@ export const en: Record<ScheduleCatalogKey, string> = {
   'hover.more': '{count} more',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'trigger.label': '자동화 작업',
+  'list.loading': '자동화 작업 로드 중…',
+  'list.error': '자동화 작업을 로드할 수 없습니다.',
+  'list.retry': '재시도',
+  'delete.action': '삭제',
+  'delete.pending': '삭제 중…',
+  'delete.label': '자동화 작업 삭제: {title}',
+  'list.open': '개방형 자동화 작업 세부정보: {title}',
+  'trigger.one': '{count} 자동화 작업',
+  'trigger.other': '{count}개의 자동화 작업',
+  'list.aria': '자동화 작업 활성화',
+  'list.nextRun': '다음 실행',
+  'frequency.once': '한번',
+  'frequency.every': '{value} {unit}마다',
+  ...frequencyEn,
+  'mark.aria': '{count}개의 자동화 작업',
+  'hover.more': '{count}개 더보기',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Key domain of the Schedule catalog namespace. */
 export type ScheduleCatalogKey = keyof typeof zh
 

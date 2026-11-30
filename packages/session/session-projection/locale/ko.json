@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-projection",
+    "description": "다른 기능이 읽을 수 있도록 세션 로그에서 제목, 상태 및 기타 정보를 생성합니다."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "spill-local",
+    "description": "지나치게 긴 도구 결과를 세션별 로컬 파일에 저장합니다."
+  }
+}

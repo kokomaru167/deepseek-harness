@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tool-subagent",
+    "description": "AI가 하위 에이전트에 작업을 할당하고 실행 결과를 얻도록 합니다."
+  }
+}

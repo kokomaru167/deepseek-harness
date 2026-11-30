@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "SDK 서버",
+    "description": "표준 입력 및 출력을 통해 JSON-RPC를 통해 별도의 프로세스로 SDK 클라이언트를 제공합니다."
+  }
+}

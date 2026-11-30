@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "cordis-client-runner",
+    "description": "임시 동적 플러그인의 브라우저 부분을 로드하고 실행합니다."
+  }
+}

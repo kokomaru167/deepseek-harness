@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "session-title-first-prompt-llm",
+    "description": "모델을 사용하여 대화의 첫 번째 메시지를 기반으로 제목을 생성합니다."
+  }
+}

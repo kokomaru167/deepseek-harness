@@ -69,6 +69,43 @@ export const en: Record<keyof typeof zh, string> = {
   move: 'Move menu selection', select: 'Select menu item', dismiss: 'Close menu or top dialog',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'edit-label': '{command} 단축키 편집',
+  record: '단축키를 누르세요', 'record-help': '저장하려면 키를 놓습니다. 탭은 작업 간에 이동합니다. Esc가 취소됩니다.',
+  'web-help': '브라우저 조합: Mod+/, Mod+Shift+,, Mod+Shift+.. Mod는 Mac에서는 Command이고 다른 곳에서는 Ctrl입니다.',
+  'unsupported-key': '이 키는 지원되지 않습니다.', reserved: '이 조합은 시스템 또는 텍스트 편집 작업용으로 예약되어 있습니다.',
+  'modifier-required': '조합에 Command, Ctrl 또는 Alt를 포함합니다.',
+  'too-many-keys': '수식 키가 아닌 키를 최대 2개까지 누르세요. 다시 시도하려면 키를 놓습니다.',
+  'macos-web-help': 'Command+/, Command+,, Command+백슬래시, Ctrl+역따옴표, Command+Option+키 또는 Command+Shift+키를 사용합니다. 3개 또는 4개의 개별 수정자와의 조합도 지원됩니다. 브라우저 또는 시스템 바로가기가 페이지에 연결되지 않을 수 있습니다.',
+  'windows-web-help': 'Ctrl+/, Ctrl+,, Ctrl+Alt+키 또는 Ctrl+Shift+키를 사용합니다. 3개 또는 4개의 개별 수정자와의 조합도 지원됩니다. 브라우저 또는 시스템 바로가기가 페이지에 연결되지 않을 수 있습니다.',
+  'unsupported-browser': '이 브라우저는 아직 이 조합을 지원하지 않습니다.', conflict: 'Already used by “{commands}”',
+  saved: '수정됨', clear: '제거', 'retry-save': '저장 재시도', reset: '기본값 복원',
+  'reset-all': '모든 기본값을 복원합니다.', 'modified-count': '{count}개 맞춤형',
+  'reset-title': '모든 기본 단축키를 복원하시겠습니까?',
+  'reset-description': '이 플랫폼의 기본 단축키를 복원합니다. 수정되거나 제거된 모든 바로가기가 복원됩니다. 다른 플랫폼은 영향을 받지 않습니다.',
+  cancel: '취소', 'reset-saved': '기본 단축키가 복원되었습니다.',
+  'close-confirmation': '000 : 닫기 확인', 'reset-failed': '기본값을 복원할 수 없습니다. 바로가기는 변경되지 않습니다. 다시 시도해 주세요.',
+  review: '최신 구성을 검토했습니다.',
+  stale: '바로가기 구성이나 사용 가능한 명령이 변경되었습니다. 저장하기 전에 최신 바인딩을 검토하세요.',
+  'write-failed': '저장할 수 없습니다. 이전 바로가기와 현재 초안은 유지됩니다. 다시 시도해 주세요.',
+  'not-ready': '바로가기가 준비되지 않았습니다. 다시 시도해 주세요.',
+  read: '{location}을(를) 읽을 수 없습니다. 액세스 권한을 확인한 후 {reload}하세요.',
+  invalid: '{location}의 바로가기 구성이 손상되었습니다. 이 구성을 백업하고 복구한 다음 {reload}하세요.',
+  future: '최신 버전에서 {location}의 바로가기 구성이 생성되었습니다. 하네스를 업그레이드하고 다시 시도하세요.',
+  'web-document': '이 사이트의 localStorage 항목 dsh.keybindings.v1', 'desktop-document': 'userData/keybindings.json',
+  'web-reload': '페이지를 새로고침하세요', 'desktop-reload': '하네스 재시작',
+  'using-defaults': '기본 바인딩이 활성화되었습니다.', 'using-accepted': '마지막으로 성공적으로 읽은 바인딩이 활성 상태로 유지됩니다.',
+  'native-failed': '데스크톱 키 기록을 보호할 수 없습니다. 녹음을 종료하고 다시 시도하세요.',
+  'global-hint': '어디서나 열림', 'clear-search': '검색 지우기',
+  title: '키보드 단축키', open: '키보드 단축키 열기', settings: '키보드 단축키', view: '단축키 편집',
+  description: '사용 가능한 단축키와 입력 동작을 보고 편집합니다.', search: '검색 단축키', close: '키보드 단축키 닫기',
+  application: '응용', input: '메시지 입력', menus: '메뉴 및 대화 상자', approval: '승인 영역', unbound: '지름길 없음',
+  empty: '일치하는 단축키가 없습니다',
+  move: '메뉴 선택 이동', select: '메뉴 항목 선택', dismiss: '메뉴 닫기 또는 상단 대화상자',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'edit-label': '{command}のショートカットを編集',

@@ -71,6 +71,41 @@ export const en: Record<WecomTextKey, string> = {
   'notice.connected': 'WeCom authorized',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'section.title': 'WeCom 인증',
+  'status.checking': '인증 확인 중',
+  'status.disconnected': '승인되지 않음',
+  'status.unavailable': '지금은 인증을 읽을 수 없습니다',
+  'status.connected': '승인됨',
+  'step.downloading': 'WeCom 스킬 다운로드',
+  'step.authorizing': 'QR코드 스캔을 기다리는 중',
+  'step.connecting': '인증 확인',
+  'detail.disconnected': 'WeCom으로 QR 코드를 스캔하여 스마트 봇을 바인딩하세요. 그 후에는 대화에서 이 봇을 통해 WeCom 문서, 캘린더, 회의, 할 일, 메시지 및 기타 기능을 사용할 수 있습니다.',
+  'detail.unavailable': 'wecom-cli 인증을 읽을 수 없습니다. 나중에 다시 시도하세요.',
+  'detail.missing': 'WeCom 스킬을 다운로드할 수 없습니다. 이 컴퓨터가 GitHub에 연결할 수 있는지 확인한 후 다시 시도하세요.',
+  'detail.connected': '상담원에게 대화에서 직접 WeCom을 사용하도록 요청하세요.',
+  'detail.authorizing': '열린 페이지에서 WeCom으로 QR 코드를 스캔하고 확인한 후 여기로 돌아와 결과를 확인하세요. 페이지가 열리지 않으면 QR 코드 페이지 열기를 선택합니다.',
+  hint: '이 컴퓨터 터미널의 wecom-cli와 인증이 공유됩니다. 플러그인을 꺼도 취소되지는 않습니다.',
+  failed: '작업이 완료되지 않았습니다. 다시 시도해 보세요.',
+  'action.connect': 'WeCom 연결',
+  'action.rebind': '체인지봇',
+  'rebind.title': '봇을 바꾸나요?',
+  'rebind.body': 'QR 코드를 스캔하여 다른 스마트 봇을 바인딩합니다. 이는 터미널의 wecom-cli를 포함하여 이 컴퓨터의 wecom-cli가 바인딩된 봇을 대체합니다.',
+  'bot.bound': '바운드 봇: {id}',
+  'action.open': 'QR 코드 페이지 열기',
+  'action.cancel': '취소',
+  'action.retry': '재시도',
+  'badge.connected': '승인됨',
+  'badge.disconnected': '승인되지 않음',
+  'badge.connecting': '인증',
+  'badge.unavailable': '미확인',
+  'activation.title': 'WeCom 연결',
+  'activation.body': 'WeCom 플러그인이 켜져 있습니다. QR 코드를 스캔하여 인증한 다음 대화에 사용하세요.',
+  'notice.connected': 'WeCom 인증',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 export const ja: Record<WecomTextKey, string> = {
   'section.title': 'WeCom の認可',
@@ -276,4 +311,4 @@ export const pt: Record<WecomTextKey, string> = {
 }
 
 /** The dictionary of every shipped language. */
-export const dictionaries = { zh, en, ja, es, fr, de, ru, pt }
+export const dictionaries = { zh, en, ja, es, fr, de, ru, pt , ko }

@@ -73,6 +73,42 @@ export const en: Record<TencentMeetingTextKey, string> = {
   'notice.signed-out': 'Signed out of Tencent Meeting',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'section.title': 'Tencent Meeting 계정',
+  'status.checking': '연결 확인 중',
+  'status.disconnected': '연결되지 않음',
+  'status.unavailable': '지금은 로그인을 확인할 수 없습니다',
+  'status.connected': '연결됨',
+  'step.downloading': 'Tencent Meeting 스킬 다운로드',
+  'step.authorizing': 'Tencent Meeting 페이지에서 승인을 기다리는 중',
+  'step.connecting': '연결 중',
+  'step.signing-out': '로그아웃',
+  'detail.disconnected': 'Tencent Meeting에 로그인하여 회의, 녹음, 회의록, 회의 보고서 및 기타 대화 기능을 사용하세요.',
+  'detail.unavailable': '기존 로그인이 유지됩니다. 나중에 다시 시도하세요.',
+  'detail.missing': 'Tencent Meeting 스킬을 다운로드할 수 없습니다. 이 컴퓨터가 GitHub에 연결할 수 있는지 확인한 후 다시 시도하세요.',
+  'detail.connected': '{name}(으)로 로그인되었습니다. 상담원에게 대화에서 Tencent Meeting을 직접 사용하도록 요청하세요.',
+  'detail.authorizing': '열린 Tencent Meeting 페이지에서 승인을 확인한 후 여기로 돌아와 결과를 확인하세요. 페이지가 열리지 않으면 Tencent Meeting 페이지 열기를 선택하세요.',
+  hint: 'Tencent Meeting 계정은 이 컴퓨터 터미널의 tmeet과 공유됩니다. 플러그인을 꺼도 로그아웃되지 않습니다.',
+  failed: '작업이 완료되지 않았습니다. 다시 시도해 보세요.',
+  'action.connect': '텐센트 미팅 연결',
+  'action.open': 'Tencent 미팅 페이지 열기',
+  'action.cancel': '취소',
+  'action.signOut': '로그아웃',
+  'action.retry': '재시도',
+  'badge.connected': '연결됨',
+  'badge.disconnected': '연결되지 않음',
+  'badge.connecting': '연결 중',
+  'badge.unavailable': '미확인',
+  'signOut.title': 'Tencent Meeting에서 로그아웃하시겠습니까?',
+  'signOut.body': '이 컴퓨터 터미널의 tmeet을 포함하여 tmeet을 로그아웃합니다.',
+  'activation.title': 'Tencent Meeting 계정 연결',
+  'activation.body': 'Tencent Meeting 플러그인이 켜져 있습니다. Tencent Meeting 계정을 연결하여 대화에 사용하세요.',
+  'notice.connected': 'Tencent Meeting이 연결되었습니다.',
+  'notice.signed-out': 'Tencent Meeting에서 로그아웃됨',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 export const ja: Record<TencentMeetingTextKey, string> = {
   'section.title': 'Tencent Meeting アカウント',
@@ -284,4 +320,4 @@ export const pt: Record<TencentMeetingTextKey, string> = {
 }
 
 /** The dictionary of every shipped language. */
-export const dictionaries = { zh, en, ja, es, fr, de, ru, pt }
+export const dictionaries = { zh, en, ja, es, fr, de, ru, pt , ko }

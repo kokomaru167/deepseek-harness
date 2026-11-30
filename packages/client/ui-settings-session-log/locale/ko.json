@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-settings-session-log",
+    "description": "DeepSeek 공식 모델 API 요청으로 세션 로그를 업로드할지 여부를 설정합니다."
+  }
+}

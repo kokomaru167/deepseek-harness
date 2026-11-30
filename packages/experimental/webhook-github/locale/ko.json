@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GitHub 웹훅",
+    "description": "서명된 GitHub HTTP 웹후크를 확인하고 이를 웹후크 서비스에 전달합니다."
+  }
+}

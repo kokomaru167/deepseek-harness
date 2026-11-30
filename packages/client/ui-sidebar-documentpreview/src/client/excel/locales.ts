@@ -25,6 +25,19 @@ export const en = {
   retry: 'Retry',
 } satisfies Record<ExcelPreviewKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: '스프레드시트', language: 'ko', loading: '문서 렌더링 중...',
+  invalid: '이 스프레드시트를 열 수 없습니다. 형식, 내용 또는 비밀번호 보호를 확인하세요.',
+  tooLarge: '이 통합 문서는 미리 보기 크기 제한을 초과합니다.', timeout: '이 통합 문서를 여는 데 시간이 초과되었습니다. 더 작은 파일을 사용해 보세요.',
+  encoding: '이 텍스트 인코딩을 읽을 수 없습니다. 파일을 BOM과 함께 UTF-8 또는 UTF-16으로 저장하고 다시 시도하세요.',
+  formulaWarning: '이 통합 문서에는 수식이 포함되어 있습니다. 표시된 결과가 누락되었거나 정확하지 않을 수 있습니다.',
+  unsupportedNotice: 'This preview does not support {features} in this workbook. Open it in a system application for the full experience.',
+  charts: '차트', images: '이미지', shapes: '형상', conditionalFormatting: '조건부 서식', featureSeparator: ',',
+  retry: '재시도',
+} satisfies Record<keyof typeof en, string>
+
+
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {
     /** Excel preview status and third-party locale selection. */

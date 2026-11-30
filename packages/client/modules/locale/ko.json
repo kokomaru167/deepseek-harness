@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "modules",
+    "description": "브라우저 플러그인 모듈과 해당 로딩 종속성을 관리합니다."
+  }
+}

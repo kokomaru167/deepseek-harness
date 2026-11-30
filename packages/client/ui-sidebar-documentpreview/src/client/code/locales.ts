@@ -22,6 +22,14 @@ export const en = {
   copied: 'Copied',
 } satisfies Record<keyof typeof zh, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  title: '코드',
+  copy: '복사',
+  copied: '복사됨',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'title': 'コード',

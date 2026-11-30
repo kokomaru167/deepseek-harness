@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "SSH 구성 환경",
+    "description": "OpenSSH 호스트 별칭에서 실행 환경을 제공합니다."
+  }
+}

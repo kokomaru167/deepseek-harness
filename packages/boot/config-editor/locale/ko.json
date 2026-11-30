@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "config-editor",
+    "description": "플러그인 구성을 저장하고 현재 실행 중인 구성에 변경 사항을 적용합니다."
+  }
+}

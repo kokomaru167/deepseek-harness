@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tool-fs-search",
+    "description": "AI가 파일 이름이나 텍스트 내용으로 로컬 파일을 검색하도록 합니다."
+  }
+}

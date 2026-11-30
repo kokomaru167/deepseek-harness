@@ -81,6 +81,46 @@ export const en: Record<DingtalkTextKey, string> = {
   'notice.signed-out': 'Signed out of DingTalk',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  'section.title': '딩톡 계정',
+  'status.checking': '연결 확인 중',
+  'status.disconnected': '연결되지 않음',
+  'status.unavailable': '지금은 로그인을 확인할 수 없습니다',
+  'status.connected': '연결됨',
+  'step.downloading': 'dws 및 해당 기술 다운로드',
+  'step.authorizing': 'DingTalk 페이지에서 인증 대기 중',
+  'step.connecting': '연결 중',
+  'step.signing-out': '로그아웃',
+  'detail.disconnected': '조직에 속한 DingTalk 계정으로 로그인하여 대화에서 캘린더, 할 일, 문서, AI 테이블, 그룹 채팅, 연락처 등을 사용하세요. 조직 관리자는 먼저 DingTalk 개발자 콘솔에서 CLI 액세스를 활성화해야 합니다. 그 전까지는 승인 페이지에서 요청할 수 있습니다.',
+  'detail.unavailable': '기존 로그인이 유지됩니다. 나중에 다시 시도하세요.',
+  'detail.missing': 'dws 또는 해당 스킬을 다운로드할 수 없습니다. 네트워크나 프록시를 확인한 후 다시 시도하세요.',
+  'detail.connected': '상담원에게 대화에서 직접 DingTalk를 사용하도록 요청하세요.',
+  'detail.connectedAs': '{name}(으)로 로그인되었습니다. 상담원에게 대화에서 직접 DingTalk를 사용하도록 요청하세요.',
+  'detail.connectedIn': '{org}에 {name}(으)로 로그인되었습니다. 상담원에게 대화에서 직접 DingTalk를 사용하도록 요청하세요.',
+  'detail.authorizing': '열린 DingTalk 페이지에서 스캔하고 확인한 후 여기로 돌아와서 결과를 확인하세요. 페이지가 열리지 않으면 인증 페이지 열기를 선택합니다.',
+  hint: 'DingTalk 계정은 이 컴퓨터의 터미널에서 dws와 공유됩니다. 플러그인을 꺼도 로그아웃되지 않습니다.',
+  failed: '작업이 완료되지 않았습니다. 다시 시도해 보세요.',
+  'failed.signIn': '로그인이 완료되지 않았습니다. 다시 시도해 보세요. 조직에서 CLI 액세스를 활성화하지 않은 경우 조직 관리자에게 활성화하도록 요청하거나 인증 페이지에서 요청하세요.',
+  'action.connect': '딩톡 연결',
+  'action.open': '인증 페이지 열기',
+  'action.cancel': '취소',
+  'action.signOut': '로그아웃',
+  'action.addAccount': '다른 조직에 로그인',
+  'action.retry': '재시도',
+  'badge.connected': '연결됨',
+  'badge.disconnected': '연결되지 않음',
+  'badge.connecting': '연결 중',
+  'badge.unavailable': '미확인',
+  'signOut.title': 'DingTalk에서 로그아웃하시겠습니까?',
+  'signOut.body': '이 컴퓨터 터미널의 dws를 포함하여 현재 DingTalk 계정을 로그아웃합니다. 이 컴퓨터에 로그인된 다른 조직의 계정은 로그인 상태를 유지합니다.',
+  'activation.title': 'DingTalk 계정 연결',
+  'activation.body': 'DingTalk 플러그인이 켜져 있습니다. DingTalk 계정을 연결하여 대화에 사용하세요.',
+  'notice.connected': '딩톡 연결됨',
+  'notice.signed-out': 'DingTalk에서 로그아웃됨',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese dictionary. */
 export const ja: Record<DingtalkTextKey, string> = {
   'section.title': 'DingTalk アカウント',
@@ -316,4 +356,4 @@ export const pt: Record<DingtalkTextKey, string> = {
 }
 
 /** The dictionary of every shipped language. */
-export const dictionaries = { zh, en, ja, es, fr, de, ru, pt }
+export const dictionaries = { zh, en, ja, es, fr, de, ru, pt , ko }

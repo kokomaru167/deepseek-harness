@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "로컬 SenseVoice 인식",
+    "description": "SenseVoice를 사용하여 녹음 내용을 로컬에서 텍스트로 변환합니다."
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "attachment-local",
+    "description": "세션에 사진과 기타 첨부 파일을 저장하고 콘텐츠 식별자에 따라 읽습니다."
+  }
+}

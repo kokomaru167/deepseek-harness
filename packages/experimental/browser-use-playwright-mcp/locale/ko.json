@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "브라우저 사용(극작가)",
+    "description": "출시된 Chromium에서 Playwright MCP를 통해 모델이 웹페이지를 탐색하고 작동하도록 합니다."
+  }
+}

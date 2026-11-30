@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-input-trigger",
+    "description": "입력에서 / 및 @를 식별하고 해당 후보를 표시하고 선택합니다."
+  }
+}

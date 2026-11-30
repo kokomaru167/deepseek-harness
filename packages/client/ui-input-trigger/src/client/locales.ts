@@ -33,6 +33,20 @@ export const en = {
   'suggestions.aria': 'Trigger suggestions',
 } satisfies Record<MenuKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'command': '명령',
+  'skill': '스킬',
+  'subagent': '서브에이전트',
+  'loading': '로드 중…',
+  'drill.aria': '폴더 찾아보기',
+  'drill.hint': '폴더 찾아보기',
+  'drill.key': '탭',
+  'crumbs.aria': '폴더 탐색',
+  'suggestions.aria': '트리거 제안',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'command': 'コマンド',

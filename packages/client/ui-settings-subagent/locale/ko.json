@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ui-settings-subagent",
+    "description": "위임 깊이, 동시성 수 및 선택적 모델을 구성합니다."
+  }
+}

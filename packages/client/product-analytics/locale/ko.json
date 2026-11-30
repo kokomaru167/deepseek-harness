@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "product-analytics",
+    "description": "데스크탑에서 지정된 상호 작용 이벤트를 수집하여 제품 통계 서비스에 제출합니다."
+  }
+}

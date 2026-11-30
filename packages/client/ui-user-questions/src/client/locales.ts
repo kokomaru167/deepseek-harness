@@ -73,6 +73,42 @@ export const en = {
   'plan.discuss': 'Request changes',
 } satisfies Record<QuestionKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'error.incomplete': '먼저 이 질문을 작성해 주세요.',
+  'error.unanswered': '옵션을 선택하거나 맞춤 답변을 입력하세요.',
+  'error.unavailable': '지금은 제출할 수 없습니다. 잠시 후에 다시 시도해 보세요.',
+  'error.resubmit': '작업이 계속되기 전에 답변이 도착하지 않았습니다. 다시 제출하세요.',
+  'status.sent': '답장을 보냈습니다. 패널을 닫을 수 없습니다.',
+  'wait.takeTime': '시간을 가져라',
+  'wait.countdown': '{seconds}초 후에 계속',
+  'wait.paused': '일시중지됨 · {seconds}초 남음',
+  'wait.held': '대답할 때까지 기다리는 중',
+  'wait.continued': '작업이 계속됩니다. 아직 답변할 수 있습니다.',
+  'review.status': '답변됨',
+  'review.skipped': '이 질문은 건너뛰었습니다.',
+  'reply.label': '질문과 답변',
+  'reply.answerLabel': '답변:',
+  'reply.skipped': '건너뛰기',
+  'nav.prev': '이전 질문',
+  'nav.next': '다음 질문',
+  'nav.minimize': '질문 카드를 접는다',
+  'nav.maximize': '질문 카드 확장',
+  'nav.cancel': '모든 질문을 닫습니다',
+  'nav.close': '패널 닫기 — 도구 호출에서 다시 열기',
+  'text.expand': '확장',
+  'text.collapse': '축소',
+  'option.recommended': '추천',
+  'custom.placeholder': '답을 입력하세요',
+  'action.skip': '스킵',
+  'action.next': '다음',
+  'plan.header': '계획 검토',
+  'plan.approve': '승인',
+  'plan.decline': '거절하다',
+  'plan.discuss': '변경 요청',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'error.incomplete': '先にこの質問に回答してください。',

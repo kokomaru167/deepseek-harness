@@ -18,6 +18,17 @@ export const zoomEn = {
   zoomValue: '{percent}%',
 } satisfies Record<keyof typeof zoomZh, string>
 
+/** Korean feature dictionary. */
+export const zoomKo = {
+  zoomControls: '줌 컨트롤',
+  zoomMenu: '확대/축소 선택',
+  zoomOut: '축소',
+  zoomIn: '확대',
+  zoomFitWidth: '폭에 맞게',
+  zoomValue: '{percent}%',
+} satisfies Record<keyof typeof zoomEn, string>
+
+
 /** Shared zoom dictionary keys. */
 export type ZoomLocaleKey = keyof typeof zoomZh
 

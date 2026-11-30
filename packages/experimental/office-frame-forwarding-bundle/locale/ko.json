@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Office 읽기 전용 미리보기",
+    "description": "실험적인 네이티브 읽기 전용 Office 미리보기. 기본적으로 비활성화되어 있습니다. Desktop에서만 렌더링됩니다."
+  }
+}

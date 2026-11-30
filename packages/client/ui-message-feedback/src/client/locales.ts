@@ -58,6 +58,31 @@ export const en = {
   'error.noteTooLarge': 'The description is too long; shorten it and submit again',
 } satisfies Record<MessageFeedbackKey, string>
 
+/** Korean feature dictionary. */
+export const ko = {
+  'action.like': '반응 좋음',
+  'action.likeActive': '등급 삭제',
+  'action.dislike': '반응 불량',
+  'action.dislikeActive': '등급 삭제',
+  'dialog.title': '피드백 제출',
+  'dialog.categories': '피드백 카테고리',
+  'dialog.detail': '피드백 세부정보',
+  'dialog.hint': '개선에 도움이 되는 세부정보를 추가하세요. 제출물에는 현재 대화 로그가 포함됩니다.',
+  'category.task-result': '작업 결과',
+  'category.instruction-following': '지시사항 이해 및 따르기',
+  'category.product-interaction': '제품 기능 및 상호 작용',
+  'category.service-stability': '안정성과 속도',
+  'category.resource-cost': '자원 사용량 및 비용',
+  'category.security-privacy-permission': '보안, 개인 정보 보호 및 권한',
+  'category.other': '기타',
+  'toast.recorded': '피드백을 주셔서 감사합니다',
+  'error.conflict': '이 피드백은 다른 곳에서 변경되었습니다. 최신 상태가 표시됩니다',
+  'error.load': '피드백을 로드할 수 없습니다',
+  'error.generic': '피드백을 저장할 수 없습니다',
+  'error.noteTooLarge': '설명이 너무 깁니다. 줄여서 다시 제출하세요',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const ja = {
   'action.like': '良い回答',

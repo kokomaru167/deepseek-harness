@@ -37,6 +37,46 @@ export const en = {
   'source-missing': 'The page files are gone. Ask for a new proposal.',
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  heading: '개인화된 페이지', location: '추가',
+  creationInfo: '생성 작동 방식 및 토큰 사용 방법',
+  creationMethod: '크리에이터 모드는 언제든지 제거할 수 있는 새 페이지를 만듭니다.',
+  creationCost: '생성에는 시간이 걸리고 많은 수의 토큰이 사용될 수 있습니다.',
+  creationBackground: '백그라운드에서 시작하려면 만들기를 클릭하세요. 여기서 계속 채팅하시면 됩니다.',
+  initialContent: '다음으로 시작', expandContent: '모든 콘텐츠 보기', collapseContent: '콘텐츠 축소',
+  'sidebar-right': '오른쪽 사이드바', page: '세션 탭', 'sidebar-left': '글로벌 페이지', custom: '나만의 글쓰기',
+  'sidebar-rightHint': '이 대화와 함께 보기',
+  pageHint: '채팅 및 궤적 옆에 열기',
+  'sidebar-leftHint': '왼쪽 사이드바에서 열기',
+  customHint: '원하는 위치를 설명하세요.',
+  customLabel: '어디에 나타나야 할까요?',
+  customPlaceholder: '예를 들어 전체 페이지 달력을 여는 왼쪽 사이드바 항목',
+  create: '생성', starting: '시작…', dismiss: '지금은 아니야', retry: '다시 생성', undo: '실행 취소',
+  restore: '복원', restoring: '복원 중…',
+  dismissed: '해산', creating: '백그라운드에서 생성',
+  cancel: '생성 취소', cancelling: '취소 중…', installing: '설치 중…',
+  sourceRetained: 'Undo는 원본 작업 공간의 .dsh-created-plugins/ 폴더에 소스 파일을 유지합니다.',
+  installed: '설치됨', kept: '보관됨', removed: '삭제됨',
+  failed: '생성에 실패했습니다. 다시 시도해 보세요.',
+  interrupted: '생성이 중단되었습니다. 다시 시도해 보세요.',
+  unconfirmed: '결과가 확인되지 않았습니다. 다시 확인해 보세요.',
+  'invalid-location': '위치를 선택하거나 최대 1,000자까지 설명합니다.',
+  'restart-required': '변경 사항이 저장되었습니다. 적용하려면 DSH를 다시 시작하세요.',
+  overridden: '다른 구성이 이 변경 사항을 재정의합니다.', cancelled: '취소됨',
+  applicationFailed: '마지막 변경 사항이 적용되지 않았습니다. 플러그인을 확인하세요.',
+  applicationCancelled: '마지막 변경이 취소되었습니다.',
+  transport: '결과를 확인할 수 없습니다. 다시 시도하기 전에 카드를 다시 연결하고 확인하세요.',
+  unknown: '이 권장 사항은 더 이상 사용할 수 없습니다.',
+  unavailable: '이 작업을 수행할 수 없습니다. 플러그인에서 플러그인을 확인하세요.',
+  'access-denied': '이 연결은 플러그인을 변경할 수 없습니다.',
+  'not-live-root': '이 카드를 사용하려면 원래 대화를 엽니다.',
+  closing: '생성 플러그인이 중지 중입니다. 다시 로드한 후 다시 시도하세요.',
+  'read-only': '이 세션은 읽기 전용입니다. 페이지를 생성하려면 권한 사전 설정을 전환하세요.',
+  'source-missing': '페이지 파일이 사라졌습니다. 새로운 제안을 요청하세요.',
+} satisfies Record<keyof typeof en, string>
+
+
 /** Keys shared by both dictionaries. */
 export type RecommendationKey = keyof typeof en
 

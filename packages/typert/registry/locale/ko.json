@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "typert-registry",
+    "description": "플러그인에 대한 런타임 유형 정보 및 원격 호출 정의를 제공합니다."
+  }
+}

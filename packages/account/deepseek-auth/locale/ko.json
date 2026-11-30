@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DeepSeek 요청 인증",
+    "description": "API 키 또는 계정 로그인을 선택하고 DeepSeek에 각 요청에 대한 요청 헤더를 제공합니다."
+  }
+}

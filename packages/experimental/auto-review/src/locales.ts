@@ -6,6 +6,13 @@ export const en = {
   deniedWithReason: (reason: string): string => `Auto review denied this call: ${reason}`,
 }
 
+/** Korean feature dictionary. */
+export const ko = {
+  denied: '자동 검토에서 이 통화가 거부되었습니다.',
+  deniedWithReason: (reason: string): string => `자동 검토에서 이 호출을 거부했습니다: ${reason}`,
+} satisfies typeof en
+
+
 /** Chinese approval messages. */
 export const zh = {
   denied: 'Auto review 拒绝了此调用。',
@@ -53,9 +60,12 @@ export const pt = {
  * @param reason - optional reviewer explanation.
  * @returns text for the Client's localized-text resolver.
  */
-export function deniedDisplayReason(reason?: string): Record<'en' | 'zh' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt', string> {
+export function deniedDisplayReason(reason?: string): Record<'en' | 'zh' | 'ja' | 'es' | 'fr' | 'de' | 'ru' | 'pt' | 'ko', string> {
   return reason === undefined
-    ? { en: en.denied, zh: zh.denied, ja: ja.denied, es: es.denied, fr: fr.denied, de: de.denied, ru: ru.denied, pt: pt.denied }
+    ? {
+      en: en.denied, zh: zh.denied, ja: ja.denied, es: es.denied,
+      fr: fr.denied, de: de.denied, ru: ru.denied, pt: pt.denied, ko: ko.denied,
+    }
     : {
       en: en.deniedWithReason(reason),
       zh: zh.deniedWithReason(reason),
@@ -65,5 +75,6 @@ export function deniedDisplayReason(reason?: string): Record<'en' | 'zh' | 'ja' 
       de: de.deniedWithReason(reason),
       ru: ru.deniedWithReason(reason),
       pt: pt.deniedWithReason(reason),
+      ko: ko.deniedWithReason(reason),
     }
 }

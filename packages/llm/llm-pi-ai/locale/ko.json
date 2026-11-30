@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "llm-pi-ai",
+    "description": "dsh-llm-deepseek의 설계 검증 구현으로 pi-ai를 통해 DeepSeek Harness에 대한 DeepSeek 모델 적응을 제공합니다."
+  }
+}

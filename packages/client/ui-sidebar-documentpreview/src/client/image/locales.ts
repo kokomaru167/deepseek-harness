@@ -1,4 +1,4 @@
-import { zoomEn, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh } from '../zoom/locales.ts'
+import { zoomEn, zoomJa, zoomEs, zoomFr, zoomDe, zoomRu, zoomPt, zoomZh, zoomKo } from '../zoom/locales.ts'
 
 /** Locale-owned image renderer labels and status text. */
 export const zh = {
@@ -22,6 +22,17 @@ export const en = {
   failed: 'This image could not be displayed.',
   unsupported: 'Image preview requires the complete file contents.',
 } satisfies Record<ImagePreviewKey, string>
+
+/** Korean feature dictionary. */
+export const ko = {
+  ...zoomKo,
+  title: '이미지',
+  preview: 'Image preview: {name}',
+  loading: '문서 렌더링 중...',
+  failed: '이 이미지를 표시할 수 없습니다.',
+  unsupported: '이미지 미리보기에는 전체 파일 내용이 필요합니다.',
+} satisfies Record<keyof typeof en, string>
+
 
 declare module '@deepseek-ai/dsh-client-ui-slots/client' {
   interface LocaleNamespaceMap {

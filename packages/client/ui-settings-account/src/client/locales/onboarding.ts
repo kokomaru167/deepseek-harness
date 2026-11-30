@@ -84,6 +84,50 @@ export const onboardingEn: Record<keyof typeof onboardingZh, string> = {
   onboardingLoading: 'Loading settings…',
 }
 
+/** Korean feature dictionary. */
+export const onboardingKo = {
+  onboardingArtworkLocale: 'en',
+  onboardingWelcome: '에 오신 것을 환영합니다',
+  onboardingBrand: 'DeepSeek 하네스',
+  onboardingIntroduction: 'DeepSeek Harness는 로컬 폴더에서 작동하며 도구를 사용하여 컴퓨터의 파일을 읽고 씁니다. 정보 조사 및 구성, 문서 및 스프레드시트 생성, 코드 작성, 문제 해결 등을 수행하는 데 도움이 될 수 있습니다.',
+  onboardingStart: '시작하다',
+  onboardingCredit: '크레딧 추가',
+  onboardingCreditDescription: 'DeepSeek Harness는 모델과 도구에서 사용하는 토큰을 기반으로 크레딧을 청구합니다. 작업이 중단 없이 계속 실행되도록 미리 크레딧을 추가하세요. 귀하의 잔액은 상담원이 작업을 수행하는 동안에만 사용됩니다.',
+  onboardingTopUp: '크레딧 추가',
+  onboardingLater: '다음',
+  onboardingFundedTopUp: '크레딧 추가',
+  onboardingPurposePrefix: '무엇을 원하시나요?',
+  onboardingPurposeSuffix: '도와주려고?',
+  onboardingPurposeDescription: '귀하의 작업 방식에 맞게 인터페이스와 도구를 맞춤화해 드립니다.',
+  onboardingOffice: '사무 및 창작 작업',
+  onboardingOfficeDescription: '문서 편집, 데이터 정리, 프리젠테이션 작성 등',
+  onboardingDevelopment: '코딩 및 개발',
+  onboardingDevelopmentDescription: '코드 편집, 문제 디버그, 명령 실행, 프로젝트 파일 관리 등',
+  onboardingContinue: '계속',
+  onboardingProcess: '얼마나 자세하게 보고 싶나요?',
+  onboardingProcessDescription: '이는 진행 상황이 표시되는 방식만 변경하며 DeepSeek Harness가 수행할 수 있는 작업은 변경되지 않습니다.',
+  onboardingCompact: '결과만',
+  onboardingCompactDescription: '깔끔하고 심플한 인터페이스로 결과만 확인하세요',
+  onboardingStandard: '주요 내용',
+  onboardingStandardDescription: '가장 중요한 단계와 작업만 표시하여 결과에 집중합니다.',
+  onboardingDetailed: '전체 세부정보',
+  onboardingDetailedDescription: '더 쉽게 디버깅하고 문제를 해결할 수 있도록 전체 프로세스를 확인하세요.',
+  onboardingEnter: '앱 열기',
+  onboardingBack: '뒤로',
+  onboardingSkip: '스킵',
+  onboardingSkipTitle: '설정을 건너뛰시겠습니까?',
+  onboardingSkipDescription: '설정 → 일반에서 언제든지 진행률, 성능 및 사용량이 표시되는 방식을 변경하거나 코딩 도구를 활성화할 수 있습니다.',
+  onboardingKeepSetting: '계속 설정',
+  onboardingNoCreditTitle: '크레딧 추가를 건너뛰시겠어요?',
+  onboardingNoCreditDescription: 'DeepSeek Harness는 크레딧 없이는 새 작업을 시작할 수 없습니다. 나중에 설정 → 계정에서 추가할 수 있습니다.',
+  onboardingUnderstood: '알았어요',
+  onboardingGoTopUp: '크레딧 추가',
+  onboardingSaveFailed: '설정을 저장할 수 없습니다. 다시 시도해 보세요.',
+  onboardingRetry: '재시도',
+  onboardingLoading: '설정 로드 중…',
+} satisfies Record<keyof typeof onboardingEn, string>
+
+
 /** Japanese copy, checked against the English keys. */
 export const onboardingJa = {
   'onboardingArtworkLocale': 'en',

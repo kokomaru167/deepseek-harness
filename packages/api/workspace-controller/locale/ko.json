@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "api-workspace-controller",
+    "description": "클라이언트에게 작업 공간 작업과 다시 연결 시 복원할 수 있는 상태를 제공합니다."
+  }
+}

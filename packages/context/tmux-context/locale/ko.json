@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "tmux 컨텍스트",
+    "description": "필요할 때 각 단계에 대한 tmux 창 및 창 위치를 저장합니다."
+  }
+}

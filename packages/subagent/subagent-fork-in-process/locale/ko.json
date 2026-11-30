@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "subagent-fork-in-process",
+    "description": "상위 세션의 기록을 사용하여 하위 에이전트를 만듭니다."
+  }
+}
