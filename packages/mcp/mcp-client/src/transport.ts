@@ -28,15 +28,17 @@ function buildChildEnv(extra: Record<string, string>): Record<string, string> {
  * @param config - Resolved plugin config discriminated on `transport`.
  * @param fetch - optional OAuth request wrapper that binds each request to the active grant.
  * @param authProvider - optional passive OAuth token and refresh callbacks.
+ * @param childEnv - selected proxy environment for a stdio server process.
  * @returns an unstarted MCP transport (stdio or Streamable HTTP).
  */
-export function createTransport(config: Config, fetch?: FetchLike, authProvider?: AuthProvider): Transport {
+export function createTransport(config: Config, fetch?: FetchLike, authProvider?: AuthProvider,
+  childEnv?: Record<string, string>): Transport {
   switch (config.transport) {
     case 'stdio':
       return new StdioClientTransport({
         command: config.command,
         args: config.args,
-        env: buildChildEnv(config.env),
+        env: { ...buildChildEnv(config.env), ...childEnv },
         cwd: config.cwd,
       })
     case 'streamable-http':

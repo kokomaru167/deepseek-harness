@@ -7,6 +7,8 @@ kind: "package-reference"
 
 [English](README.md) | 中文
 
+每台服务器可分别设置 `networkRoute`：`direct`、`system`，或带 HTTP(S) 源地址的 `proxy`。Streamable HTTP 连接、调用、OAuth 元数据和令牌刷新使用该服务器的路由。stdio 服务器会收到对应路由的代理环境变量；其网络行为还取决于该程序是否遵循这些变量。各服务器的选择独立于插件下载和模型调用。
+
 ## 概述
 
 `dsh-mcp-client` 让模型使用外部 MCP（Model Context Protocol）服务器的工具与资源。每台服务器配置一条记录；其工具使用 `mcp__github__create_issue` 这样的名称。默认不启用任何服务器。随附 profile 已提供[共享资源发现与读取](../mcp-resources/README.zh.md)。调用方作用域为空时，不添加 MCP 工具或提示词文本。服务器指令作为字面文本加入已记录的系统提示词；MCP 提示词模板不受支持。配置 `toolLoading: on-demand` 时，系统提示词列出这些工具，由各 agent 加载所需的工具。缓慢或崩溃的服务器可能延迟启动，或让调用失败直至恢复。

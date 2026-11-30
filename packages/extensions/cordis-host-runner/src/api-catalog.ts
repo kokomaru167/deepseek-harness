@@ -3211,6 +3211,12 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         returns: 'a transport whose caller consumes response bodies and closes it.',
       },
       {
+        signature: 'configuredNetworkRoute(): NetworkRouteSelection | undefined',
+        description: 'Read the configured plugin-management route.',
+        parameters: [],
+        returns: 'the default route, or undefined when the launch environment applies.',
+      },
+      {
         signature: '@Remote async readBundleDetail(name: string, language: string, options?: { npmFileSources?: NpmFileSource[] }): Promise<BundleDetail>',
         description: 'Read a bundle\'s long description: the Markdown file its locale `meta.detail` names in `language`, otherwise its README. An installed bundle is read from its directory without network access; an official bundle the installation offers before it is installed is read from the npm file CDNs at its offered version. Nothing is cached.',
         parameters: [{ name: 'name', description: 'the bundle\'s package name, as `listBundles()` lists it.' }, { name: 'language', description: 'the display language, such as `zh-CN`; documents fall back through its prefixes to English.' }, { name: 'options', description: '`npmFileSources` names npm file CDNs to ask first for an offered bundle, in order, such as the one a Client measured as fastest; configured CDNs it omits follow, and CDNs that are not configured are not asked.' }],
@@ -3367,7 +3373,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         signature: '@Remote async fastest(networkRoute?: NetworkRouteSelection): Promise<string | null>',
         description: 'Race npm and npmmirror HTTPS ping responses through the Host\'s fetch proxy. Concurrent readers share a probe; a winner cancels and awaits the other request.',
         parameters: [{ name: 'networkRoute', description: 'the current installation\'s explicit outbound route.' }],
-        returns: 'the first registry with a successful response, or null when disabled or neither responds successfully; results are cached per route.',
+        returns: 'the first successful registry, or null when disabled or neither responds; results are cached per route.',
         throws: ['rejects when the service has been unloaded.'],
       },
     ],
@@ -9236,7 +9242,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ListVersionsOptions',
-    declaration: 'export interface ListVersionsOptions {\n    readonly registry?: Registry;\n}',
+    declaration: 'export interface ListVersionsOptions {\n    readonly registry?: Registry;\n    readonly networkRoute?: NetworkRouteSelection;\n}',
   },
   {
     name: 'LlmAdapter',
@@ -9495,6 +9501,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
     declaration: 'export interface McpConnectionStatusHandle {\n    current(): McpConnectionStatus;\n    closure(): McpCloseResult;\n    onChange(callback: (status: McpConnectionStatus) => void | Promise<void>): () => void;\n    registers(definition: ToolDefinition): boolean;\n}',
   },
   {
+    name: 'McpManagedServerEntry',
+    declaration: 'export interface McpManagedServerEntry {\n    networkRoute?: NonNullable<McpClientConfig[\'networkRoute\']>;\n    oauth?: McpOAuthConfigInput;\n    transport: \'stdio\' | \'streamable-http\';\n    command: string;\n    args: string[];\n    env: Record<string, string>;\n    cwd: string;\n    url: string;\n    headers: Record<string, string>;\n    enabled: boolean;\n    toolCallTimeoutMs?: number;\n    startupTimeoutMs: number;\n    closeTimeoutMs?: number;\n    reconnect?: ReconnectConfig;\n    toolLoading: \'eager\' | \'on-demand\';\n}',
+  },
+  {
     name: 'McpManagedServerStatus',
     declaration: 'export type McpManagedServerStatus = McpConnectionStatus | {\n    state: \'disabled\';\n} | {\n    state: \'failed\';\n    reason: \'load\';\n    lastError: string;\n} | {\n    state: \'failed\';\n    reason: \'cleanup\';\n    result: McpCloseResult;\n};',
   },
@@ -9517,6 +9527,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'McpOAuthConfig',
     declaration: 'export interface McpOAuthConfig {\n    credentialKey: string;\n    clientId?: string;\n    scope?: string;\n    requestTimeoutMs: number;\n    authorizationTimeoutMs: number;\n}',
+  },
+  {
+    name: 'McpOAuthConfigInput',
+    declaration: 'export type McpOAuthConfigInput = Pick<McpOAuthConfig, \'credentialKey\'> & Partial<Omit<McpOAuthConfig, \'credentialKey\'>>;',
   },
   {
     name: 'McpProbeFailure',
@@ -10792,7 +10806,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'ServerDraft',
-    declaration: 'export interface ServerDraft {\n    readonly name: string;\n    readonly transport: Transport;\n    readonly url: string;\n    readonly headers: readonly DraftRow[];\n    readonly command: string;\n    readonly args: readonly string[];\n    readonly env: readonly DraftRow[];\n    readonly cwd: string;\n    readonly auth: AuthKind;\n    readonly token: string;\n    readonly tokenRef?: string | undefined;\n    readonly clientId: string;\n    readonly scope: string;\n}',
+    declaration: 'export interface ServerDraft {\n    readonly networkRoute?: NonNullable<McpManagedServerEntry[\'networkRoute\']>;\n    readonly name: string;\n    readonly transport: Transport;\n    readonly url: string;\n    readonly headers: readonly DraftRow[];\n    readonly command: string;\n    readonly args: readonly string[];\n    readonly env: readonly DraftRow[];\n    readonly cwd: string;\n    readonly auth: AuthKind;\n    readonly token: string;\n    readonly tokenRef?: string | undefined;\n    readonly clientId: string;\n    readonly scope: string;\n}',
   },
   {
     name: 'ServerResponse',
@@ -11816,7 +11830,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'StreamableHttpConfig',
-    declaration: 'export interface StreamableHttpConfig {\n    oauth?: McpOAuthConfig;\n    transport: \'streamable-http\';\n    serverName: string;\n    url: string;\n    headers: Record<string, string>;\n    toolCallTimeoutMs: number;\n    startupTimeoutMs?: number;\n    closeTimeoutMs: number;\n    expandTemplates: boolean;\n    failOnStartupError: boolean;\n    maxInstructionBytes?: number;\n    reconnect?: ReconnectConfig;\n    toolLoading: \'eager\' | \'on-demand\';\n    catalogDescriptionMaxLength: number;\n}',
+    declaration: 'export interface StreamableHttpConfig {\n    networkRoute?: NetworkRouteSelection;\n    oauth?: McpOAuthConfig;\n    transport: \'streamable-http\';\n    serverName: string;\n    url: string;\n    headers: Record<string, string>;\n    toolCallTimeoutMs: number;\n    startupTimeoutMs?: number;\n    closeTimeoutMs: number;\n    expandTemplates: boolean;\n    failOnStartupError: boolean;\n    maxInstructionBytes?: number;\n    reconnect?: ReconnectConfig;\n    toolLoading: \'eager\' | \'on-demand\';\n    catalogDescriptionMaxLength: number;\n}',
   },
   {
     name: 'StreamChunk',
@@ -12664,7 +12678,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'UpdateBundleOptions',
-    declaration: 'export interface UpdateBundleOptions {\n    readonly registry?: Registry;\n    readonly spec?: string;\n    readonly requestId?: PluginInstallRequestId;\n    readonly approvedBuilds?: string[];\n}',
+    declaration: 'export interface UpdateBundleOptions {\n    readonly registry?: Registry;\n    readonly networkRoute?: NetworkRouteSelection;\n    readonly spec?: string;\n    readonly requestId?: PluginInstallRequestId;\n    readonly approvedBuilds?: string[];\n}',
   },
   {
     name: 'UpdateSharePermissionsRequest',
@@ -12764,7 +12778,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'WebFetchRequest',
-    declaration: 'export interface WebFetchRequest {\n    readonly url: string;\n}',
+    declaration: 'export interface WebFetchRequest {\n    readonly url: string;\n    readonly networkRoute?: NetworkRouteSelection;\n}',
   },
   {
     name: 'WebFetchResult',
@@ -12840,7 +12854,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'WebSearchRequest',
-    declaration: 'export interface WebSearchRequest {\n    readonly query: string;\n    readonly maxResults?: number;\n    readonly llmProvider?: string;\n}',
+    declaration: 'export interface WebSearchRequest {\n    readonly query: string;\n    readonly networkRoute?: NetworkRouteSelection;\n    readonly maxResults?: number;\n    readonly llmProvider?: string;\n}',
   },
   {
     name: 'WebSearchResult',

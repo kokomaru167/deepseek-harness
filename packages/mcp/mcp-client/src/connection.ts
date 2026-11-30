@@ -386,7 +386,8 @@ export function startConnection(
       capabilities: {}, versionNegotiation: { mode: 'auto' },
       listChanged: { tools: { autoRefresh: false, debounceMs: 0, onChanged: () => { void refreshTools() } } },
     })
-    const record: Generation = { wire: new McpGeneration(client, config.closeTimeoutMs, error => diagnostic(error, 'cleanup')) }
+    const record: Generation = { wire: new McpGeneration(client, config.closeTimeoutMs, error => diagnostic(error, 'cleanup'),
+      config.networkRoute, ctx.get('systemProxyResolver')) }
     current = record
     status.opened()
     status.update({ state: 'connecting', attempt: failedAttempts })
@@ -448,7 +449,7 @@ export function startConnection(
       const resolved = next.config
       bindingValue = { config: resolved, ...next.grant === undefined ? {} : { grantId: next.grant.id } }
       const auth = oauth !== undefined && next.grant !== undefined
-        ? oauth.transport(next.grant, record.wire.lifetime.signal, (url, init) => record.wire.run(() => globalThis.fetch(url, init)))
+        ? oauth.transport(next.grant, record.wire.lifetime.signal, (url, init) => record.wire.run(() => record.wire.fetch(url, init)))
         : undefined
       await record.wire.connect(resolved, remaining(), auth?.fetch, auth === undefined ? undefined : {
         ...auth.authProvider,

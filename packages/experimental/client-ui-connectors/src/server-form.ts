@@ -13,7 +13,7 @@ const CREDENTIAL_TOKEN = /\$\{credential:([A-Za-z_][A-Za-z0-9_]*)\}/g
 // The Loader evaluates a map that carries this key as a `!!js` expression.
 const EXPRESSION_KEY = '__jsExpr'
 // A save writes these fields again, except `enabled`, which a server row refuses and a save therefore drops.
-const FORM_FIELDS = ['serverName', 'transport', 'url', 'headers', 'command', 'args', 'env', 'cwd', 'enabled', 'oauth']
+const FORM_FIELDS = ['serverName', 'transport', 'networkRoute', 'url', 'headers', 'command', 'args', 'env', 'cwd', 'enabled', 'oauth']
 // A save writes these `oauth` fields again and keeps the others, such as the credential key of the grant.
 const OAUTH_FORM_FIELDS = ['clientId', 'scope']
 
@@ -82,8 +82,14 @@ export function draftFromEntry(name: string, raw: Readonly<Record<string, JsonVa
   const bearer = authorization === undefined ? null : BEARER_VALUE.exec(text(headers[authorization]))
   const oauth = record(raw.oauth)
   const otherHeaders = Object.fromEntries(Object.entries(headers).filter(([key]) => bearer === null || key !== authorization))
+  const route = record(raw.networkRoute)
+  const networkRoute = route.mode === 'proxy' && typeof route.url === 'string'
+    ? { mode: 'proxy' as const, url: route.url }
+    : route.mode === 'direct' ? { mode: 'direct' as const }
+      : route.mode === 'system' ? { mode: 'system' as const } : undefined
   return {
     name,
+    ...networkRoute === undefined ? {} : { networkRoute },
     transport: raw.transport === 'stdio' ? 'stdio' : 'streamable-http',
     url: text(raw.url),
     headers: rows(otherHeaders),
@@ -109,6 +115,11 @@ export function draftFromEntry(name: string, raw: Readonly<Record<string, JsonVa
 export function validateDraft(draft: ServerDraft, taken: readonly string[], raw: Readonly<Record<string, JsonValue>> = {}): DraftProblem[] {
   const problems: DraftProblem[] = []
   if (!SERVER_NAME.test(draft.name)) problems.push('name-invalid')
+  if (draft.networkRoute?.mode === 'proxy') {
+    const url = URL.parse(draft.networkRoute.url)
+    if (url === null || !['http:', 'https:'].includes(url.protocol) || url.username !== '' || url.password !== ''
+      || url.pathname !== '/' || url.search !== '' || url.hash !== '') problems.push('proxy-invalid')
+  }
   // Names and keys that differ only in case, `-`, or `_` would share a credential reference.
   else if (taken.some(other => credentialRef(other, '') === credentialRef(draft.name, ''))) problems.push('name-taken')
   const keyed = draft.transport === 'stdio' ? draft.env : draft.headers
@@ -163,7 +174,8 @@ function rowValues(
  * @returns the entry, which names the server in `serverName`, and the secret values entered in the form.
  */
 export function entryFromDraft(draft: ServerDraft, raw: Readonly<Record<string, JsonValue>> = {}): DraftEntry {
-  const kept = { serverName: draft.name, ...unedited(raw, FORM_FIELDS) }
+  const kept = { serverName: draft.name, ...unedited(raw, FORM_FIELDS),
+    ...draft.networkRoute === undefined ? {} : { networkRoute: draft.networkRoute } }
   const secrets: { ref: string; value: string }[] = []
   if (draft.transport === 'stdio') {
     const args = draft.args.map(arg => arg.trim()).filter(arg => arg !== '')

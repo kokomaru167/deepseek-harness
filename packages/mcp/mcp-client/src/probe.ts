@@ -67,7 +67,8 @@ export async function probeServer(ctx: Context, config: Config, options: McpProb
   const remaining = (): number => spec.timeoutMs - (Date.now() - startedAt)
   const binding = new McpTemplateBinding(ctx, config)
   const client = new Client({ name: 'dsh-mcp-probe', version: '0.0.1' }, { capabilities: {}, versionNegotiation: { mode: 'auto' } })
-  const generation = new McpGeneration(client, config.closeTimeoutMs, error => binding.diagnostic(error, 'cleanup'))
+  const generation = new McpGeneration(client, config.closeTimeoutMs, error => binding.diagnostic(error, 'cleanup'),
+    config.networkRoute, ctx.get('systemProxyResolver'))
   const abort = (): void => { void generation.close() }
   spec.signal?.addEventListener('abort', abort, { once: true })
   if (spec.signal?.aborted) abort()
@@ -83,10 +84,10 @@ export async function probeServer(ctx: Context, config: Config, options: McpProb
     const oauthConfig = resolved.transport === 'streamable-http' ? resolved.oauth : undefined
     const oauth = resolved.transport === 'streamable-http' && oauthConfig !== undefined
       ? await generation.run(async (signal) => {
-        const credentials = new McpOAuthCredentials(ctx, oauthConfig)
+        const credentials = new McpOAuthCredentials(ctx, oauthConfig, config.networkRoute, ctx.get('systemProxyResolver'))
         const grant = await credentials.read(new URL(resolved.url).href, signal)
         binding.remember(grant.tokens.access_token)
-        return credentials.transport(grant, signal, (url, init) => generation.run(() => globalThis.fetch(url, init)))
+        return credentials.transport(grant, signal, (url, init) => generation.run(() => generation.fetch(url, init)))
       }, remaining()) : undefined
     await generation.connect(resolved, remaining(), oauth?.fetch, oauth === undefined ? undefined : {
       ...oauth.authProvider,

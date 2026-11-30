@@ -3179,7 +3179,8 @@ export interface LspLocalServerConfig {
 ## `@deepseek-ai/dsh-mcp-client`
 
 - `inject`: `tools`
-- `source`: [`packages/mcp/mcp-client/src/index.ts:136`](../packages/mcp/mcp-client/src/index.ts)
+- `refs`: [`NetworkRouteSelection`](subsystems/../../packages/util/http-proxy/README.zh.md#use-this-package)
+- `source`: [`packages/mcp/mcp-client/src/index.ts:148`](../packages/mcp/mcp-client/src/index.ts)
 
 ```ts config-catalog
 /** Configuration for one stdio or Streamable HTTP MCP server. */
@@ -3187,6 +3188,8 @@ export type Config = StdioConfig | StreamableHttpConfig
 
 /** Config for connecting to an MCP server via a spawned child process over stdio. */
 export interface StdioConfig {
+  /** Outbound route for this server's child process; omitted inherits its scrubbed environment. */
+  networkRoute?: NetworkRouteSelection
   /** Selects child-process stdio transport. */
   transport: 'stdio'
   /**
@@ -3225,6 +3228,8 @@ export interface StdioConfig {
 
 /** Config for connecting to an MCP server over Streamable HTTP (SSE). */
 export interface StreamableHttpConfig {
+  /** Outbound route for this server's MCP and OAuth requests. */
+  networkRoute?: NetworkRouteSelection
   /** Optional per-entry OAuth identity; passive connections never start browser authorization. */
   oauth?: McpOAuthConfig
   /** Selects Streamable HTTP transport. */
@@ -3293,7 +3298,7 @@ export interface McpOAuthConfig {
 ## `@deepseek-ai/dsh-mcp-manager`
 
 - `inject`: `tools`
-- `refs`: [`McpOAuthConfigInput`](../packages/mcp/mcp-client/src/index.ts) · [`ReconnectConfig`](../packages/mcp/mcp-client/src/index.ts) · `Volatile` (`@deepseek-ai/cordis`)
+- `refs`: [`McpClientConfig`](#deepseek-aidsh-mcp-client) · [`McpOAuthConfigInput`](../packages/mcp/mcp-client/src/index.ts) · [`ReconnectConfig`](../packages/mcp/mcp-client/src/index.ts) · `Volatile` (`@deepseek-ai/cordis`)
 - `source`: [`packages/mcp/mcp-manager/src/index.ts:44`](../packages/mcp/mcp-manager/src/index.ts)
 
 ```ts config-catalog
@@ -3310,6 +3315,8 @@ export interface Config {
  * would not.
  */
 export interface McpManagedServerEntry {
+  /** Outbound route for this server's transport and OAuth calls. */
+  networkRoute?: NonNullable<McpClientConfig['networkRoute']>
   /** Optional OAuth configuration; each entry owns a distinct stable credential key, and the MCP client host resolves the rest. */
   oauth?: McpOAuthConfigInput
   /** Which transport the instance uses. */
@@ -3552,12 +3559,14 @@ export interface PlanModeConfig {
 ## `@deepseek-ai/dsh-plugin-manager`
 
 - `inject`: `loader` · `profileContext`
-- `refs`: [`NpmFileSource`](subsystems/boot.zh.md)
+- `refs`: [`NetworkRouteSelection`](subsystems/../../packages/util/http-proxy/README.zh.md#use-this-package) · [`NpmFileSource`](subsystems/boot.zh.md)
 - `source`: [`packages/boot/plugin-manager/src/index.ts:65`](../packages/boot/plugin-manager/src/index.ts)
 
 ```ts config-catalog
 /** The pnpm executable, registries, and limits for diagnostics, lookups and connection checks. */
 export interface Config {
+  /** Default outbound route for plugin management; an operation may override it. */
+  networkRoute?: NetworkRouteSelection
   /** The pnpm executable name or path; resolved through `PATH` like the `dsh plugin` command. */
   pnpmCommand?: string
   /** Maximum retained package-operation diagnostic bytes. */
@@ -5965,8 +5974,8 @@ export interface Config {
 ## `@deepseek-ai/dsh-web-deepseek-api`
 
 - `inject`: `web` · `deepseekAuth`
-- `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/web/web-deepseek-api/src/index.ts:55`](../packages/web/web-deepseek-api/src/index.ts)
+- `refs`: [`NetworkRouteSelection`](subsystems/../../packages/util/http-proxy/README.zh.md#use-this-package) · `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/web/web-deepseek-api/src/index.ts:63`](../packages/web/web-deepseek-api/src/index.ts)
 
 ```ts config-catalog
 /**
@@ -5976,6 +5985,10 @@ export interface Config {
  * without error and have no effect.
  */
 export interface Config {
+  /** Default route for Search API calls; each request may override it. */
+  searchNetworkRoute: Volatile<NetworkRouteSelection | undefined>
+  /** Default route for Fetch API calls; each request may override it. */
+  fetchNetworkRoute: Volatile<NetworkRouteSelection | undefined>
   /** Search API results per search, from 1 through 50; a smaller request bound wins. Defaults to 10. */
   count: Volatile<number>
   /**
@@ -6018,11 +6031,14 @@ export interface Config {
 ## `@deepseek-ai/dsh-web-fetch-http`
 
 - `inject`: `web`
-- `source`: [`packages/web/web-fetch-http/src/index.ts:32`](../packages/web/web-fetch-http/src/index.ts)
+- `refs`: [`NetworkRouteSelection`](subsystems/../../packages/util/http-proxy/README.zh.md#use-this-package)
+- `source`: [`packages/web/web-fetch-http/src/index.ts:40`](../packages/web/web-fetch-http/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config: the provider's transport and size limits plus its `User-Agent` (all defaulted). */
 export interface Config {
+  /** Default outbound route for page retrieval; a request may override it. */
+  networkRoute?: NetworkRouteSelection
   /** Maximum response body size in bytes. */
   maxResponseBytes?: number
   /** Maximum decoded body length in characters. */
@@ -6043,12 +6059,14 @@ export interface Config {
 ## `@deepseek-ai/dsh-web-search-deepseek`
 
 - `inject`: `web` · `deepseekAuth`
-- `refs`: `Volatile` (`@deepseek-ai/cordis`)
-- `source`: [`packages/web/web-search-deepseek/src/index.ts:51`](../packages/web/web-search-deepseek/src/index.ts)
+- `refs`: [`NetworkRouteSelection`](subsystems/../../packages/util/http-proxy/README.zh.md#use-this-package) · `Volatile` (`@deepseek-ai/cordis`)
+- `source`: [`packages/web/web-search-deepseek/src/index.ts:59`](../packages/web/web-search-deepseek/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config (all optional — `apply` fills env-var and constant defaults). */
 export interface Config {
+  /** Default outbound route for search; a request may override it. */
+  networkRoute: Volatile<NetworkRouteSelection | undefined>
   /** Literal DeepSeek API key; prefer {@link apiKeyEnv} so no secret enters configuration files. */
   apiKey: Volatile<string | undefined>
   /** Credential reference resolved for each search; defaults to `DEEPSEEK_API_KEY`. */

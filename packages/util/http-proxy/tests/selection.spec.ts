@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { resolveNetworkRoute, selectNetworkRoute } from '../src/selection.ts'
+import { environmentSystemProxyResolver, resolveNetworkRoute, selectNetworkRoute } from '../src/selection.ts'
 
 describe('per-operation network selection', () => {
+  it('uses the headless Host launch proxy for system choices only', async () => {
+    const environment = { get: (name: string) => ({ HTTPS_PROXY: 'http://proxy.example:7890', NO_PROXY: 'local.example' })[name] === undefined
+      ? undefined : { value: ({ HTTPS_PROXY: 'http://proxy.example:7890', NO_PROXY: 'local.example' })[name]! } }
+    const system = environmentSystemProxyResolver(environment)
+    expect(await resolveNetworkRoute({ mode: 'system' }, new URL('https://remote.example'), system))
+      .toEqual({ mode: 'proxy', url: 'http://proxy.example:7890' })
+    expect(await resolveNetworkRoute({ mode: 'system' }, new URL('https://local.example'), system))
+      .toEqual({ mode: 'direct' })
+    expect(await resolveNetworkRoute({ mode: 'direct' }, new URL('https://remote.example'), system))
+      .toEqual({ mode: 'direct' })
+  })
   it('keeps a local model direct even when installation uses a proxy', async () => {
     const defaultRoute = { mode: 'system' } as const
     const install = selectNetworkRoute(defaultRoute, { mode: 'proxy', url: 'http://127.0.0.1:7890' })

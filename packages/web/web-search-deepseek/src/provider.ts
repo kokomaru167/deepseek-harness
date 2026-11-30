@@ -7,6 +7,7 @@
  */
 
 import { WebError } from '@deepseek-ai/dsh-web'
+import { createSelectedFetch, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import type {
   WebSearchProvider,
   WebSearchRequest,
@@ -93,6 +94,10 @@ declare module '@deepseek-ai/dsh-session/types' {
 
 /** Resolved provider options (the plugin's `apply` supplies credential and constant defaults). */
 export interface DeepSeekSearchProviderOptions {
+  /** Default outbound route; a search request may override it. */
+  networkRoute?: NetworkRouteSelection
+  /** Resolve Desktop operating-system proxy rules per destination. */
+  systemProxyResolver?: () => SystemProxyResolver | undefined
   /**
    * Release the credential `ctx.deepseekAuth` binds to one search endpoint: the account sign-in in a
    * conversation the account bills, otherwise the referenced API key. A released credential takes
@@ -233,6 +238,9 @@ export class DeepSeekSearchProvider implements WebSearchProvider {
     // settings write landing inside that await must not send the key resolved
     // from the old section to the endpoint named by the new one.
     const options = this.resolveOptions()
+    const choice = request.networkRoute ?? options.networkRoute
+    await using selectedFetch = choice === undefined ? undefined
+      : createSelectedFetch(choice, options.systemProxyResolver?.())
     const endpoint = `${options.baseURL}/messages`
     const auth = await this.authHeaders(options, endpoint, signal)
     throwIfSearchAborted(signal)
@@ -265,7 +273,7 @@ export class DeepSeekSearchProvider implements WebSearchProvider {
       return isAbortError(error) ? searchAborted(signal, error) : undefined
     }
     try {
-      response = await fetch(endpoint, {
+      response = await (selectedFetch?.fetch ?? fetch)(endpoint, {
         method: 'POST',
         redirect: 'error',
         headers: {

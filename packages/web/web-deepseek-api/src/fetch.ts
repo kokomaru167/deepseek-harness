@@ -4,6 +4,7 @@
  * @module @deepseek-ai/dsh-web-deepseek-api/fetch
  */
 import type { WebFetchProvider, WebFetchRequest, WebFetchResult } from '@deepseek-ai/dsh-web'
+import type { NetworkRouteSelection, SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import {
   dispatchDeepSeekWeb, hasDeepSeekWebCredential, invalidResponse, isRecord,
   type DeepSeekWebAuth, type DeepSeekWebGuidance,
@@ -14,6 +15,10 @@ export const DEEPSEEK_FETCH_API_PROVIDER_ID = 'deepseek-fetch-api'
 
 /** Authentication and endpoint settings snapshotted for one fetch. */
 export interface DeepSeekFetchApiOptions {
+  /** Default outbound route for Fetch API requests. */
+  networkRoute?: NetworkRouteSelection
+  /** Desktop operating-system proxy resolver, when available. */
+  systemProxyResolver?: () => SystemProxyResolver | undefined
   /** Ordered authentication sources of the fetch, each bound to the Fetch endpoint its credential is sent to. */
   auth: DeepSeekWebAuth
   /** Settings that endpoint failures of the fetch name. */
@@ -48,7 +53,11 @@ export class DeepSeekFetchApiProvider implements WebFetchProvider {
 
   fetch(request: WebFetchRequest, signal?: AbortSignal): Promise<WebFetchResult> {
     const options = this.resolveOptions()
+    const networkRoute = request.networkRoute ?? options.networkRoute
+    const systemProxyResolver = options.systemProxyResolver?.()
     return dispatchDeepSeekWeb(options.auth, {
+      ...networkRoute === undefined ? {} : { networkRoute },
+      ...systemProxyResolver === undefined ? {} : { systemProxyResolver },
       body: { url: request.url },
       decode: (payload): WebFetchResult => {
         if (!isRecord(payload) || typeof payload.content !== 'string') throw invalidResponse()

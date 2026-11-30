@@ -49,6 +49,10 @@ const resolveText = vi.fn((text: string | { en: string; [locale: string]: string
 function shipped(): WebSearchCardState {
   return {
     ...settled,
+    searchNetworkRoute: field(''),
+    fetchNetworkRoute: field(''),
+    messagesNetworkRoute: field(''),
+    localNetworkRoute: field(''),
     selectionBlocked: false,
     providersFailed: false,
     search: { selected: 'deepseek-search-api', options: SEARCH_OPTIONS, kind: 'deepseek', auto: false },
@@ -431,6 +435,15 @@ describe('WebSearchCard', () => {
     renderPage()
     expect(screen.queryByRole('status')).toBeNull()
     expect(screen.queryByRole('button', { name: en.retry })).toBeNull()
+  })
+
+  it('keeps search and fetch network choices independent', () => {
+    const { actions } = renderPage(apis())
+    fireEvent.change(screen.getByLabelText(en.networkRouteSearchApi), { target: { value: 'proxy' } })
+    expect(actions.edit).toHaveBeenCalledWith('searchNetworkRoute', JSON.stringify({ mode: 'proxy', url: '' }))
+    fireEvent.change(screen.getByLabelText(en.networkRouteFetchApi), { target: { value: 'direct' } })
+    expect(actions.edit).toHaveBeenCalledWith('fetchNetworkRoute', JSON.stringify({ mode: 'direct' }))
+    expect(actions.edit).not.toHaveBeenCalledWith('searchNetworkRoute', JSON.stringify({ mode: 'direct' }))
   })
 
   it('keeps the legacy key control usable while the settings document is read-only', () => {

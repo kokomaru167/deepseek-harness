@@ -15,6 +15,8 @@ import type { BundleDetail, BundleInfo } from './types.ts'
 
 /** Limits and sources of bundle detail reads. */
 export interface BundleDetailOptions {
+  /** Fetch transport for offered package files. */
+  readonly fetch?: typeof globalThis.fetch
   readonly profile: ProfileContext
   readonly maxDocumentBytes: number
   readonly maxImageBytes: number
@@ -47,7 +49,8 @@ function filesOf(bundle: BundleInfo, preferred: readonly string[], options: Bund
   const version = bundle.installTarget?.version
   if (version === undefined || semver.valid(version) !== version) return undefined
   const sources = npmFileSourceOrder(options.npmFileSources, preferred)
-  return npmFiles(bundle.name, version, sources, { timeoutMs: options.timeoutMs, lifetime: options.lifetime })
+  return npmFiles(bundle.name, version, sources, { timeoutMs: options.timeoutMs, lifetime: options.lifetime,
+    ...options.fetch === undefined ? {} : { fetch: options.fetch } })
 }
 
 /** Rethrow a detail failure as the Remote error clients read. */

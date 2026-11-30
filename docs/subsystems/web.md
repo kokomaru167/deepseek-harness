@@ -23,6 +23,8 @@ Each seam request carries exactly one `query`. The `dsh-tool-web` consumer accep
  */
 interface WebSearchRequest {
   readonly query: string
+  /** Outbound route for this search; omitted uses the selected provider's configuration. */
+  readonly networkRoute?: NetworkRouteSelection
   /**
    * Upper bound on returned sources; the seam truncates to it. Omitted = no
    * bound. `dsh-tool-web` always sets it. A provider whose API supports a
@@ -88,6 +90,8 @@ interface WebSearchSource {
  */
 interface WebFetchRequest {
   readonly url: string
+  /** Outbound route for this fetch; omitted uses the selected provider's configuration. */
+  readonly networkRoute?: NetworkRouteSelection
 }
 ```
 

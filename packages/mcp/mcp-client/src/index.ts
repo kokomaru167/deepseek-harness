@@ -17,6 +17,7 @@
 
 import { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
+import { assertNetworkRouteSelection, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import { scopeOf } from '@deepseek-ai/dsh-scope'
 import { resolveReconnectPolicy, startConnection } from './connection.ts'
 import type { ReconnectConfig } from './connection.ts'
@@ -28,6 +29,13 @@ import { McpOAuthCredentials } from './oauth-credentials.ts'
 import type { McpOAuthConfig } from './oauth-options.ts'
 // Side-effect type import: declaration-merges `ctx.tools` onto Context.
 import type {} from '@deepseek-ai/dsh-tools'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Desktop's per-destination operating-system proxy resolution. */
+    systemProxyResolver: SystemProxyResolver
+  }
+}
 
 export { createMcpToolDefinition } from './tools.ts'
 export { McpLocalError, McpToolError } from './diagnostic.ts'
@@ -60,6 +68,8 @@ const activeServerNames = new WeakMap<object, Set<string>>()
 
 /** Config for connecting to an MCP server via a spawned child process over stdio. */
 export interface StdioConfig {
+  /** Outbound route for this server's child process; omitted inherits its scrubbed environment. */
+  networkRoute?: NetworkRouteSelection
   /** Selects child-process stdio transport. */
   transport: 'stdio'
   /**
@@ -98,6 +108,8 @@ export interface StdioConfig {
 
 /** Config for connecting to an MCP server over Streamable HTTP (SSE). */
 export interface StreamableHttpConfig {
+  /** Outbound route for this server's MCP and OAuth requests. */
+  networkRoute?: NetworkRouteSelection
   /** Optional per-entry OAuth identity; passive connections never start browser authorization. */
   oauth?: McpOAuthConfig
   /** Selects Streamable HTTP transport. */
@@ -149,11 +161,12 @@ export const Config = z.union([StdioSchema, StreamableHttpSchema]) as z<ConfigIn
  * @returns startup readiness after connection and initial tool discovery settle.
  */
 export async function apply(ctx: Context, config: Config): Promise<void> {
+  if (config.networkRoute !== undefined) assertNetworkRouteSelection(config.networkRoute)
   if (hasOAuthWithAuthorizationHeader(config)) {
     throw new Error('MCP OAuth and an Authorization header cannot be configured together')
   }
   const oauth = config.transport === 'streamable-http' && config.oauth !== undefined
-    ? new McpOAuthCredentials(ctx, config.oauth)
+    ? new McpOAuthCredentials(ctx, config.oauth, config.networkRoute, ctx.get('systemProxyResolver'))
     : undefined
   // Fail loud at load: reconnect misconfiguration (including programmatic
   // construction that bypassed Schemastery) rejects THIS instance before any
@@ -197,7 +210,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   const dispose = (): Promise<void> => stopping ??= connection.dispose()
   // Cordis announces unload before awaiting an unfinished apply(). Closing
   // the transport here releases startup requests that are still awaiting a reply.
-  // oxlint-disable-next-line typescript/no-misused-promises -- Cordis contains observer failures; the effect also awaits this promise.
   ctx.on('internal/plugin', (fiber) => {
     if (fiber !== ctx.fiber || fiber.uid !== null) return
     return dispose()

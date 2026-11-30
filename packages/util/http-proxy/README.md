@@ -7,6 +7,8 @@ kind: "package-reference"
 
 English | [中文](README.zh.md)
 
+Desktop resolves explicit `system` choices through the operating system. Other Hosts resolve them from the immutable launch environment's `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, and `NO_PROXY` policy; a direct choice still bypasses that policy.
+
 ## Summary
 
 Use this package to apply a launch-environment proxy policy to Harness requests that use Node's built-in `fetch`, including LLM, web-search, and HTTP MCP traffic. The launcher reads standard proxy environment variables once, and ordinary `fetch` callers require no extra imports or changes. Operations can also select direct, manual HTTP(S) proxy, or Desktop system proxy routing without changing concurrent calls. Local loopback traffic stays direct. Public helpers prepare request transports and child-process environments for those choices.

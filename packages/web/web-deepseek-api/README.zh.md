@@ -7,6 +7,8 @@ kind: "package-reference"
 
 [English](README.md) | 中文
 
+`searchNetworkRoute` 和 `fetchNetworkRoute` 分别设置两个 API 的默认路由。`ctx.web.search({ networkRoute })` 和 `ctx.web.fetch({ networkRoute })` 可覆盖对应的单次请求。每项可选直连、系统代理或 HTTP(S) 代理；不会改变会话模型的路由。
+
 ## 概述
 
 通过 DeepSeek Search 与 Fetch API 搜索和抓取网页：每次操作只发起一次直接请求，无需辅助模型请求。插件注册 `deepseek-search-api` 和 `deepseek-fetch-api`；每个能力的计费方式决定它的 DeepSeek 凭据：默认在 DeepSeek 模型提供方上沿用会话的账号或 API 密钥，否则先用 API 密钥，再用已登录的账号；也可以固定为其中一种。也可以在 YAML 中为任一能力单独配置基础地址与密钥。Search 返回标题、URL、snippet、summary 与发布时间；Fetch 返回页面 Markdown。面向模型的工具由 `dsh-tool-web` 提供；[旧版 Messages 搜索](../web-search-deepseek/README.zh.md)仍是独立提供方。

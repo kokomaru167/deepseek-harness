@@ -381,6 +381,12 @@ Manage profile files and apply their declared reload lifecycle.
 createNetworkFetch(networkRoute: NetworkRouteSelection): SelectedFetch
 
 /**
+ * Read the configured plugin-management route.
+ * @returns the default route, or undefined when the launch environment applies.
+ */
+configuredNetworkRoute(): NetworkRouteSelection | undefined
+
+/**
  * Read a bundle's long description: the Markdown file its locale `meta.detail` names in `language`, otherwise its
  * README. An installed bundle is read from its directory without network access; an official bundle the installation
  * offers before it is installed is read from the npm file CDNs at its offered version. Nothing is cached.
@@ -626,7 +632,7 @@ Compares public registry responses on the Host; the Client owns the initial sele
  * Race npm and npmmirror HTTPS ping responses through the Host's fetch proxy.
  * Concurrent readers share a probe; a winner cancels and awaits the other request.
  * @param networkRoute - the current installation's explicit outbound route.
- * @returns the first registry with a successful response, or null when disabled or neither responds successfully; results are cached per route.
+ * @returns the first successful registry, or null when disabled or neither responds; results are cached per route.
  * @throws rejects when the service has been unloaded.
  */
 @Remote async fastest(networkRoute?: NetworkRouteSelection): Promise<string | null>

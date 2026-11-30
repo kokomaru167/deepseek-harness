@@ -56,12 +56,13 @@ export default class PluginRegistryProbe extends TypertRemoteService {
   async fastest(networkRoute?: NetworkRouteSelection): Promise<string | null> {
     this.lifetime.signal.throwIfAborted()
     if (!this.config.registryProbeEnabled) return null
-    const key = JSON.stringify(networkRoute ?? null)
+    const selectedRoute = networkRoute ?? this.ownerContext.get('pluginManager')?.configuredNetworkRoute()
+    const key = JSON.stringify(selectedRoute ?? null)
     const cached = this.cached.get(key)
     if (cached !== undefined && cached.expiresAt > Date.now()) return cached.registry
     let pending = this.pending.get(key)
     if (pending === undefined) {
-      pending = this.probe(networkRoute, key).finally(() => { this.pending.delete(key) })
+      pending = this.probe(selectedRoute, key).finally(() => { this.pending.delete(key) })
       this.pending.set(key, pending)
     }
     return pending

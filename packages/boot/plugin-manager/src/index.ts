@@ -14,7 +14,7 @@ import { TypertRemoteService, Remote, RemoteError, remoteErrorOf } from '@deepse
 import { detailImageResponse, NPM_FILE_SOURCES } from '@deepseek-ai/dsh-plugin-detail'
 import type { NpmFileSource } from '@deepseek-ai/dsh-plugin-detail/types'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import { createChildNetworkRoute, createSelectedFetch, type NetworkRouteSelection, type SelectedFetch, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
+import { assertNetworkRouteSelection, createChildNetworkRoute, createSelectedFetch, type NetworkRouteSelection, type SelectedFetch, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import { readBundleDocument, readBundleImage, type BundleDetailOptions } from './bundle-detail.ts'
 import { pluginEntryId, readPluginInventory } from '@deepseek-ai/dsh-host-plugin-inventory'
@@ -63,6 +63,8 @@ declare module '@deepseek-ai/cordis' {
 
 /** The pnpm executable, registries, and limits for diagnostics, lookups and connection checks. */
 export interface Config {
+  /** Default outbound route for plugin management; an operation may override it. */
+  networkRoute?: NetworkRouteSelection
   /** The pnpm executable name or path; resolved through `PATH` like the `dsh plugin` command. */
   pnpmCommand?: string
   /** Maximum retained package-operation diagnostic bytes. */
@@ -334,6 +336,11 @@ declare module '@deepseek-ai/cordis' {
 export class PluginManager extends TypertRemoteService {
   static inject = ['loader', 'profileContext']
   static Config: z<Config> = z.object({
+    networkRoute: z.union([
+      z.object({ mode: z.const('direct') }),
+      z.object({ mode: z.const('proxy'), url: z.string().required() }),
+      z.object({ mode: z.const('system') }),
+    ]),
     pnpmCommand: z.string().default('pnpm'),
     outputBytes: z.number().step(1).min(1).default(16384),
     lockWaitMs: z.number().step(1).min(0).default(120000),
@@ -359,6 +366,11 @@ export class PluginManager extends TypertRemoteService {
   createNetworkFetch(networkRoute: NetworkRouteSelection): SelectedFetch {
     return createSelectedFetch(networkRoute, this.ownerContext.get('systemProxyResolver'))
   }
+  /**
+   * Read the configured plugin-management route.
+   * @returns the default route, or undefined when the launch environment applies.
+   */
+  configuredNetworkRoute(): NetworkRouteSelection | undefined { return this.networkRoute }
   /** Management bundles remain protected if their files become unreadable. */
   private readonly managementBundles = new Set<string>()
   /**
@@ -380,6 +392,7 @@ export class PluginManager extends TypertRemoteService {
   private readonly versionLookupConcurrency: number
   private readonly configuredRegistries: Omit<PluginRegistries, 'resolved'>
   private readonly ownerContext: Context
+  private readonly networkRoute: NetworkRouteSelection | undefined
   private readonly abort = new AbortController()
   /** Installations by request id, from their call until it settles. */
   private readonly installs = new Map<PluginInstallRequestId, InstallControl>()
@@ -389,6 +402,8 @@ export class PluginManager extends TypertRemoteService {
     super(ctx, 'pluginManager')
     this.ownerEntryId = ctx.fiber.entry?.id
     this.ownerContext = ctx
+    if (config.networkRoute !== undefined) assertNetworkRouteSelection(config.networkRoute)
+    this.networkRoute = config.networkRoute
     this.profile = ctx.profileContext
     for (const name of this.profile.startedBundles) this.protectsManager(name)
     this.outputBytes = (config as Required<Config>).outputBytes
@@ -443,7 +458,10 @@ export class PluginManager extends TypertRemoteService {
    */
   @Remote
   async readBundleDetail(name: string, language: string, options?: { npmFileSources?: NpmFileSource[] }): Promise<BundleDetail> {
-    return await readBundleDocument(await this.listedBundle(name), language, options?.npmFileSources ?? [], this.detail)
+    await using selectedFetch = this.networkRoute === undefined ? undefined : this.createNetworkFetch(this.networkRoute)
+    return await readBundleDocument(await this.listedBundle(name), language, options?.npmFileSources ?? [], {
+      ...this.detail, ...selectedFetch === undefined ? {} : { fetch: selectedFetch.fetch },
+    })
   }
 
   private async listedBundle(name: string): Promise<BundleInfo> {
@@ -463,7 +481,10 @@ export class PluginManager extends TypertRemoteService {
     const cache = 'no-store'
     if (bundle === null || document === null || path === null) return detailImageResponse('invalid', cache)
     try {
-      const image = await readBundleImage(await this.listedBundle(bundle), document, path, params.get('sources')?.split(',') ?? [], this.detail)
+      await using selectedFetch = this.networkRoute === undefined ? undefined : this.createNetworkFetch(this.networkRoute)
+      const image = await readBundleImage(await this.listedBundle(bundle), document, path, params.get('sources')?.split(',') ?? [], {
+        ...this.detail, ...selectedFetch === undefined ? {} : { fetch: selectedFetch.fetch },
+      })
       return detailImageResponse(image, cache)
     } catch (error) {
       const failure = remoteErrorOf(error)
@@ -724,7 +745,8 @@ export class PluginManager extends TypertRemoteService {
     if (typeof target === 'string') return { status: 'refused', problem: 'not-updatable', reason: target, attempts: [] }
     if (target.kind === 'git') return { status: 'refused', problem: 'not-updatable', reason: `${name} is installed from Git, which lists no versions`, attempts: [] }
     const plan = registryPlan(this.registryFor(name, options?.registry), await this.registries())
-    const listing = await this.askRegistries(name, VERSION_LIST_FIELDS, plan, target.parsed, signal)
+    const route = options?.networkRoute ?? this.networkRoute
+    const listing = await this.askRegistries(name, VERSION_LIST_FIELDS, plan, target.parsed, signal, route)
     if (listing.status === 'refused') return listing
     let newer
     try { newer = newerVersions(listing.answer, target.installed) }
@@ -733,7 +755,7 @@ export class PluginManager extends TypertRemoteService {
     const exemptions = readProfileVersionExemptions(this.profile.dir)
     const looked = await mapConcurrent(listed, this.versionLookupConcurrency, async (published) => {
       const spec = `${name}@${published.version}`
-      const answer = await this.askRegistries(spec, VERSION_FIELDS, [listing.registry], { kind: 'registry', spec, name }, signal)
+      const answer = await this.askRegistries(spec, VERSION_FIELDS, [listing.registry], { kind: 'registry', spec, name }, signal, route)
       if (answer.status === 'refused') return answer
       const facts = versionFacts(answer.answer, name, published.version)
       let compatibility
@@ -799,6 +821,7 @@ export class PluginManager extends TypertRemoteService {
       : await this.checkRegistryUpdate(name, version, options)
     if ('code' in planned) return refusedBefore(planned)
     const { spec, registry, saveExact } = planned
+    const networkRoute = options?.networkRoute ?? this.networkRoute
     const { enabled } = bundle
     const approved = options?.approvedBuilds
     // The approval is saved before anything is removed: `pnpm remove` drops the undecided entries it would decide.
@@ -821,6 +844,7 @@ export class PluginManager extends TypertRemoteService {
       const result = await settled('install', spec, this.installBundle(spec, {
         saveExact, enabled, expected: { name, version },
         ...registry === undefined ? {} : { registry }, ...requestId === undefined ? {} : { requestId },
+        ...networkRoute === undefined ? {} : { networkRoute },
       }))
       return approved === undefined ? result : { ...result, approvedBuilds: approved }
     }
@@ -831,7 +855,7 @@ export class PluginManager extends TypertRemoteService {
       return { from, to: version, step: 'install', result: await installTarget() }
     }
     // A Git host that cannot be reached would fail the target and the reinstallation alike, so nothing is removed.
-    const unreachable = target.kind === 'git' ? await this.gitHostUnreachable(spec) : undefined
+    const unreachable = target.kind === 'git' ? await this.gitHostUnreachable(spec, networkRoute) : undefined
     if (unreachable !== undefined) {
       return {
         from, to: version, step: 'check',
@@ -858,6 +882,7 @@ export class PluginManager extends TypertRemoteService {
     const previous = target.kind === 'git' ? target.source : `${name}@${from}`
     const restore = await settled('install', previous, this.installBundle(previous, {
       saveExact, enabled, ...previousRegistry === undefined ? {} : { registry: previousRegistry },
+      ...networkRoute === undefined ? {} : { networkRoute },
     }))
     return { from, to: version, step: 'install', result, restore }
   }
@@ -887,11 +912,13 @@ export class PluginManager extends TypertRemoteService {
    * @param spec The target's pinned Git spec.
    * @returns The failed check, or undefined when the host answered or the check could not tell.
    */
-  private async gitHostUnreachable(spec: string): Promise<PackageResult | undefined> {
+  private async gitHostUnreachable(spec: string, networkRoute?: NetworkRouteSelection): Promise<PackageResult | undefined> {
     const parsed = parseInstallSpec(spec)
     /* v8 ignore next -- planGitUpdate accepts only a pinned Git spec */
     if (parsed.kind !== 'git') return undefined
-    const env = this.profile.packageManager?.env === undefined ? {} : { env: this.profile.packageManager.env }
+    await using childRoute = networkRoute === undefined ? undefined
+      : await createChildNetworkRoute(networkRoute, this.ownerContext.get('systemProxyResolver'))
+    const env = { env: { ...this.profile.packageManager?.env, ...childRoute?.env } }
     const check = checkGitConnection(parsed, this.profile.dir, {
       timeoutMs: this.githubConnectionTimeoutMs, outputBytes: this.outputBytes, signal: this.abort.signal, ...env,
     })
@@ -918,7 +945,8 @@ export class PluginManager extends TypertRemoteService {
     const spec = `${name}@${version}`
     if (options?.spec !== undefined) return { code: 'invalid-spec', diagnostic: `${name} is installed from a registry and updates only to ${spec}` }
     const plan = registryPlan(this.registryFor(name, options?.registry), await this.registries())
-    const checked = await this.askRegistries(spec, VERSION_FIELDS, plan, { kind: 'registry', spec, name })
+    const checked = await this.askRegistries(spec, VERSION_FIELDS, plan, { kind: 'registry', spec, name }, undefined,
+      options?.networkRoute ?? this.networkRoute)
     if (checked.status === 'refused') return { code: 'operation-error', diagnostic: checked.reason }
     const facts = versionFacts(checked.answer, name, version)
     if (!facts.bundle) return { code: 'not-bundle' }
@@ -955,8 +983,9 @@ export class PluginManager extends TypertRemoteService {
   ): Promise<RegistryAnswer> {
     const attempts: RegistryAttempt[] = []
     for (const [index, registry] of plan.entries()) {
-      await using childRoute = networkRoute === undefined ? undefined
-        : await createChildNetworkRoute(networkRoute, this.ownerContext.get('systemProxyResolver'))
+      const selectedRoute = networkRoute ?? this.networkRoute
+      await using childRoute = selectedRoute === undefined ? undefined
+        : await createChildNetworkRoute(selectedRoute, this.ownerContext.get('systemProxyResolver'))
       const view = await viewProfilePackage(this.profile.dir, spec, {
         ...this.profile.packageManager ?? { command: this.pnpmCommand },
         ...childRoute === undefined ? {} : { env: { ...this.profile.packageManager?.env, ...childRoute.env } },
@@ -1060,7 +1089,7 @@ export class PluginManager extends TypertRemoteService {
       try {
         result.registries = []
         const parsed = parsedForRegistry(spec)
-        const explicitRoute = options?.networkRoute
+        const explicitRoute = options?.networkRoute ?? this.networkRoute
         let routedSpec = parsed.spec
         if (explicitRoute !== undefined && explicitRoute.mode !== 'direct' && parsed.kind === 'git') {
           routedSpec = routedSpec.replace(/^(github|gitlab|bitbucket|gist):/i, (_match, host: string) => {
@@ -1075,8 +1104,8 @@ export class PluginManager extends TypertRemoteService {
           if (!routedSpec.startsWith('git+')) routedSpec = `git+${routedSpec}`
         }
         const signal = AbortSignal.any([this.abort.signal, control.abort.signal])
-        await using childRoute = options?.networkRoute === undefined ? undefined
-          : await createChildNetworkRoute(options.networkRoute, this.ownerContext.get('systemProxyResolver'))
+        await using childRoute = explicitRoute === undefined ? undefined
+          : await createChildNetworkRoute(explicitRoute, this.ownerContext.get('systemProxyResolver'))
         const env = { env: { ...this.profile.packageManager?.env, ...childRoute?.env } }
         const connection = checkGithubConnection(parsed, this.profile.dir, {
           timeoutMs: this.githubConnectionTimeoutMs, outputBytes: this.outputBytes, signal, ...env,

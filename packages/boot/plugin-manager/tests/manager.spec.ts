@@ -2066,6 +2066,23 @@ function extraRegistry(spec: string, fields: readonly string[]): object {
   return { name: 'extra', version, dsh: BUNDLE }
 }
 
+it('keeps the plugin proxy default across version checks and updates while allowing a direct override', async () => {
+  const route = { mode: 'proxy' as const, url: 'http://127.0.0.1:7890' }
+  const { manager } = await fixture('startup', false, undefined, { networkRoute: route })
+  const view = viewAnswers(extraRegistry)
+  expect(await manager.listVersions('extra')).toMatchObject({ status: 'listed' })
+  expect(view.mock.calls.every(call => call[2].env?.HTTPS_PROXY === route.url)).toBe(true)
+  view.mockClear()
+  expect(await manager.listVersions('extra', { networkRoute: { mode: 'direct' } })).toMatchObject({ status: 'listed' })
+  expect(view.mock.calls.every(call => call[2].env?.NO_PROXY === '*')).toBe(true)
+  view.mockClear()
+  const install = vi.spyOn(manager, 'installBundle').mockResolvedValue({ changed: true, application: 'applied', stage: 'install', target: 'extra@1.1.0' })
+  onTestFinished(() => { install.mockRestore() })
+  expect(await manager.updateBundle('extra', '1.1.0')).toMatchObject({ step: 'install' })
+  expect(view.mock.calls.every(call => call[2].env?.HTTPS_PROXY === route.url)).toBe(true)
+  expect(install).toHaveBeenCalledWith('extra@1.1.0', expect.objectContaining({ networkRoute: route }))
+})
+
 it('lists newer registry versions with tags, times, deprecation, bundle declaration, and DSH compatibility', async () => {
   const config = { inspectTimeoutMs: 1000, versionListLimit: 3, versionLookupConcurrency: 2 }
   const { manager, dir } = await fixture(undefined, false, undefined, config)

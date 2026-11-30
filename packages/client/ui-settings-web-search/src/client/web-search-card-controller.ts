@@ -30,11 +30,12 @@
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 // Type-only: pulls the ctx.remote merge into this program.
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
-import type { WebProviderInfo, WebProviderList as ProviderList } from '@deepseek-ai/dsh-web/types'
+import type { WebProviderInfo, WebProviderList as ProviderList, WebSearchRequest } from '@deepseek-ai/dsh-web/types'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import {
   SettingsFormModel, settingsNumberField, settingsTextField,
   type SettingsFieldState, type SettingsFormActions, type SettingsFormShell, type SettingsFormScope,
+  type SettingsFieldSpec,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 
 /**
@@ -44,6 +45,8 @@ import {
 export const WEB_SEARCH_NS = 'web-search-deepseek'
 /** Namespace of the DeepSeek Search and Fetch API providers. */
 export const WEB_API_NS = 'web-deepseek-api'
+/** Namespace of anonymous HTTP page retrieval. */
+export const WEB_FETCH_HTTP_NS = 'web-fetch-http'
 /** Namespace of the web service's provider selection. */
 export const WEB_NS = 'web'
 
@@ -72,6 +75,34 @@ const API_KEY_FIELD = 'legacyApiKey'
 
 /** Settings-section fields the face edits as text. */
 export type WebSectionField = 'count' | 'messagesBaseURL' | 'maxUses'
+  | 'searchNetworkRoute' | 'fetchNetworkRoute' | 'messagesNetworkRoute' | 'localNetworkRoute'
+
+/** Three outbound choices shared by web providers. */
+type NetworkRouteSelection = NonNullable<WebSearchRequest['networkRoute']>
+
+/** Convert a staged JSON route into a settings value, rejecting incomplete proxy addresses. */
+function networkRouteField(field: string): SettingsFieldSpec {
+  const parse = (text: string): NetworkRouteSelection | undefined => {
+    let value: unknown
+    try { value = JSON.parse(text) } catch { return undefined }
+    if (typeof value !== 'object' || value === null || !('mode' in value)) return undefined
+    if (value.mode === 'direct' || value.mode === 'system') return { mode: value.mode }
+    if (value.mode !== 'proxy' || !('url' in value) || typeof value.url !== 'string') return undefined
+    const url = URL.parse(value.url)
+    if (url === null || !['http:', 'https:'].includes(url.protocol) || url.username !== '' || url.password !== ''
+      || url.pathname !== '/' || url.search !== '' || url.hash !== '') return undefined
+    return { mode: 'proxy', url: value.url }
+  }
+  return {
+    field,
+    format: value => typeof value === 'object' && value !== null && 'mode' in value ? JSON.stringify(value) : '',
+    parse: (text) => {
+      if (text.trim() === '') return { kind: 'clear' }
+      const value = parse(text)
+      return value === undefined ? undefined : { kind: 'set', value }
+    },
+  }
+}
 
 /** The legacy key control. */
 export type WebApiKeyField = 'legacyApiKey'
@@ -89,6 +120,8 @@ export interface WebProviderSelection {
 
 /** The Messages search fields this page edits. */
 export interface WebLegacySettings {
+  /** Route of legacy Messages search. */
+  networkRoute?: NetworkRouteSelection
   /** Credential reference naming the environment key. */
   apiKeyEnv?: string
   /** Messages endpoint; blank inherits the provider default. */
@@ -102,6 +135,10 @@ export type WebBilling = 'auto' | 'account' | 'api-key'
 
 /** The Search and Fetch API fields this page edits. */
 export interface WebApiSettings {
+  /** Route of Search API requests. */
+  searchNetworkRoute?: NetworkRouteSelection
+  /** Route of Fetch API requests. */
+  fetchNetworkRoute?: NetworkRouteSelection
   /** Search API results per search. */
   count?: number
   /** Credential the Search API sends. */
@@ -116,6 +153,12 @@ export interface WebApiSettings {
   readonly fetchBaseURL?: string
   /** Fetch API credential reference set in YAML; read only, and it overrides {@link fetchBilling}. */
   readonly fetchApiKeyEnv?: string
+}
+
+/** Settings of anonymous HTTP page retrieval. */
+export interface WebLocalFetchSettings {
+  /** Default outbound route for anonymous HTTP page retrieval. */
+  networkRoute?: NetworkRouteSelection
 }
 
 /** One capability's billing menu. */
@@ -172,6 +215,14 @@ export interface WebProviderSectionState<K extends string> {
 
 /** What the web search and fetch page renders. */
 export interface WebSearchCardState extends SettingsFormShell {
+  /** Selected Search API route. */
+  searchNetworkRoute: SettingsFieldState
+  /** Selected Fetch API route. */
+  fetchNetworkRoute: SettingsFieldState
+  /** Selected legacy Messages search route. */
+  messagesNetworkRoute: SettingsFieldState
+  /** Selected anonymous HTTP fetch route. */
+  localNetworkRoute: SettingsFieldState
   /** Invalid edits or failed saves that changing providers must keep visible. */
   selectionBlocked: boolean
   /**
@@ -237,6 +288,8 @@ export interface WebSearchCardScopes {
   api: SettingsFormScope<WebApiSettings>
   /** Legacy Messages search settings. */
   legacy: SettingsFormScope<WebLegacySettings>
+  /** Anonymous HTTP fetch provider settings. */
+  local: SettingsFormScope<WebLocalFetchSettings>
 }
 
 /** What the credentials domain last reported for the legacy key control. */
@@ -257,6 +310,7 @@ export class WebSearchCardController {
   private readonly selection: SettingsFormModel<WebProviderSelection>
   private readonly api: SettingsFormModel<WebApiSettings>
   private readonly legacy: SettingsFormModel<WebLegacySettings>
+  private readonly local: SettingsFormModel<WebLocalFetchSettings>
   private readonly store: SnapshotStore<WebSearchCardState>
   private readonly unsubscribe: (() => void)[]
   private credential: CredentialState
@@ -300,8 +354,10 @@ export class WebSearchCardController {
       },
       // Drafts come only from selectBilling, which stages a billing the Host accepts.
       settingsTextField('searchBilling'), settingsTextField('fetchBilling'),
+      networkRouteField('searchNetworkRoute'), networkRouteField('fetchNetworkRoute'),
     ])
     this.legacy = new SettingsFormModel(scopes.legacy, [
+      networkRouteField('networkRoute'),
       settingsTextField('baseURL'),
       { ...settingsNumberField('maxUses'), parse: (text) => {
         if (text.trim() === '') return { kind: 'clear' }
@@ -309,11 +365,12 @@ export class WebSearchCardController {
         return Number.isInteger(value) && value >= 1 ? { kind: 'set', value } : undefined
       } },
     ])
+    this.local = new SettingsFormModel(scopes.local, [networkRouteField('networkRoute')])
     this.selectionServed = this.selection.shell().available
     this.store = createSnapshotStore(this.projection())
     this.unsubscribe = [
-      ...[this.selection, this.api, this.legacy].map(form => form.bind(() => form.shell()).subscribe(() => { this.publish() })),
-      ...[scopes.web, scopes.api, scopes.legacy].map(scope => scope.subscribe(() => { this.queueCredentialRead() })),
+      ...[this.selection, this.api, this.legacy, this.local].map(form => form.bind(() => form.shell()).subscribe(() => { this.publish() })),
+      ...[scopes.web, scopes.api, scopes.legacy, scopes.local].map(scope => scope.subscribe(() => { this.queueCredentialRead() })),
       scopes.web.subscribe(() => {
         // The provider list comes from the web service; a Host that starts
         // serving it registers providers this page has not read.
@@ -432,7 +489,7 @@ export class WebSearchCardController {
 
   private projection(): WebSearchCardState {
     const primary = this.selection.shell()
-    const served = [primary, this.api.shell(), this.legacy.shell()].filter(item => item.available)
+    const served = [primary, this.api.shell(), this.legacy.shell(), this.local.shell()].filter(item => item.available)
     const shell: SettingsFormShell = {
       available: primary.available,
       writable: served.every(item => item.writable),
@@ -461,6 +518,10 @@ export class WebSearchCardController {
         auto: base?.fetchProvider === undefined,
       },
       count: this.api.field('count'),
+      searchNetworkRoute: this.api.field('searchNetworkRoute'),
+      fetchNetworkRoute: this.api.field('fetchNetworkRoute'),
+      messagesNetworkRoute: this.legacy.field('networkRoute'),
+      localNetworkRoute: this.local.field('networkRoute'),
       searchBilling: this.searchKind() === 'deepseek' ? this.billing('search') : undefined,
       fetchBilling: this.fetchKind() === 'deepseek' ? this.billing('fetch') : undefined,
       messagesBaseURL: this.legacy.field('baseURL'),
@@ -491,7 +552,6 @@ export class WebSearchCardController {
     if (this.disposed) return
     const sequence = ++this.providerReadSequence
     const response = await this.ctx.remote.web.listProviders()
-    // oxlint-disable-next-line typescript/no-unnecessary-condition -- dispose() can run during the await.
     if (this.disposed || sequence !== this.providerReadSequence) return
     if (response.ok) this.providers = response.value
     this.providersFailed = !response.ok
@@ -535,7 +595,6 @@ export class WebSearchCardController {
     const sequence = ++this.credentialReadSequence
     const names = [...new Set([ref, ...written === undefined ? [] : [written]])]
     const response = await this.ctx.remote.credentials.describe(names)
-    // oxlint-disable-next-line typescript/no-unnecessary-condition -- dispose() can run during the await.
     if (this.disposed || !response.ok) return
     const views: CredentialViews = response.value
     if (sequence !== this.credentialReadSequence) return views
@@ -577,15 +636,18 @@ export class WebSearchCardController {
       hooks: { webSearchCard: this.store },
       edit: (field, text) => {
         if (field === 'legacyApiKey') { this.editKey(text); return }
-        if (field === 'messagesBaseURL' || field === 'maxUses') {
-          this.legacy.actions().edit(field === 'messagesBaseURL' ? 'baseURL' : field, text)
+        if (field === 'localNetworkRoute') { this.local.actions().edit('networkRoute', text); return }
+        if (field === 'messagesBaseURL' || field === 'maxUses' || field === 'messagesNetworkRoute') {
+          this.legacy.actions().edit(field === 'messagesBaseURL' ? 'baseURL' : field === 'messagesNetworkRoute' ? 'networkRoute' : field, text)
           return
         }
         this.api.actions().edit(field, text)
       },
       resetField: (field) => {
-        const form = field === 'messagesBaseURL' || field === 'maxUses' ? this.legacy : this.api
-        form.actions().resetField(field === 'messagesBaseURL' ? 'baseURL' : field)
+        const form = field === 'localNetworkRoute' ? this.local
+          : field === 'messagesBaseURL' || field === 'maxUses' || field === 'messagesNetworkRoute' ? this.legacy : this.api
+        form.actions().resetField(field === 'messagesBaseURL' ? 'baseURL'
+          : field === 'messagesNetworkRoute' || field === 'localNetworkRoute' ? 'networkRoute' : field)
       },
       selectProvider: (field, id) => { this.select(field, id) },
       selectBilling: (capability, billing) => { this.selectBilling(capability, billing) },
@@ -593,7 +655,7 @@ export class WebSearchCardController {
       resolveText: text => this.ctx.locale.resolveText(text),
       save: () => { void this.save() },
       discard: () => {
-        for (const form of [this.selection, this.api, this.legacy]) form.actions().discard()
+        for (const form of [this.selection, this.api, this.legacy, this.local]) form.actions().discard()
       },
     }
   }
@@ -636,7 +698,7 @@ export class WebSearchCardController {
   private async save(): Promise<void> {
     const state = this.projection()
     if (!state.available || state.invalid || state.saving) return
-    for (const form of [this.api, this.legacy]) {
+    for (const form of [this.api, this.legacy, this.local]) {
       if (!form.shell().available || !form.shell().dirty) continue
       await form.save()
       if (form.shell().failed) return
@@ -664,6 +726,6 @@ export class WebSearchCardController {
   dispose(): void {
     this.disposed = true
     for (const off of this.unsubscribe) off()
-    for (const form of [this.selection, this.api, this.legacy]) form.dispose()
+    for (const form of [this.selection, this.api, this.legacy, this.local]) form.dispose()
   }
 }

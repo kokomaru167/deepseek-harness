@@ -11,6 +11,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import {
   Button, IconChevronDownOutlineRegular, Menu, SettingsForm, SettingsSecretField, SettingsValueField, Tag,
+  type SettingsFieldState,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { formLabels, type WebSearchSettingsLocaleKey } from './locales.ts'
@@ -18,6 +19,7 @@ import styles from './WebSearchCard.module.css'
 import {
   PROVIDER_IDS, type WebBilling, type WebBillingState, type WebProviderOption, type WebProviderSelection,
   type WebSearchCardFace, type WebSearchCardState,
+  type WebSectionField,
 } from './web-search-card-controller.ts'
 
 /** Props the renderer binds for the web search and fetch page. */
@@ -88,6 +90,8 @@ export function WebSearchCard(props: WebSearchCardProps) {
               <BillingField capability="search" t={t} billing={state.searchBilling} disabled={disabled}
                 onSelect={props.selectBilling} resolveText={props.resolveText} />
             )}
+            <NetworkRouteField label={t('networkRouteSearchApi')} route={state.searchNetworkRoute} field="searchNetworkRoute"
+              disabled={disabled} t={t} onEdit={props.edit} onReset={props.resetField} />
           </div>
         )}
         {search.kind === 'legacy' && state.legacyKey !== undefined && (
@@ -112,8 +116,16 @@ export function WebSearchCard(props: WebSearchCardProps) {
               overriddenLabel={t('overridden')} resetLabel={t('reset')} invalidLabel={t('invalidMaxUses')} disabled={disabled}
               {...state.maxUses}
               onEdit={(text) => { props.edit('maxUses', text) }} onReset={() => { props.resetField('maxUses') }} />
+            <NetworkRouteField label={t('networkRouteLegacy')} route={state.messagesNetworkRoute} field="messagesNetworkRoute"
+              disabled={disabled} t={t} onEdit={props.edit} onReset={props.resetField} />
           </div>
         )}
+        {searchAuto && <div className={styles.panel}>
+          <NetworkRouteField label={t('networkRouteSearchApi')} route={state.searchNetworkRoute} field="searchNetworkRoute"
+            disabled={disabled} t={t} onEdit={props.edit} onReset={props.resetField} />
+          <NetworkRouteField label={t('networkRouteLegacy')} route={state.messagesNetworkRoute} field="messagesNetworkRoute"
+            disabled={disabled} t={t} onEdit={props.edit} onReset={props.resetField} />
+        </div>}
       </section>
       <section className={styles.section} aria-labelledby="plugin-config-web-fetch-section">
         <h4 id="plugin-config-web-fetch-section" className={styles.sectionTitle}>{t('fetchSection')}</h4>
@@ -125,11 +137,55 @@ export function WebSearchCard(props: WebSearchCardProps) {
           <div className={styles.panel}>
             <BillingField capability="fetch" t={t} billing={state.fetchBilling} disabled={disabled}
               onSelect={props.selectBilling} resolveText={props.resolveText} />
+            <NetworkRouteField label={t('networkRouteFetchApi')} route={state.fetchNetworkRoute} field="fetchNetworkRoute"
+              disabled={disabled} t={t} onEdit={props.edit} onReset={props.resetField} />
           </div>
         )}
+        {fetch.kind === 'local' && <div className={styles.panel}>
+          <NetworkRouteField label={t('networkRouteLocal')} route={state.localNetworkRoute} field="localNetworkRoute"
+            disabled={disabled} t={t} onEdit={props.edit} onReset={props.resetField} />
+        </div>}
       </section>
     </SettingsForm>
   )
+}
+
+/** A provider's staged route, saved with the page's other settings. */
+function NetworkRouteField({ label, route, field, disabled, t, onEdit, onReset }: {
+  readonly label: string
+  readonly route: SettingsFieldState
+  readonly field: WebSectionField
+  readonly disabled: boolean
+  readonly t: T
+  readonly onEdit: WebSearchCardFace['edit']
+  readonly onReset: WebSearchCardFace['resetField']
+}): ReactNode {
+  let selected: { mode: string; url?: string } | undefined
+  try { selected = route.text === '' ? undefined : JSON.parse(route.text) as { mode: string; url?: string } }
+  catch { selected = undefined }
+  return <div className={styles.routeField}>
+    <label className={styles.routeLabel}>
+      <span>{label}</span>
+      <select className={styles.selector} value={selected?.mode ?? ''} disabled={disabled} onChange={(event) => {
+        const mode = event.currentTarget.value
+        if (mode === '') onReset(field)
+        else onEdit(field, JSON.stringify(mode === 'proxy' ? { mode, url: '' } : { mode }))
+      }}>
+        <option value="">{t('networkDefault')}</option>
+        <option value="direct">{t('networkDirect')}</option>
+        <option value="proxy">{t('networkProxy')}</option>
+        <option value="system">{t('networkSystem')}</option>
+      </select>
+    </label>
+    {selected?.mode === 'proxy' && <label className={styles.routeLabel}>
+      <span>{t('proxyAddress')}</span>
+      <input className={styles.selector} type="url" value={selected.url ?? ''} disabled={disabled}
+        aria-invalid={route.invalid} onChange={(event) => {
+          onEdit(field, JSON.stringify({ mode: 'proxy', url: event.currentTarget.value }))
+        }} />
+    </label>}
+    {route.invalid && <span className={styles.routeError} role="alert">{t('invalidProxy')}</span>}
+  </div>
 }
 
 /** Menu id of the automatic-selection entry, matching a selection that names no provider. */

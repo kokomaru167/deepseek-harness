@@ -9,6 +9,8 @@ kind: "package-reference"
 
 应用拥有的 profile 通过启动器信息提供内置包管理器调用方式。它在包操作和 registry 检查中优先于 `pnpmCommand`；其环境仅应用于这些子进程。
 
+`config.networkRoute` 设置插件 registry 查询、Git 主机检查、安装和更新恢复的默认网络路由。`inspect`、`installBundle`、`listVersions` 和 `updateBundle` 各自接受 `options.networkRoute`，在单次操作中覆盖默认值。可选 `direct`、`system`，或带 HTTP(S) 源地址的 `proxy`。此选择只影响插件操作，不改变模型请求。
+
 ## 概述
 
 管理当前 profile 的插件，无需手动编辑配置。启停单个插件条目、选择已安装的组合包，以及安装或删除外部组合包。在 YAML 中启用 HMR 时，配置变化立即生效；未启用 HMR 时，运行中的组合保留到重启。改动影响使用该 profile 的全部会话。

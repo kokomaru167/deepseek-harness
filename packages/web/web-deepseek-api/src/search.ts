@@ -4,6 +4,7 @@
  * @module @deepseek-ai/dsh-web-deepseek-api/search
  */
 import type { WebSearchProvider, WebSearchRequest, WebSearchResult } from '@deepseek-ai/dsh-web'
+import type { NetworkRouteSelection, SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import {
   dispatchDeepSeekWeb, hasDeepSeekWebCredential, invalidResponse, isRecord, searchAborted,
   type DeepSeekWebAuth, type DeepSeekWebGuidance,
@@ -26,6 +27,10 @@ const ORIGINAL_QUESTION_MAX_CHARS = 128
 
 /** Authentication, endpoint, and result settings snapshotted for one search. */
 export interface DeepSeekSearchApiOptions {
+  /** Default outbound route for Search API requests. */
+  networkRoute?: NetworkRouteSelection
+  /** Desktop operating-system proxy resolver, when available. */
+  systemProxyResolver?: () => SystemProxyResolver | undefined
   /** Ordered authentication sources of the search, each bound to the Search endpoint its credential is sent to. */
   auth: DeepSeekWebAuth
   /** Settings that endpoint failures of the search name. */
@@ -97,8 +102,12 @@ export class DeepSeekSearchApiProvider implements WebSearchProvider {
 
   async search(request: WebSearchRequest, signal?: AbortSignal): Promise<WebSearchResult> {
     const options = this.resolveOptions()
+    const networkRoute = request.networkRoute ?? options.networkRoute
+    const systemProxyResolver = options.systemProxyResolver?.()
     const question = boundedQuestion(options.originalQuestion?.())
     return dispatchDeepSeekWeb(options.auth, {
+      ...networkRoute === undefined ? {} : { networkRoute },
+      ...systemProxyResolver === undefined ? {} : { systemProxyResolver },
       body: {
         query: request.query,
         count: Math.min(options.count, request.maxResults ?? options.count),

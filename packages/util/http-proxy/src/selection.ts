@@ -1,5 +1,5 @@
 /** Per-operation network selection, independent of the process default. */
-import { isLoopbackHost, isSupportedProxyUrl } from './policy.ts'
+import { isLoopbackHost, isSupportedProxyUrl, proxyForUrl, resolveProxyPolicy, type EnvLookup } from './policy.ts'
 
 /** The three routes a user may choose for a DSH-owned outbound operation. */
 export type NetworkRouteSelection =
@@ -14,6 +14,21 @@ export type NetworkRoute =
 
 /** Resolve the operating system's proxy rule for one complete URL. */
 export type SystemProxyResolver = (url: URL) => Promise<string>
+
+/**
+ * Resolve the launch environment's proxy policy for a headless Host.
+ * @param env - the immutable environment snapshot used by the launcher's global dispatcher.
+ * @returns a per-URL resolver compatible with explicit system selections.
+ */
+export function environmentSystemProxyResolver(env: EnvLookup): SystemProxyResolver {
+  const { policy } = resolveProxyPolicy(env)
+  return async (destination) => {
+    const proxy = proxyForUrl(policy, destination)
+    if (proxy === undefined) return 'DIRECT'
+    const address = new URL(proxy)
+    return `${address.protocol === 'https:' ? 'HTTPS' : 'PROXY'} ${address.host}`
+  }
+}
 
 /**
  * Reject an unusable explicit route before any request or child process starts.

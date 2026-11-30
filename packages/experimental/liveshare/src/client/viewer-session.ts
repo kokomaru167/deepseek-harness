@@ -10,6 +10,7 @@
 
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { SessionId } from '@deepseek-ai/dsh-client-connection/client'
+import { clientSessionService } from '@deepseek-ai/dsh-api-session-controller/client'
 // Type-only: pulls the Workspace navigation service merge (`ctx.uiWorkspace`).
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 
@@ -38,7 +39,7 @@ interface ViewerTargetWindow {
 export function openSharedSession(ctx: ClientContext): void {
   const target = (globalThis as ViewerTargetWindow).__DSH_LIVESHARE_VIEWER__
   if (target === undefined || target.sessionId === '') return
-  const sessions = ctx.get('sessions')
+  const sessions = clientSessionService(ctx)
   if (sessions === undefined) return
   const wanted = target.sessionId as SessionId
   const listed = (): boolean => sessions.list.getSnapshot().byId[wanted] !== undefined

@@ -1,6 +1,7 @@
 /** Explicit browser authorization whose callback, flow, and in-flight work share one owner. */
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
+import { createSelectedFetch } from '@deepseek-ai/dsh-http-proxy'
 import { brandString } from '@deepseek-ai/dsh-brand'
 import type { AuthorizationSession } from '@deepseek-ai/dsh-authorization'
 import type { CredentialKey } from '@deepseek-ai/dsh-credentials'
@@ -55,7 +56,7 @@ export class McpOAuthAuthorization {
     private readonly config: StreamableHttpConfig & { oauth: McpOAuthConfig },
     private readonly changed: () => void,
   ) {
-    this.credentials = new McpOAuthCredentials(ctx, config.oauth)
+    this.credentials = new McpOAuthCredentials(ctx, config.oauth, config.networkRoute, ctx.get('systemProxyResolver'))
     this.binding = new McpTemplateBinding(ctx, config)
   }
 
@@ -80,7 +81,6 @@ export class McpOAuthAuthorization {
       if (['starting', 'waiting-browser', 'exchanging', 'committing'].includes(previous.view.phase)) return { ...previous.view }
       await withDeadline(previous.done, this.config.closeTimeoutMs, CLEANUP_UNSETTLED)
         .catch((error: unknown) => { throw safeOAuthError(error) })
-      // oxlint-disable-next-line typescript/no-unnecessary-condition -- Retirement can occur while previous cleanup is awaited.
       if (this.closed) throw new McpLocalError('MCP OAuth authorization owner is closed', 'MCP_OAUTH_FAILED')
       if (this.attempt !== undefined && this.attempt !== previous) return { ...this.attempt.view }
     }
@@ -186,6 +186,8 @@ export class McpOAuthAuthorization {
     const state = randomBytes(32).toString('base64url')
     const path = '/mcp/oauth/callback/' + createHash('sha256').update(this.credentials.key).digest('hex')
     try {
+      await using selectedFetch = this.config.networkRoute === undefined ? undefined
+        : createSelectedFetch(this.config.networkRoute, this.ctx.get('systemProxyResolver'))
       const redirectUri = webServer.getOrigin() + path
       const redirect = new URL(redirectUri)
       attempt.removeCallback = this.ctx.effect(() => {
@@ -241,7 +243,7 @@ export class McpOAuthAuthorization {
       }, 'mcp-oauth.callback')
       const resolved = await this.binding.resolve(signal)
       const serverUrl = new URL(resolved.url).href
-      const fetch = oauthFetch(signal, this.config.oauth.requestTimeoutMs)
+      const fetch = oauthFetch(signal, this.config.oauth.requestTimeoutMs, selectedFetch?.fetch)
       const challengeResponse = await fetch(serverUrl, { headers: { ...resolved.headers, Accept: 'application/json, text/event-stream' } })
       const challenge = extractWWWAuthenticateParams(challengeResponse)
       await challengeResponse.body?.cancel()

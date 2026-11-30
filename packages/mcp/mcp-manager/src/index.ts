@@ -632,6 +632,7 @@ export default class McpServerManager extends TypertRemoteService {
   private clientConfig(name: string, entry: ResolvedEntry): McpClientConfig {
     const shared = {
       serverName: name,
+      ...entry.networkRoute === undefined ? {} : { networkRoute: entry.networkRoute },
       failOnStartupError: false as const,
       expandTemplates: true,
       ...entry.closeTimeoutMs === undefined ? {} : { closeTimeoutMs: entry.closeTimeoutMs },

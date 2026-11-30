@@ -6,6 +6,7 @@
  */
 import type { DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthorization } from '@deepseek-ai/dsh-deepseek-auth'
 import { WebError } from '@deepseek-ai/dsh-web'
+import { createSelectedFetch, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 
 const USER_AGENT = 'deepseek-harness/0.0.1'
 
@@ -51,6 +52,10 @@ export interface DeepSeekWebGuidance {
 
 /** One fully resolved web API request. */
 interface DeepSeekWebRequest<T> {
+  /** Outbound route for this API request. */
+  networkRoute?: NetworkRouteSelection
+  /** Desktop operating-system proxy resolver, when available. */
+  systemProxyResolver?: SystemProxyResolver
   /** JSON request body. */
   body: object
   /** Protocol headers without credentials. */
@@ -117,6 +122,8 @@ export async function dispatchDeepSeekWeb<T>(
   options: DeepSeekWebAuth, request: DeepSeekWebRequest<T>, signal?: AbortSignal,
 ): Promise<T> {
   const { body, decode, recordRequest, guidance } = request
+  await using selectedFetch = request.networkRoute === undefined ? undefined
+    : createSelectedFetch(request.networkRoute, request.systemProxyResolver)
   const auth = await authorize(options, signal)
   const { endpoint } = auth
   await request.waitToSend?.(signal)
@@ -137,7 +144,7 @@ export async function dispatchDeepSeekWeb<T>(
     return isAbortError(error) ? searchAborted(signal, error) : undefined
   }
   try {
-    response = await fetch(endpoint, {
+    response = await (selectedFetch?.fetch ?? fetch)(endpoint, {
       method: 'POST',
       redirect: 'error',
       headers: {

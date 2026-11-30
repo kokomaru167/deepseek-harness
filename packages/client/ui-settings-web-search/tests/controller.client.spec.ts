@@ -3,7 +3,7 @@ import type { SettingsPathOpView } from '@deepseek-ai/dsh-api-remotes/client'
 import { RemoteError, stubConfigForm, type StubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
 import {
   WebSearchCardController,
-  type WebApiSettings, type WebLegacySettings, type WebProviderSelection,
+  type WebApiSettings, type WebLegacySettings, type WebLocalFetchSettings, type WebProviderSelection,
 } from '../src/client/web-search-card-controller.ts'
 
 /** Make the stub behave like a Host that accepts every write. */
@@ -72,16 +72,19 @@ function bench(options: { accept?: boolean; configured?: boolean | Record<string
   const web = stubConfigForm<WebProviderSelection>()
   const api = stubConfigForm<WebApiSettings>()
   const legacy = stubConfigForm<WebLegacySettings>()
+  const local = stubConfigForm<WebLocalFetchSettings>()
   if (options.accept === true) {
     acceptWrites(web)
     acceptWrites(api)
     acceptWrites(legacy)
+    acceptWrites(local)
   }
   const remote = remoteApi(options.configured ?? true)
-  const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, options.ctx ?? remote.ctx)
+  const controller = new WebSearchCardController(
+    { web: web.scope, api: api.scope, legacy: legacy.scope, local: local.scope }, options.ctx ?? remote.ctx)
   const face = controller.inject()
   return {
-    web, api, legacy, credentials: remote, controller, face, state: () => face.hooks.webSearchCard.getSnapshot(),
+    web, api, legacy, local, credentials: remote, controller, face, state: () => face.hooks.webSearchCard.getSnapshot(),
   }
 }
 
@@ -103,6 +106,7 @@ function serve(
   b.web.publish({ status: 'ready', writable: true, value: SHIPPED_SELECTION, base: SHIPPED_SELECTION, user: {}, ...selection })
   b.api.publish({ status: 'ready', writable: true, value: composed, base: composed, user: {} })
   b.legacy.publish({ status: 'ready', writable: true, value: legacy, base: legacy, user: {} })
+  b.local.publish({ status: 'ready', writable: true, value: {}, base: {}, user: {} })
 }
 
 /** Both DeepSeek API providers selected. */
@@ -406,10 +410,11 @@ describe('WebSearchCardController legacy key', () => {
     const web = stubConfigForm<WebProviderSelection>()
     const api = stubConfigForm<WebApiSettings>()
     const legacy = stubConfigForm<WebLegacySettings>()
+    const local = stubConfigForm<WebLocalFetchSettings>()
     web.publish({ status: 'ready', writable: true, value: LEGACY_SELECTION, base: LEGACY_SELECTION, user: {} })
     legacy.publish({ status: 'ready', writable: true, value: { apiKeyEnv: 'SERVED_KEY' }, base: {}, user: {} })
     const remote = remoteApi({ SERVED_KEY: true })
-    const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope }, remote.ctx)
+    const controller = new WebSearchCardController({ web: web.scope, api: api.scope, legacy: legacy.scope, local: local.scope }, remote.ctx)
     try {
       expect(remote.describe).toHaveBeenCalledExactlyOnceWith(['SERVED_KEY'])
       await vi.waitFor(() => { expect(controller.inject().hooks.webSearchCard.getSnapshot().legacyKey?.configured).toBe(true) })

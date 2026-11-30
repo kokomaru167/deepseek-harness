@@ -17,6 +17,44 @@ import { failedChange, installable, pendingUpdateBuilds, updateCandidate, type P
 import { managementText, registryText, restartText, type Translate } from './presentation.ts'
 import { BuildApproval } from './BuildApproval.tsx'
 import css from './PluginManagerPage.module.css'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-plugin-manager'
+
+/** An explicit route must name a usable HTTP(S) proxy origin before a request starts. */
+function routeValid(route: NetworkRouteSelection | undefined): boolean {
+  if (route?.mode !== 'proxy') return true
+  const url = URL.parse(route.url)
+  return url !== null && (url.protocol === 'http:' || url.protocol === 'https:')
+    && url.username === '' && url.password === '' && url.pathname === '/' && url.search === '' && url.hash === ''
+}
+
+/** Select one operation's outbound route without changing other requests. */
+function NetworkRouteField({ route, onChange, t }: {
+  readonly route: NetworkRouteSelection | undefined
+  readonly onChange: (route: NetworkRouteSelection | undefined) => void
+  readonly t: Translate
+}): ReactNode {
+  return <>
+    <label className={css.networkRouteField}>
+      <span>{t('networkRouteLabel')}</span>
+      <select value={route?.mode ?? ''} onChange={(event) => {
+        const mode = event.currentTarget.value
+        onChange(mode === 'proxy' ? { mode, url: '' }
+          : mode === 'direct' || mode === 'system' ? { mode } : undefined)
+      }}>
+        <option value="">{t('networkRouteDefault')}</option>
+        <option value="direct">{t('networkRouteDirect')}</option>
+        <option value="proxy">{t('networkRouteProxy')}</option>
+        <option value="system">{t('networkRouteSystem')}</option>
+      </select>
+    </label>
+    {route?.mode === 'proxy' ? <label className={css.networkRouteField}>
+      <span>{t('networkRouteAddress')}</span>
+      <input type="url" value={route.url} aria-invalid={!routeValid(route)}
+        onChange={(event) => { onChange({ mode: 'proxy', url: event.currentTarget.value }) }} />
+      {!routeValid(route) ? <span className={css.inputError} role="alert">{t('networkRouteInvalid')}</span> : null}
+    </label> : null}
+  </>
+}
 
 /** The tone of a summary or outcome glyph. */
 type Tone = 'info' | 'success' | 'warn' | 'error' | 'neutral'
@@ -239,10 +277,11 @@ export function VersionSection({ pkg, check, t, busy, onEnsure, onCheck, onUpdat
   readonly busy: boolean
   /** Check a package's versions unless a check already started. */
   readonly onEnsure: (packageName: string) => void
-  readonly onCheck: () => void
+  readonly onCheck: (networkRoute?: NetworkRouteSelection) => void
   readonly onUpdate: (version: string) => void
 }): ReactNode {
   const [open, setOpen] = useState(false)
+  const [networkRoute, setNetworkRoute] = useState<NetworkRouteSelection | undefined>(check?.phase === 'done' ? check.networkRoute : undefined)
   const { name } = pkg
   const listsVersions = pkg.update === 'registry'
   useEffect(() => { if (listsVersions) onEnsure(name) }, [name, listsVersions, onEnsure])
@@ -265,7 +304,7 @@ export function VersionSection({ pkg, check, t, busy, onEnsure, onCheck, onUpdat
         <h4 className={css.sectionTitle}>{t('versionsTitle')}</h4>
         <span className={css.versionSpacer} />
         {refused === undefined ? (
-          <Button variant="ghost" size="sm" icon={<IconRefreshOutlineRegular size={13} />} disabled={check?.phase !== 'done'} onClick={onCheck}>
+          <Button variant="ghost" size="sm" icon={<IconRefreshOutlineRegular size={13} />} disabled={check?.phase !== 'done' || !routeValid(networkRoute)} onClick={() => { onCheck(networkRoute) }}>
             {t('versionsRecheck')}
           </Button>
         ) : null}
@@ -292,7 +331,7 @@ export function VersionSection({ pkg, check, t, busy, onEnsure, onCheck, onUpdat
                     <IconChevronDownOutlineRegular className={css.detailsChevron} aria-hidden="true" />
                   </button>
                 ) : null}
-                <Button variant="outline" size="sm" onClick={onCheck}>{t('retry')}</Button>
+                <Button variant="outline" size="sm" disabled={!routeValid(networkRoute)} onClick={() => { onCheck(networkRoute) }}>{t('retry')}</Button>
               </span>
             )}
           </div>
@@ -304,6 +343,7 @@ export function VersionSection({ pkg, check, t, busy, onEnsure, onCheck, onUpdat
           ? <div className={css.versionBody}><AttemptRows attempts={refused.attempts} t={t} /></div>
           : null}
       </div>
+      <NetworkRouteField route={networkRoute} onChange={setNetworkRoute} t={t} />
     </section>
   )
 }
@@ -387,12 +427,13 @@ export function UpdateDialog({ update, title, t, onRun, onClose, onToggleOutput,
   /** The package's display title. */
   readonly title: string
   readonly t: Translate
-  readonly onRun: () => void
+  readonly onRun: (networkRoute?: NetworkRouteSelection) => void
   readonly onClose: () => void
   readonly onToggleOutput: () => void
   /** Allow the target installation's pending build scripts and run the update again. */
   readonly onApproveBuilds: () => void
 }): ReactNode {
+  const [networkRoute, setNetworkRoute] = useState<NetworkRouteSelection | undefined>(update.networkRoute)
   const running = update.phase === 'running'
   const steps = update.result === null ? update.steps : settledSteps(update.steps, update.result)
   const outcome = update.phase === 'done' ? outcomeOf(update, title, t) : undefined
@@ -414,7 +455,7 @@ export function UpdateDialog({ update, title, t, onRun, onClose, onToggleOutput,
       footer={update.phase === 'confirm' ? (
         <>
           <Button variant="outline" onClick={onClose}>{t('cancel')}</Button>
-          <Button variant="primary" onClick={onRun}>{t('update')}</Button>
+          <Button variant="primary" disabled={!routeValid(networkRoute)} onClick={() => { onRun(networkRoute) }}>{t('update')}</Button>
         </>
       ) : running
         ? <Button variant="outline" disabled>{t('updateRunning')}</Button>
@@ -434,6 +475,7 @@ export function UpdateDialog({ update, title, t, onRun, onClose, onToggleOutput,
               <dd>{sourceName(update.source, t)}</dd>
             </dl>
             <p className={css.updateText}>{t('updateDescription', { from: update.from, to: update.to })}</p>
+            <NetworkRouteField route={networkRoute} onChange={setNetworkRoute} t={t} />
           </>
         ) : (
           <>

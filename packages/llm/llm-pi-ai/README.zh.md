@@ -97,7 +97,7 @@ kind: "package-reference"
 | `imageOffloadCountQuantum` | `10`，不超过 `maxRequestImages` | 每次数量超限时省略的最老图片数 |
 | `retryPolicy` | normal，5 次重试 | 由 `dsh-llm-retry` 执行的提供方自有重试策略 |
 
-`models[]` 与 `modelOverrides` 条目都可以设置单个模型的 `networkRoute`。模型页面可在提供方的高级设置和模型条目中编辑这些选择；草稿端点查询使用选定的提供方路由。显式路由使用 HTTP 流，因为 SDK 的自定义 fetch 不负责 WebSocket 流量。`system` 路由需要桌面 Host 的解析器；系统代理协议不受支持时，请求会失败。loopback 端点始终直连。
+`models[]` 与 `modelOverrides` 条目都可以设置单个模型的 `networkRoute`。模型页面可在提供方的高级设置和模型条目中编辑这些选择；草稿端点查询使用选定的提供方路由。显式路由使用 HTTP 流，因为 SDK 的自定义 fetch 不负责 WebSocket 流量。桌面 Host 从操作系统解析 `system` 路由；其他 Host 使用启动环境的代理设置。不支持的系统代理协议会使请求失败。loopback 端点始终直连。
 
 请求图片继承所选 pi-ai 模型的 `inputLimits.images.resize` 宽度、高度和 base64 字节上限。`requestImageMaxDimension` 用同一个值覆盖宽高，不能分别配置不同的宽度和高度上限。`requestImageMaxBytes` 按原始编码字节覆盖单图上限。最终硬上限为 `min(3 × floor(maxRequestImageBytes / (4 × requestImageBudgetCount)), requestImageMaxBytes 或目录上限或 1 MiB)`，其中目录上限通过 `3 × floor(catalogBytes / 4)` 换算。总预算须为每份预算至少提供 4 个 base64 字节。默认每张图分得 0.75 MiB，20 张达到该上限的图片最多占用 20 MiB base64 载荷。历史增长不会改变分摊张数；`maxRequestImages` 单独控制保留图片数量。目录缺少某个尺寸时，路由不限制该轴，总像素仍由 `requestImagePixelBudget` 控制。
 

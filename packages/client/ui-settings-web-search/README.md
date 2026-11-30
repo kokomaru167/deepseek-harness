@@ -7,6 +7,8 @@ kind: "package-reference"
 
 English | [中文](README.zh.md)
 
+The Search API, legacy Messages search, Fetch API, and direct HTTP fetch each have a separate network route control. Choose the provider default, direct, system, or an HTTP(S) proxy and save; automatic search exposes both possible search routes. A selected proxy requires a complete origin URL before saving.
+
 ## Summary
 
 Open **Plugins** in the sidebar and select **Web search and fetch** in the Official group to choose the providers web search and web fetch use, set the Search API result count, or configure legacy Messages search. The DeepSeek Search and Fetch APIs each take a **Billing** choice instead of a key: automatic, the signed-in DeepSeek account, or the DeepSeek API key. The page writes only on save; a legacy key goes through the credentials domain. The page exists while the Host serves the `web` namespace; each official provider's controls appear only while the Host serves that provider's namespace.

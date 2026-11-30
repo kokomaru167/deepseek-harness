@@ -24,7 +24,7 @@ export {
   type ProxyRoute,
 } from './install.ts'
 
-export { assertNetworkRouteSelection, resolveNetworkRoute, selectNetworkRoute } from './selection.ts'
+export { assertNetworkRouteSelection, environmentSystemProxyResolver, resolveNetworkRoute, selectNetworkRoute } from './selection.ts'
 export type { NetworkRoute, NetworkRouteSelection, SystemProxyResolver } from './types.ts'
 export { createSelectedFetch, type SelectedFetch } from './selected-fetch.ts'
 export { createChildNetworkRoute, type ChildNetworkRoute } from './child-route.ts'

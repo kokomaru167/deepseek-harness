@@ -1985,7 +1985,7 @@ describe('PluginManagerPage', () => {
       registry: { kind: 'custom', url: 'https://npm.corp.example/' },
     }
     const enter = (field: HTMLElement) => {
-      // oxlint-disable-next-line typescript/no-deprecated -- Exercise native Enter's legacy keyCode in the IME regression.
+      // Exercise native Enter's legacy keyCode in the IME regression.
       const event = new KeyboardEvent('keydown', { key: 'Enter', isComposing: false, keyCode: 13, bubbles: true, cancelable: true })
       fireEvent(field, event)
       expect(event.defaultPrevented).toBe(false)
@@ -2058,7 +2058,7 @@ describe('PluginManagerPage', () => {
       const field = screen.getByRole('textbox', { name: input === 'package' ? en.installSpecLabel : en.registryCustom })
       fireEvent.compositionStart(field)
       if (!isComposing) fireEvent.compositionEnd(field)
-      // oxlint-disable-next-line typescript/no-deprecated -- Exercise the legacy IME signal when isComposing is false.
+      // Exercise the legacy IME signal when isComposing is false.
       const confirm = new KeyboardEvent('keydown', { key: 'Enter', isComposing, keyCode, bubbles: true, cancelable: true })
       fireEvent(field, confirm)
       expect(actions.runInstall).not.toHaveBeenCalled()
@@ -3165,9 +3165,18 @@ describe('registry versions and updates', () => {
     fireEvent.click(within(section()).getByRole('checkbox', { name: en.versionsShowPrerelease }))
     expect(row('2.1.0-beta.1')).toBeTruthy()
     fireEvent.click(within(section()).getByRole('button', { name: en.versionsRecheck }))
-    expect(actions.checkVersions).toHaveBeenCalledWith('dsh-better-sidebar')
+    expect(actions.checkVersions).toHaveBeenCalledWith('dsh-better-sidebar', undefined)
     fireEvent.click(summary)
     expect(row('1.4.0')).toBeNull()
+  })
+
+  it('passes a proxy selected for one version check', () => {
+    const { actions, navigation } = renderTab({ packages: [updatable()], versions: { 'dsh-better-sidebar': listed([]) } })
+    open(navigation)
+    fireEvent.change(within(section()).getByLabelText(en.networkRouteLabel), { target: { value: 'proxy' } })
+    fireEvent.change(section().querySelector('input[type="url"]')!, { target: { value: 'http://127.0.0.1:7890' } })
+    fireEvent.click(within(section()).getByRole('button', { name: en.versionsRecheck }))
+    expect(actions.checkVersions).toHaveBeenCalledWith('dsh-better-sidebar', { mode: 'proxy', url: 'http://127.0.0.1:7890' })
   })
 
   it.each([
@@ -3199,7 +3208,7 @@ describe('registry versions and updates', () => {
     expect(within(section()).getByText('getaddrinfo ENOTFOUND registry.npmmirror.com')).toBeTruthy()
     expect(within(section()).getByText(en.versionsPrimaryTag)).toBeTruthy()
     fireEvent.click(within(section()).getByRole('button', { name: en.retry }))
-    expect(actions.checkVersions).toHaveBeenCalledWith('dsh-better-sidebar')
+    expect(actions.checkVersions).toHaveBeenCalledWith('dsh-better-sidebar', undefined)
   })
 
   it('reports a check the transport lost by its words, and lists a single registry\'s answer without a fallback mark', () => {

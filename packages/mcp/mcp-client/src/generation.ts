@@ -1,6 +1,8 @@
 /** One transport lifetime, including pending work and confirmed closure. */
 
 import type { AuthProvider, Client, FetchLike, Transport } from '@modelcontextprotocol/client'
+import { createChildNetworkRoute, createSelectedFetch, type ChildNetworkRoute, type NetworkRouteSelection,
+  type SelectedFetch, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import { withDeadline } from './deadline.ts'
 import { McpLocalError } from './diagnostic.ts'
 import { createTransport } from './transport.ts'
@@ -17,12 +19,21 @@ export class McpGeneration {
   private started = false
   private closeObserved = false
   private closing: Promise<McpCloseResult> | undefined
+  private childRoute: ChildNetworkRoute | undefined
+  private readonly selectedFetch: SelectedFetch | undefined
 
   constructor(
     readonly client: Client,
     private readonly closeTimeoutMs: number,
     private readonly diagnostic: (error: unknown) => string,
-  ) {}
+    private readonly networkRoute?: NetworkRouteSelection,
+    private readonly systemProxyResolver?: SystemProxyResolver,
+  ) {
+    this.selectedFetch = networkRoute === undefined ? undefined : createSelectedFetch(networkRoute, systemProxyResolver)
+  }
+
+  /** Send an MCP or OAuth request through this generation's selected route. */
+  fetch: FetchLike = (url, init) => (this.selectedFetch?.fetch ?? globalThis.fetch)(url, init)
 
   /**
    * Connect within the caller's remaining startup or probe budget.
@@ -32,12 +43,20 @@ export class McpGeneration {
    * @param authProvider - optional passive OAuth callbacks, tracked through actual settlement.
    * @returns completion of negotiation, or cancellation/deadline rejection.
    */
-  connect(config: Config, timeoutMs: number | undefined, fetch?: FetchLike, authProvider?: Required<AuthProvider>): Promise<void> {
+  async connect(config: Config, timeoutMs: number | undefined, fetch?: FetchLike, authProvider?: Required<AuthProvider>): Promise<void> {
     this.lifetime.signal.throwIfAborted()
-    const transport = this.transport = createTransport(config, fetch, authProvider === undefined ? undefined : {
-      token: () => this.run(() => authProvider.token()),
-      onUnauthorized: context => this.run(() => authProvider.onUnauthorized(context)),
-    })
+    const childRoute = config.transport === 'stdio' && this.networkRoute !== undefined
+      ? await createChildNetworkRoute(this.networkRoute, this.systemProxyResolver) : undefined
+    if (this.lifetime.signal.aborted) {
+      await childRoute?.close()
+      this.lifetime.signal.throwIfAborted()
+    }
+    this.childRoute = childRoute
+    const transport = this.transport = createTransport(config, fetch ?? this.selectedFetch?.fetch,
+      authProvider === undefined ? undefined : {
+        token: () => this.run(() => authProvider.token()),
+        onUnauthorized: context => this.run(() => authProvider.onUnauthorized(context)),
+      }, childRoute?.env)
     const close = transport.close.bind(transport)
     let closing: Promise<void> | undefined
     transport.close = () => closing ??= close()
@@ -108,6 +127,7 @@ export class McpGeneration {
       }
       await Promise.allSettled([...this.pending])
       if (this.started && !this.closeObserved) await this.closed.promise
+      await Promise.all([this.childRoute?.close(), this.selectedFetch?.close()])
     }
     try {
       await withDeadline(work(), this.closeTimeoutMs, 'MCP cleanup did not settle')

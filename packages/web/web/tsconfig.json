@@ -25,6 +25,9 @@
     },
     {
       "path": "../../util/package-manifest"
+    },
+    {
+      "path": "../../util/http-proxy"
     }
   ]
 }

@@ -18,6 +18,7 @@
  */
 import type { Context, Volatile } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
+import { assertNetworkRouteSelection, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import type {} from '@deepseek-ai/dsh-agent'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { DeepSeekAuthCandidate, DeepSeekAuthKind, DeepSeekAuthUnresolved } from '@deepseek-ai/dsh-deepseek-auth'
@@ -31,6 +32,13 @@ import {
 import {
   isDeepSeekWebAuthReady, type DeepSeekWebAuth, type DeepSeekWebAuthSource, type DeepSeekWebGuidance,
 } from './transport.ts'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Desktop's per-destination operating-system proxy resolution. */
+    systemProxyResolver: SystemProxyResolver
+  }
+}
 
 export { DEEPSEEK_FETCH_API_PROVIDER_ID, DeepSeekFetchApiProvider } from './fetch.ts'
 export type { DeepSeekFetchApiOptions } from './fetch.ts'
@@ -53,6 +61,10 @@ export const inject = ['web', 'deepseekAuth']
  * without error and have no effect.
  */
 export interface Config {
+  /** Default route for Search API calls; each request may override it. */
+  searchNetworkRoute: Volatile<NetworkRouteSelection | undefined>
+  /** Default route for Fetch API calls; each request may override it. */
+  fetchNetworkRoute: Volatile<NetworkRouteSelection | undefined>
   /** Search API results per search, from 1 through 50; a smaller request bound wins. Defaults to 10. */
   count: Volatile<number>
   /**
@@ -88,6 +100,14 @@ export interface Config {
 }
 
 export const Config = z.object({
+  searchNetworkRoute: z.union([
+    z.object({ mode: z.const('direct') }), z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]).volatile(),
+  fetchNetworkRoute: z.union([
+    z.object({ mode: z.const('direct') }), z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]).volatile(),
   count: z.number().step(1).min(1).max(50).default(DEEPSEEK_DEFAULT_COUNT).volatile(),
   searchRequestsPerSecond: z.number().step(1).min(1).default(DEEPSEEK_SEARCH_REQUESTS_PER_SECOND).volatile(),
   sendOriginalQuestion: z.boolean().default(true).volatile(),
@@ -156,6 +176,10 @@ function latestUserQuestion(session: Session | undefined): string | undefined {
  * @param config - live settings, read once per operation.
  */
 export function apply(ctx: Context, config: Config): void {
+  const searchRoute = config.searchNetworkRoute.get()
+  const fetchRoute = config.fetchNetworkRoute.get()
+  if (searchRoute !== undefined) assertNetworkRouteSelection(searchRoute)
+  if (fetchRoute !== undefined) assertNetworkRouteSelection(fetchRoute)
   const own = (capability: Capability) => capability === 'search'
     ? { baseURL: config.searchBaseURL.get(), ref: config.searchApiKeyEnv.get(), billing: config.searchBilling.get() }
     : { baseURL: config.fetchBaseURL.get(), ref: config.fetchApiKeyEnv.get(), billing: config.fetchBilling.get() }
@@ -165,15 +189,22 @@ export function apply(ctx: Context, config: Config): void {
     target(capability, ctx.get('agents')?.currentInitiator()?.session.requestContext()?.provider)
   const ready = (capability: Capability) => (llmProvider: string | undefined): Promise<boolean> =>
     isDeepSeekWebAuthReady(target(capability, llmProvider).auth)
-  const searchApi = new DeepSeekSearchApiProvider(() => ({
-    ...current('search'),
-    count: config.count.get(),
-    requestsPerSecond: config.searchRequestsPerSecond.get(),
-    ...config.sendOriginalQuestion.get() ? {
-      originalQuestion: () => latestUserQuestion(ctx.get('agents')?.currentInitiator()?.session),
-    } : {},
-  }))
-  const fetchApi = new DeepSeekFetchApiProvider(() => current('fetch'))
+  const searchApi = new DeepSeekSearchApiProvider(() => {
+    const networkRoute = config.searchNetworkRoute.get()
+    return {
+      ...current('search'), ...networkRoute === undefined ? {} : { networkRoute },
+      systemProxyResolver: () => ctx.get('systemProxyResolver'),
+      count: config.count.get(), requestsPerSecond: config.searchRequestsPerSecond.get(),
+      ...config.sendOriginalQuestion.get() ? {
+        originalQuestion: () => latestUserQuestion(ctx.get('agents')?.currentInitiator()?.session),
+      } : {},
+    }
+  })
+  const fetchApi = new DeepSeekFetchApiProvider(() => {
+    const networkRoute = config.fetchNetworkRoute.get()
+    return { ...current('fetch'), ...networkRoute === undefined ? {} : { networkRoute },
+      systemProxyResolver: () => ctx.get('systemProxyResolver') }
+  })
   ctx.web.registerSearchProvider({
     id: searchApi.id,
     description: searchApi.description,

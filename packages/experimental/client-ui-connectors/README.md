@@ -7,6 +7,8 @@ kind: "package-bundle"
 
 English | [中文](README.zh.md)
 
+Each custom MCP server form has its own network route control: inherit, direct, system, or HTTP(S) proxy. Its selection is saved on that server and used by connection tests and live calls.
+
 ## Summary
 
 Enable Connectors to add a Connectors tab beside Installed on the Web or Desktop Plugins page. The tab lists the official connectors with their brand icons, installs a missing one at the running DSH version, switches an installed one on or off, and opens its page, where its account is connected. Below them, it lists, adds, edits, tests, and removes custom MCP servers and shows an OAuth server's account. Custom servers are the profile's MCP server rows and keep running while the bundle is off. Shipped profiles leave the bundle disabled, and the Plugins page lists it under Experimental plugins.

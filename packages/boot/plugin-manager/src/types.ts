@@ -330,12 +330,16 @@ export type PluginVersionList =
 export interface ListVersionsOptions {
   /** The registry asked first; absent, the one this process last installed the package from, else the configured one. */
   readonly registry?: Registry
+  /** Outbound route for every registry lookup in this version check. */
+  readonly networkRoute?: NetworkRouteSelection
 }
 
 /** Where an update asks for its target, and the request id its progress names. */
 export interface UpdateBundleOptions {
   /** The registry asked first, normally the one that answered `listVersions`; absent, as for `listVersions`. */
   readonly registry?: Registry
+  /** Outbound route for the target check, Git probe, install, and recovery install. */
+  readonly networkRoute?: NetworkRouteSelection
   /**
    * The Git spec of the target version: required for a bundle listed with `update: 'git'`, where it must pin a full
    * commit of the installed copy's repository directory, and refused for any other.

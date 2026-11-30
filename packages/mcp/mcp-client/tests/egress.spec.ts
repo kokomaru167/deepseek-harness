@@ -2,6 +2,9 @@ import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { installProxyFromEnvironment } from '@deepseek-ai/dsh-http-proxy'
+import { Client } from '@modelcontextprotocol/client'
+import { StreamableHttpSchema } from '../src/config.ts'
+import { McpGeneration } from '../src/generation.ts'
 
 let seen: string[] = []
 let proxy: Server
@@ -33,6 +36,17 @@ async function observe(run: () => Promise<unknown>): Promise<string[]> {
 }
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
 describe('mcp streamable-http egress', () => {
+  it('routes one configured server through its proxy without changing other requests', async () => {
+    seen = []
+    const route = { mode: 'proxy' as const, url: proxyUrl }
+    const config = StreamableHttpSchema({ transport: 'streamable-http', serverName: 'proxied',
+      url: 'http://mcp-probe.invalid/mcp', networkRoute: route })
+    const client = new Client({ name: 'dsh-mcp-egress', version: '0.0.1' }, { capabilities: {} })
+    const generation = new McpGeneration(client, 500, String, route)
+    try { await generation.connect(config, 2000).catch(() => undefined) }
+    finally { await generation.close() }
+    expect(seen.join('|')).toContain('mcp-probe.invalid')
+  })
   it('goes through the proxy', async () => {
     const t = new StreamableHTTPClientTransport(new URL('http://mcp-probe.invalid/mcp'))
     const observed = await observe(() => t.send({ jsonrpc: '2.0', id: 1, method: 'ping' }))

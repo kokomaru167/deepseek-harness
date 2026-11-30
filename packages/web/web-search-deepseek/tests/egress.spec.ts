@@ -33,6 +33,12 @@ async function observe(run: () => Promise<unknown>): Promise<string[]> {
 }
 import { DeepSeekSearchProvider } from '../src/provider.ts'
 describe('deepseek search egress', () => {
+  it('uses an explicit route for one search without a process proxy', async () => {
+    seen = []
+    const p = new DeepSeekSearchProvider(() => ({ apiKey: 'probe', baseURL: 'http://dsk-probe.invalid', model: 'm', apiVersion: '2023-06-01', maxTokens: 16, maxUses: 1 }))
+    await p.search({ query: 'probe', networkRoute: { mode: 'proxy', url: proxyUrl } }).catch(() => undefined)
+    expect(seen).toEqual(['REQ http://dsk-probe.invalid/messages'])
+  })
   it('goes through the proxy', async () => {
     const p = new DeepSeekSearchProvider(() => ({ apiKey: 'probe', baseURL: 'http://dsk-probe.invalid', model: 'm', apiVersion: '2023-06-01', maxTokens: 16, maxUses: 1 }))
     expect(await observe(() => p.search({ query: 'probe' }))).toEqual(['REQ http://dsk-probe.invalid/messages'])

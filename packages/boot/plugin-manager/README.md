@@ -9,6 +9,8 @@ English | [中文](README.zh.md)
 
 Application-owned profiles supply their bundled package-manager invocation through launcher facts. It takes precedence over `pnpmCommand` for package operations and registry inspection; its environment applies only to those subprocesses.
 
+`config.networkRoute` sets the default for plugin registry checks, Git host checks, installation, and update restoration. `inspect`, `installBundle`, `listVersions`, and `updateBundle` accept an independent `options.networkRoute`; a chosen route overrides the default for that operation. Choose `direct`, `system`, or `proxy` with an HTTP(S) origin URL. The route is limited to plugin operations and does not change model requests.
+
 ## Summary
 
 Manage the current profile's plugins without editing configuration by hand. Enable or disable individual plugin entries, select installed bundles, and install or remove external bundles. With HMR enabled in YAML, configuration changes apply immediately; without HMR, the running composition remains until restart. Changes affect every session using the profile.

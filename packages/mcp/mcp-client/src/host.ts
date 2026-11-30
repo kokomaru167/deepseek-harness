@@ -7,6 +7,7 @@
  */
 
 import { Service, type Context } from '@deepseek-ai/cordis'
+import { assertNetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 import * as McpClient from './index.ts'
 import type { Config, StreamableHttpConfig } from './index.ts'
 import { hasOAuthWithAuthorizationHeader, SERVER_NAME_PATTERN, StdioSchema, StreamableHttpSchema } from './config.ts'
@@ -72,6 +73,7 @@ export class McpClientHost extends Service {
     }
     const options = { path: [...path] }
     const config: Config = input.transport === 'stdio' ? StdioSchema(input, options) : StreamableHttpSchema(input, options)
+    if (config.networkRoute !== undefined) assertNetworkRouteSelection(config.networkRoute)
     if (hasOAuthWithAuthorizationHeader(config)) {
       throw new Error(`${where}: OAuth and an Authorization header cannot be configured together`)
     }

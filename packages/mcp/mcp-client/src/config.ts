@@ -52,6 +52,10 @@ export const ReconnectSchema: z<ReconnectConfig> = z.object({
 /** Schema of {@link StdioConfig}. */
 export const StdioSchema = z.object({
   transport: z.const('stdio'),
+  networkRoute: z.union([
+    z.object({ mode: z.const('direct') }), z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]),
   serverName: z.string().required().pattern(SERVER_NAME_PATTERN),
   command: z.string().required(),
   args: z.array(String).default([]),
@@ -71,6 +75,10 @@ export const StdioSchema = z.object({
 /** Schema of {@link StreamableHttpConfig}. */
 export const StreamableHttpSchema = z.object({
   transport: z.const('streamable-http'),
+  networkRoute: z.union([
+    z.object({ mode: z.const('direct') }), z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]),
   oauth: z.union([z.const(undefined), OAuthSchema]),
   serverName: z.string().required().pattern(SERVER_NAME_PATTERN),
   url: z.string().required(),

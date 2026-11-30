@@ -1,6 +1,7 @@
 /** Durable MCP OAuth records and refresh serialized by the credential provider. */
 import { createHash } from 'node:crypto'
 import type { Context } from '@deepseek-ai/cordis'
+import { createSelectedFetch, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import { credentialKey, credentialKeyId, credentialKeyScope, parseCredentialKey } from '@deepseek-ai/dsh-credentials'
 import type { CredentialKey, CredentialRecord } from '@deepseek-ai/dsh-credentials'
 import { OAuthClientInformationFullSchema, OAuthClientInformationSchema, OAuthMetadataSchema, OAuthTokensSchema, OpenIdProviderMetadataSchema } from '@modelcontextprotocol/core'
@@ -71,13 +72,14 @@ export function assertOAuthUrl(value: string | URL): void {
  * Create cancellable OAuth requests that reject redirects and inherit no resource headers.
  * @param signal - authorization or connection lifetime.
  * @param timeoutMs - per-request deadline in milliseconds.
+ * @param send - selected network transport for this server.
  * @returns the SDK fetch implementation.
  */
-export function oauthFetch(signal: AbortSignal, timeoutMs: number): FetchLike {
+export function oauthFetch(signal: AbortSignal, timeoutMs: number, send: FetchLike = globalThis.fetch): FetchLike {
   return async (url, init) => {
     signal.throwIfAborted()
     assertOAuthUrl(url)
-    return globalThis.fetch(url, { ...init, redirect: 'error',
+    return send(url, { ...init, redirect: 'error',
       signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs), ...init?.signal ? [init.signal] : []]),
     })
   }
@@ -88,7 +90,8 @@ export class McpOAuthCredentials {
   /** Durable address of the entry's active grant. */
   readonly key: CredentialKey
 
-  constructor(private readonly ctx: Context, private readonly config: McpOAuthConfig) {
+  constructor(private readonly ctx: Context, private readonly config: McpOAuthConfig,
+    private readonly networkRoute?: NetworkRouteSelection, private readonly systemProxyResolver?: SystemProxyResolver) {
     this.key = parseCredentialKey(OAuthSchema(config).credentialKey)
     this.store()
   }
@@ -184,12 +187,14 @@ export class McpOAuthCredentials {
       if (current.tokens.refresh_token === undefined) throw new McpAuthorizationRequired('expired')
       const client = await this.client(parseCredentialKey(current.clientKey), current.issuer)
       if (client?.client_id !== current.clientId) throw new McpAuthorizationRequired('binding')
+      await using selectedFetch = this.networkRoute === undefined ? undefined
+        : createSelectedFetch(this.networkRoute, this.systemProxyResolver)
       const tokens = await refreshAuthorization(current.issuer, {
         ...current.metadata === undefined ? {} : { metadata: current.metadata },
         clientInformation: client,
         refreshToken: current.tokens.refresh_token,
         ...current.resource === undefined ? {} : { resource: current.resource },
-        fetchFn: oauthFetch(signal, this.config.requestTimeoutMs),
+        fetchFn: oauthFetch(signal, this.config.requestTimeoutMs, selectedFetch?.fetch),
       })
       const { expiresAt: _expiresAt, ...retained } = current
       return oauthRecord({ ...retained, tokens: { ...tokens, scope: tokens.scope ?? current.tokens.scope },

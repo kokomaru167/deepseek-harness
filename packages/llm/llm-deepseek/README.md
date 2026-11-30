@@ -77,7 +77,7 @@ A request selects the route with `provider: deepseek-official`; the model id pas
 | `fileQuotaCleanupBatch` | `100` | Oldest harness-owned files removed before one quota retry |
 | `retryPolicy` | normal, 5 retries | Provider-owned retry policy executed by `dsh-llm-retry` |
 
-Each `models[]` entry can choose its own `networkRoute`. The Models page edits provider and model choices. Model requests and their Files API calls share the selected route; official model-listing refreshes use the provider route. A system choice requires the Desktop Host resolver, and loopback endpoints remain direct.
+Each `models[]` entry can choose its own `networkRoute`. The Models page edits provider and model choices. Model requests and their Files API calls share the selected route; official model-listing refreshes use the provider route. Desktop resolves a system choice through the operating system; other Hosts use their launch environment proxy settings. Loopback endpoints remain direct.
 
 The generated [configuration catalog](../../../docs/config-catalog.md#deepseek-aidsh-llm-deepseek-api-key) is the exhaustive source for every accepted field and its JSDoc.
 

@@ -340,7 +340,12 @@ export interface ConfirmState {
 /** One package's version check: in flight, or the Host's answer and when it arrived. */
 export type VersionCheck =
   | { readonly phase: 'checking' }
-  | { readonly phase: 'done'; readonly list: PluginVersionList; readonly checkedAt: number }
+  | {
+    readonly phase: 'done'
+    readonly list: PluginVersionList
+    readonly checkedAt: number
+    readonly networkRoute?: NetworkRouteSelection
+  }
 
 /**
  * The version an update offers first: the newest one that declares a bundle, accepts the running DSH version, and is
@@ -376,6 +381,8 @@ export interface UpdateState {
   readonly from: string
   readonly to: string
   readonly source: UpdateSource
+  /** Route used for the target check, installation, and recovery. */
+  readonly networkRoute?: NetworkRouteSelection
   readonly phase: 'confirm' | 'running' | 'done'
   /** The steps the Host announced, in order; the last one runs while the update does. */
   readonly steps: readonly PluginUpdateStep[]
@@ -516,7 +523,7 @@ export interface PluginManagerFace {
   setRowEnabled: (entryId: PluginEntryId, enabled: boolean) => void
   dismissNotice: () => void
   /** Ask the Host for a registry package's newer versions, again when asked again. */
-  checkVersions: (packageName: string) => void
+  checkVersions: (packageName: string, networkRoute?: NetworkRouteSelection) => void
   /** Check a package's versions once: a package already checked or being checked is left as it is. */
   ensureVersions: (packageName: string) => void
   /** Ask before replacing a package's installed version with a listed newer one. */
@@ -528,7 +535,7 @@ export interface PluginManagerFace {
    */
   openGitUpdate: (target: PluginTabUpdate) => void
   /** Start the confirmed update. */
-  runUpdate: () => void
+  runUpdate: (networkRoute?: NetworkRouteSelection) => void
   /** Allow the build scripts the failed update's target installation left pending and run the same update again. */
   approveUpdateBuildsAndRetry: () => void
   /** Leave the confirmation or the outcome; a running update keeps its dialog. */
@@ -913,14 +920,14 @@ export class PluginManagerController {
         })
       },
       dismissNotice: () => { this.patch({ notice: null }) },
-      checkVersions: (packageName) => { void this.checkVersions(packageName) },
+      checkVersions: (packageName, networkRoute) => { void this.checkVersions(packageName, networkRoute) },
       ensureVersions: (packageName) => {
         if (this.getSnapshot().versions[packageName] === undefined) void this.checkVersions(packageName)
       },
       openUpdate: (packageName, version) => {
         const check = this.getSnapshot().versions[packageName]
         if (this.getSnapshot().update?.phase === 'running' || check?.phase !== 'done' || check.list.status !== 'listed') return
-        this.openUpdateDialog(packageName, check.list.installed, version, { kind: 'registry', registry: check.list.registry })
+        this.openUpdateDialog(packageName, check.list.installed, version, { kind: 'registry', registry: check.list.registry }, check.networkRoute)
       },
       openGitUpdate: ({ packageName, version, spec }) => {
         const { packages, update } = this.getSnapshot()
@@ -928,7 +935,7 @@ export class PluginManagerController {
         if (update?.phase === 'running' || pkg?.update !== 'git' || pkg.version === undefined) return
         this.openUpdateDialog(packageName, pkg.version, version, { kind: 'git', spec })
       },
-      runUpdate: () => { void this.runUpdate() },
+      runUpdate: (networkRoute) => { void this.runUpdate(undefined, networkRoute) },
       approveUpdateBuildsAndRetry: () => {
         const update = this.getSnapshot().update
         const pending = update === null ? [] : pendingUpdateBuilds(update)
@@ -963,8 +970,10 @@ export class PluginManagerController {
   }
 
   /** Show an update's confirmation. */
-  private openUpdateDialog(packageName: string, from: string, to: string, source: UpdateSource): void {
-    this.patch({ update: { packageName, from, to, source, phase: 'confirm', steps: [], result: null, outputOpen: false } })
+  private openUpdateDialog(packageName: string, from: string, to: string, source: UpdateSource,
+    networkRoute?: NetworkRouteSelection): void {
+    this.patch({ update: { packageName, from, to, source, ...networkRoute === undefined ? {} : { networkRoute },
+      phase: 'confirm', steps: [], result: null, outputOpen: false } })
   }
 
   /**
@@ -981,7 +990,7 @@ export class PluginManagerController {
    * Read one package's newer versions; a transport failure reads as an unknown refusal.
    * @returns settlement of this check, or of the one already in flight for the package.
    */
-  private checkVersions(packageName: string): Promise<void> {
+  private checkVersions(packageName: string, networkRoute?: NetworkRouteSelection): Promise<void> {
     const inFlight = this.versionChecks.get(packageName)
     if (inFlight !== undefined) return inFlight
     const { update } = this.getSnapshot()
@@ -990,9 +999,11 @@ export class PluginManagerController {
     this.patchVersions(packageName, { phase: 'checking' })
     const check = (async () => {
       // The generated Remote takes every business argument before its optional signal; `{}` asks the Host's own plan.
-      const answer = await this.ctx.remote.pluginManager.listVersions(packageName, {})
+      const answer = await this.ctx.remote.pluginManager.listVersions(packageName,
+        networkRoute === undefined ? {} : { networkRoute })
       const list: PluginVersionList = answer.ok ? answer.value : { status: 'refused', problem: 'unknown', reason: answer.error.message, attempts: [] }
-      this.patchVersions(packageName, { phase: 'done', list, checkedAt: Date.now() })
+      this.patchVersions(packageName, { phase: 'done', list, checkedAt: Date.now(),
+        ...networkRoute === undefined ? {} : { networkRoute } })
     })().finally(() => { this.versionChecks.delete(packageName) })
     this.versionChecks.set(packageName, check)
     return check
@@ -1015,16 +1026,19 @@ export class PluginManagerController {
    * package and a registry package's versions again.
    * @param approvedBuilds - the pending build scripts the person allowed on the failed outcome.
    */
-  private async runUpdate(approvedBuilds?: readonly string[]): Promise<void> {
+  private async runUpdate(approvedBuilds?: readonly string[], route?: NetworkRouteSelection): Promise<void> {
     const update = this.getSnapshot().update
     if (this.disposed || update === null || update.phase !== (approvedBuilds === undefined ? 'confirm' : 'done')) return
     const requestId = randomUUID() as PluginInstallRequestId
-    const running: UpdateState = { ...update, phase: 'running', steps: [], requestId, result: null, outputOpen: false }
+    const networkRoute = route ?? update.networkRoute
+    const running: UpdateState = { ...update, ...networkRoute === undefined ? {} : { networkRoute },
+      phase: 'running', steps: [], requestId, result: null, outputOpen: false }
     this.patch({ update: running })
     const { source } = update
     const approval = approvedBuilds === undefined ? {} : { approvedBuilds: [...approvedBuilds] }
     const answer = await this.ctx.remote.pluginManager.updateBundle(update.packageName, update.to,
-      source.kind === 'registry' ? { registry: source.registry, requestId, ...approval } : { spec: source.spec, requestId, ...approval })
+      source.kind === 'registry' ? { registry: source.registry, requestId, ...networkRoute === undefined ? {} : { networkRoute }, ...approval }
+        : { spec: source.spec, requestId, ...networkRoute === undefined ? {} : { networkRoute }, ...approval })
     // Nothing closes or replaces a running update before its answer; after disposal `patch` publishes nothing.
     const current = this.getSnapshot().update as UpdateState
     this.patch({ update: { ...current, phase: 'done', ...answer.ok ? { result: answer.value } : { lost: answer.error.message } } })

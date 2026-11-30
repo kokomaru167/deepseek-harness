@@ -7,6 +7,8 @@ kind: "package-reference"
 
 [English](README.md) | 中文
 
+桌面端从操作系统解析显式的 `system` 选项。其他 Host 从不可变启动环境的 `HTTP_PROXY`、`HTTPS_PROXY`、`ALL_PROXY` 和 `NO_PROXY` 策略解析；选择直连仍会绕过该策略。
+
 ## 概述
 
 使用本包可为采用 Node 内置 `fetch` 的 Harness 请求应用启动环境代理策略，包括 LLM（大语言模型）、web 搜索与 HTTP MCP 流量。启动器只读取一次标准代理环境变量，普通 `fetch` 调用方无需额外引入或改动。单项操作也可选择直连、手动 HTTP(S) 代理或桌面系统代理，而不改变同时进行的调用。loopback 流量保持直连。公共辅助函数为这些选择准备请求传输和子进程环境。

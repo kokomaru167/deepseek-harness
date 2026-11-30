@@ -7,9 +7,17 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
+import { assertNetworkRouteSelection, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import type {} from '@deepseek-ai/dsh-web'
 import { HttpFetchProvider } from './provider.ts'
 import type { HttpFetchLimits } from './provider.ts'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Desktop's per-destination operating-system proxy resolution. */
+    systemProxyResolver: SystemProxyResolver
+  }
+}
 
 const MAX_NODE_TIMER_DELAY_MS = 2_147_483_647
 
@@ -30,6 +38,8 @@ export const inject = ['web']
 
 /** Plugin config: the provider's transport and size limits plus its `User-Agent` (all defaulted). */
 export interface Config {
+  /** Default outbound route for page retrieval; a request may override it. */
+  networkRoute?: NetworkRouteSelection
   /** Maximum response body size in bytes. */
   maxResponseBytes?: number
   /** Maximum decoded body length in characters. */
@@ -43,6 +53,10 @@ export interface Config {
 }
 
 export const Config: z<Config> = z.object({
+  networkRoute: z.union([
+    z.object({ mode: z.const('direct') }), z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]),
   maxResponseBytes: z.number().default(5_000_000),
   maxBodyChars: z.number().default(100_000),
   timeoutMs: z.number().default(30_000),
@@ -77,6 +91,7 @@ function assertNonNegativeInteger(name: string, value: number): void {
 
 /** Register the local HTTP(S) fetch provider with `ctx.web`. */
 export function apply(ctx: Context, config: Config): void {
+  if (config.networkRoute !== undefined) assertNetworkRouteSelection(config.networkRoute)
   // schemastery (Config) has already filled every defaulted field.
   const resolved = config as ResolvedConfig
   assertPositiveFinite('maxResponseBytes', resolved.maxResponseBytes)
@@ -89,6 +104,8 @@ export function apply(ctx: Context, config: Config): void {
     timeoutMs: resolved.timeoutMs,
     maxRedirects: resolved.maxRedirects,
     userAgent: resolved.userAgent,
+    ...config.networkRoute === undefined ? {} : { networkRoute: config.networkRoute },
+    systemProxyResolver: () => ctx.get('systemProxyResolver'),
   }
   ctx.web.registerFetchProvider(new HttpFetchProvider(limits))
 }

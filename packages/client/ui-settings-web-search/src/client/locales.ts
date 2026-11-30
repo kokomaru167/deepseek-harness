@@ -16,6 +16,8 @@ export type WebSearchSettingsLocaleKey =
   | 'save' | 'saving' | 'saveFailed' | 'invalidNumber' | 'invalidCount'
   | 'billing' | 'billingAuto' | 'billingAutoHint' | 'billingAccount' | 'billingAccountHint' | 'billingApiKey' | 'billingApiKeyHint'
   | 'billingAdvancedOverride'
+  | 'networkRouteSearchApi' | 'networkRouteLegacy' | 'networkRouteFetchApi' | 'networkRouteLocal'
+  | 'networkDefault' | 'networkDirect' | 'networkProxy' | 'networkSystem' | 'proxyAddress' | 'invalidProxy'
 
 /** English copy. */
 export const en: Record<WebSearchSettingsLocaleKey, string> = {
@@ -63,6 +65,16 @@ export const en: Record<WebSearchSettingsLocaleKey, string> = {
   billingApiKey: 'DeepSeek API key',
   billingApiKeyHint: 'Uses the API key from the Models page; set one first.',
   billingAdvancedOverride: 'Overridden by {fields}',
+  'networkRouteSearchApi': 'Search API network route',
+  'networkRouteLegacy': 'Server-side search network route',
+  'networkRouteFetchApi': 'Fetch API network route',
+  'networkRouteLocal': 'Direct fetch network route',
+  'networkDefault': 'Default (launch environment)',
+  'networkDirect': 'Direct',
+  'networkProxy': 'Use proxy',
+  'networkSystem': 'System proxy',
+  'proxyAddress': 'Proxy address',
+  'invalidProxy': 'Enter an HTTP(S) proxy origin without credentials or a path.',
 }
 
 /** Korean feature dictionary. */
@@ -111,6 +123,16 @@ export const ko = {
   billingApiKey: 'DeepSeek API 키',
   billingApiKeyHint: '모델 페이지의 API 키를 사용합니다. 먼저 하나를 설정하십시오.',
   billingAdvancedOverride: '{fields}에 의해 재정의됨',
+  'networkRouteSearchApi': '검색 API 네트워크 경로',
+  'networkRouteLegacy': '서버 측 검색 네트워크 경로',
+  'networkRouteFetchApi': '가져오기 API 네트워크 경로',
+  'networkRouteLocal': '직접 가져오기 네트워크 경로',
+  'networkDefault': '기본값(실행 환경)',
+  'networkDirect': '직접 연결',
+  'networkProxy': '프록시 사용',
+  'networkSystem': '시스템 프록시',
+  'proxyAddress': '프록시 주소',
+  'invalidProxy': '자격 증명과 경로가 없는 HTTP(S) 프록시 원점을 입력하세요.',
 } satisfies Record<keyof typeof en, string>
 
 
@@ -160,6 +182,16 @@ export const zh: Record<WebSearchSettingsLocaleKey, string> = {
   billingApiKey: 'DeepSeek API Key',
   billingApiKeyHint: '使用「模型」页配置的 API Key，需要先配置。',
   billingAdvancedOverride: '已被 {fields} 覆盖',
+  'networkRouteSearchApi': '搜索 API 网络路径',
+  'networkRouteLegacy': '服务端搜索网络路径',
+  'networkRouteFetchApi': '抓取 API 网络路径',
+  'networkRouteLocal': '直接抓取网络路径',
+  'networkDefault': '默认（运行环境）',
+  'networkDirect': '直连',
+  'networkProxy': '使用代理',
+  'networkSystem': '系统代理',
+  'proxyAddress': '代理地址',
+  'invalidProxy': '请输入不含凭据和路径的 HTTP(S) 代理源地址。',
 }
 
 /**
@@ -217,6 +249,16 @@ export const ja = {
   'billingApiKey': 'DeepSeek API キー',
   'billingApiKeyHint': 'モデルページの API キーを使います。先に設定してください。',
   'billingAdvancedOverride': '{fields} により上書き済み',
+  'networkRouteSearchApi': '検索 API のネットワーク経路',
+  'networkRouteLegacy': 'サーバー側検索のネットワーク経路',
+  'networkRouteFetchApi': '取得 API のネットワーク経路',
+  'networkRouteLocal': '直接取得のネットワーク経路',
+  'networkDefault': '既定（実行環境）',
+  'networkDirect': '直接接続',
+  'networkProxy': 'プロキシを使用',
+  'networkSystem': 'システムプロキシ',
+  'proxyAddress': 'プロキシアドレス',
+  'invalidProxy': '認証情報やパスを含まない HTTP(S) プロキシのオリジンを入力してください。',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary, checked against the English keys. */
@@ -265,6 +307,16 @@ export const es = {
   billingApiKey: 'Clave de API de DeepSeek',
   billingApiKeyHint: 'Usa la clave de API de la página Modelos; configúrela primero.',
   billingAdvancedOverride: 'Anulado por {fields}',
+  'networkRouteSearchApi': 'Ruta de la API de búsqueda',
+  'networkRouteLegacy': 'Ruta de la búsqueda del servidor',
+  'networkRouteFetchApi': 'Ruta de la API de obtención',
+  'networkRouteLocal': 'Ruta de obtención directa',
+  'networkDefault': 'Predeterminada (entorno)',
+  'networkDirect': 'Directa',
+  'networkProxy': 'Usar proxy',
+  'networkSystem': 'Proxy del sistema',
+  'proxyAddress': 'Dirección del proxy',
+  'invalidProxy': 'Introduzca un origen HTTP(S) sin credenciales ni ruta.',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary, checked against the English keys. */
@@ -313,6 +365,16 @@ export const fr = {
   billingApiKey: 'Clé API DeepSeek',
   billingApiKeyHint: "Utilise la clé API de la page Modèles ; définissez-en une d'abord.",
   billingAdvancedOverride: 'Remplacé par {fields}',
+  'networkRouteSearchApi': 'Route de l’API de recherche',
+  'networkRouteLegacy': 'Route de la recherche côté serveur',
+  'networkRouteFetchApi': 'Route de l’API de récupération',
+  'networkRouteLocal': 'Route de la récupération directe',
+  'networkDefault': 'Par défaut (environnement)',
+  'networkDirect': 'Directe',
+  'networkProxy': 'Utiliser un proxy',
+  'networkSystem': 'Proxy système',
+  'proxyAddress': 'Adresse du proxy',
+  'invalidProxy': 'Saisissez une origine HTTP(S) sans identifiants ni chemin.',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary, checked against the English keys. */
@@ -361,6 +423,16 @@ export const de = {
   billingApiKey: 'DeepSeek-API-Schlüssel',
   billingApiKeyHint: 'Verwendet den API-Schlüssel der Seite Modelle; legen Sie zuerst einen fest.',
   billingAdvancedOverride: 'Überschrieben durch {fields}',
+  'networkRouteSearchApi': 'Netzwerkroute der Such-API',
+  'networkRouteLegacy': 'Netzwerkroute der serverseitigen Suche',
+  'networkRouteFetchApi': 'Netzwerkroute der Abruf-API',
+  'networkRouteLocal': 'Netzwerkroute des direkten Abrufs',
+  'networkDefault': 'Standard (Startumgebung)',
+  'networkDirect': 'Direkt',
+  'networkProxy': 'Proxy verwenden',
+  'networkSystem': 'Systemproxy',
+  'proxyAddress': 'Proxyadresse',
+  'invalidProxy': 'Geben Sie einen HTTP(S)-Ursprung ohne Zugangsdaten oder Pfad ein.',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary, checked against the English keys. */
@@ -409,6 +481,16 @@ export const ru = {
   billingApiKey: 'Ключ API DeepSeek',
   billingApiKeyHint: 'Использует ключ API со страницы моделей; сначала задайте его.',
   billingAdvancedOverride: 'Переопределено: {fields}',
+  'networkRouteSearchApi': 'Маршрут API поиска',
+  'networkRouteLegacy': 'Маршрут серверного поиска',
+  'networkRouteFetchApi': 'Маршрут API загрузки',
+  'networkRouteLocal': 'Маршрут прямой загрузки',
+  'networkDefault': 'По умолчанию (среда запуска)',
+  'networkDirect': 'Напрямую',
+  'networkProxy': 'Через прокси',
+  'networkSystem': 'Системный прокси',
+  'proxyAddress': 'Адрес прокси',
+  'invalidProxy': 'Укажите HTTP(S)-адрес прокси без учетных данных и пути.',
 } satisfies Record<keyof typeof en, string>
 
 /** Portuguese dictionary, checked against the English keys. */
@@ -457,4 +539,14 @@ export const pt = {
   billingApiKey: 'Chave de API da DeepSeek',
   billingApiKeyHint: 'Usa a chave de API da página Modelos; defina uma primeiro.',
   billingAdvancedOverride: 'Substituído por {fields}',
+  'networkRouteSearchApi': 'Rota da API de pesquisa',
+  'networkRouteLegacy': 'Rota da pesquisa no servidor',
+  'networkRouteFetchApi': 'Rota da API de busca',
+  'networkRouteLocal': 'Rota da busca direta',
+  'networkDefault': 'Padrão (ambiente)',
+  'networkDirect': 'Direta',
+  'networkProxy': 'Usar proxy',
+  'networkSystem': 'Proxy do sistema',
+  'proxyAddress': 'Endereço do proxy',
+  'invalidProxy': 'Informe uma origem HTTP(S) sem credenciais nem caminho.',
 } satisfies Record<keyof typeof en, string>

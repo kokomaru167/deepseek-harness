@@ -7,6 +7,8 @@ kind: "package-reference"
 
 English | [中文](README.zh.md)
 
+Each server entry may set `networkRoute` to `direct`, `system`, or `proxy` with an HTTP(S) origin URL. Streamable HTTP connection, calls, OAuth metadata, and token refresh use that server's route. A stdio server receives route-specific proxy environment variables; its own network behavior also depends on whether that program honors them. Each server's choice is independent of plugin downloads and model calls.
+
 ## Summary
 
 `dsh-mcp-client` lets the model use tools and resources from external Model Context Protocol (MCP) servers. Configure one server per entry; its tools use names such as `mcp__github__create_issue`. No server is enabled by default. Shipped profiles already provide [shared resource discovery and reading](../mcp-resources/README.md). An empty caller scope adds no MCP tools or prompt text. Server instructions join the logged system prompt as literal text; MCP prompt templates are unsupported. With `toolLoading: on-demand`, the system prompt lists the tools and each agent loads the ones it needs. Slow or crashed servers can delay startup or fail calls until recovery.

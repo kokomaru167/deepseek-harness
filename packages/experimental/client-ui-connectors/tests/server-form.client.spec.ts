@@ -38,6 +38,15 @@ describe('draftFromEntry', () => {
 })
 
 describe('validateDraft', () => {
+  it('saves a proxy for one server and accepts a direct route for another', () => {
+    const proxied = remote({ networkRoute: { mode: 'proxy', url: 'http://127.0.0.1:7890' } })
+    const direct = local({ networkRoute: { mode: 'direct' } })
+    expect(validateDraft(proxied, [])).toEqual([])
+    expect(validateDraft(direct, [])).toEqual([])
+    expect(entryFromDraft(proxied).entry).toMatchObject({ networkRoute: proxied.networkRoute })
+    expect(entryFromDraft(direct).entry).toMatchObject({ networkRoute: direct.networkRoute })
+    expect(validateDraft(remote({ networkRoute: { mode: 'proxy', url: 'not-a-url' } }), [])).toContain('proxy-invalid')
+  })
   it('accepts complete remote and local drafts', () => {
     expect(validateDraft(remote(), [])).toEqual([])
     expect(validateDraft(remote({ auth: 'token', tokenRef: 'MCP_DOCS_TOKEN' }), [])).toEqual([])

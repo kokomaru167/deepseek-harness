@@ -8,7 +8,7 @@
 
 import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
-import type { McpOAuthConfigInput, ReconnectConfig } from '@deepseek-ai/dsh-mcp-client'
+import type { Config as McpClientConfig, McpOAuthConfigInput, ReconnectConfig } from '@deepseek-ai/dsh-mcp-client'
 
 /**
  * One managed server entry. Deliberately flat rather than a per-transport
@@ -17,6 +17,8 @@ import type { McpOAuthConfigInput, ReconnectConfig } from '@deepseek-ai/dsh-mcp-
  * would not.
  */
 export interface McpManagedServerEntry {
+  /** Outbound route for this server's transport and OAuth calls. */
+  networkRoute?: NonNullable<McpClientConfig['networkRoute']>
   /** Optional OAuth configuration; each entry owns a distinct stable credential key, and the MCP client host resolves the rest. */
   oauth?: McpOAuthConfigInput
   /** Which transport the instance uses. */
@@ -60,6 +62,10 @@ export type McpServerRegistration = Omit<EntryInput, 'enabled'>
  * owns their fields, defaults, and bounds, and validates them with the rest of the client configuration.
  */
 export const ServerEntrySchema = z.object({
+  networkRoute: z.union([
+    z.object({ mode: z.const('direct') }), z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]),
   oauth: z.any(),
   transport: z.union(['stdio', 'streamable-http']).required(),
   command: z.string().default(''),

@@ -7,6 +7,8 @@ kind: "package-reference"
 
 [English](README.md) | 中文
 
+Search API、旧版 Messages 搜索、Fetch API 和直接 HTTP 抓取各有独立的网络路由控件。可选提供方默认值、直连、系统代理或 HTTP(S) 代理并保存；自动搜索会显示两种可能的搜索路由。选择代理时，必须填写完整的源地址才能保存。
+
 ## 概述
 
 在侧栏打开**插件**，在官方分组里选择**网页搜索与获取**，即可选择网页搜索和网页获取使用的提供方、设置 Search API 的结果数，或配置旧版 Messages 搜索。DeepSeek Search 与 Fetch API 不填写密钥，而是各选一种**计费方式**：自动、已登录的 DeepSeek 账号或 DeepSeek API Key。页面只在保存时写入；旧版搜索的密钥经凭据域写入。页面在 Host 服务 `web` 命名空间期间存在；各官方提供方的控件只在 Host 服务该提供方命名空间时显示。

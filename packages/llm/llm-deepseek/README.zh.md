@@ -77,7 +77,7 @@ kind: "package-reference"
 | `fileQuotaCleanupBatch` | `100` | 配额重试前删除的、归 harness 所有的最旧文件数 |
 | `retryPolicy` | normal，5 次重试 | 由 `dsh-llm-retry` 执行的提供方自有重试策略 |
 
-每个 `models[]` 条目都可以选择自己的 `networkRoute`。模型页面可编辑提供方和模型的选择。模型请求及其 Files API 调用使用同一路由；官方模型列表刷新使用提供方路由。系统代理选择需要桌面 Host 的解析器，loopback 端点保持直连。
+每个 `models[]` 条目都可以选择自己的 `networkRoute`。模型页面可编辑提供方和模型的选择。模型请求及其 Files API 调用使用同一路由；官方模型列表刷新使用提供方路由。桌面 Host 从操作系统解析系统代理；其他 Host 使用启动环境的代理设置。loopback 端点保持直连。
 
 生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-llm-deepseek-api-key)是每个受支持字段及其 JSDoc 的穷尽式真源。
 

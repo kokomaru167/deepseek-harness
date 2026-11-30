@@ -103,6 +103,15 @@ declare module '@deepseek-ai/cordis' {
   }
 }
 
+/**
+ * Read the Client Session service from a browser context without importing the Host Session service type.
+ * @param ctx - the browser context serving Session controls.
+ * @returns the Client Session service when it is mounted.
+ */
+export function clientSessionService(ctx: Context): import('./contract/sessions.ts').ISessions | undefined {
+  return ctx.get('sessions')
+}
+
 /** Required Remote and Context projection services. */
 export const inject = [
   'connection',

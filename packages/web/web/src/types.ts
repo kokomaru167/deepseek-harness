@@ -7,6 +7,7 @@
 
 import { HarnessError } from '@deepseek-ai/dsh-error'
 import type { LocalizedText } from '@deepseek-ai/dsh-package-manifest'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 
 declare module '@deepseek-ai/cordis' {
   interface Events {
@@ -30,6 +31,8 @@ declare module '@deepseek-ai/cordis' {
  */
 export interface WebSearchRequest {
   readonly query: string
+  /** Outbound route for this search; omitted uses the selected provider's configuration. */
+  readonly networkRoute?: NetworkRouteSelection
   /**
    * Upper bound on returned sources; the seam truncates to it. Omitted = no
    * bound. `dsh-tool-web` always sets it. A provider whose API supports a
@@ -87,6 +90,8 @@ export interface WebSearchSource {
  */
 export interface WebFetchRequest {
   readonly url: string
+  /** Outbound route for this fetch; omitted uses the selected provider's configuration. */
+  readonly networkRoute?: NetworkRouteSelection
 }
 
 /**

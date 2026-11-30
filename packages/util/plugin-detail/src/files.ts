@@ -157,6 +157,8 @@ export function localFiles(root: string, revision: string): DetailFiles {
 /** Request settings of a remote file source. */
 export interface RemoteFileOptions {
   readonly timeoutMs: number
+  /** Fetch transport chosen by the caller for this file read. */
+  readonly fetch?: typeof globalThis.fetch
   /** Cancellation that outlives one read, such as the owning service's disposal. */
   readonly lifetime: AbortSignal
 }
@@ -182,7 +184,7 @@ export async function fetchBody(url: string, maxBytes: number, signal: AbortSign
   let target = url
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     try {
-      response = await fetch(target, { signal: combined, redirect: 'manual' })
+      response = await (options.fetch ?? fetch)(target, { signal: combined, redirect: 'manual' })
     } catch (error) {
       // A cancelled read says nothing about the source, so it keeps the caller's reason.
       signal.throwIfAborted()

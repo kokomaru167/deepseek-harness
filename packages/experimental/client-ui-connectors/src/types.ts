@@ -1,5 +1,6 @@
 /** The custom MCP server form and list that cross the `connectors` Remote, and its Remote failures. */
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { McpManagedServerEntry } from '@deepseek-ai/dsh-mcp-manager'
 
 /** How the manager reaches the server. */
 export type Transport = 'streamable-http' | 'stdio'
@@ -16,6 +17,8 @@ export interface DraftRow {
 
 /** Every field the form edits. */
 export interface ServerDraft {
+  /** Route selected for this server's transport and OAuth calls. */
+  readonly networkRoute?: NonNullable<McpManagedServerEntry['networkRoute']>
   readonly name: string
   readonly transport: Transport
   readonly url: string
@@ -33,7 +36,7 @@ export interface ServerDraft {
 
 /** A reason the form refuses to save; each has a `problem.<kind>` dictionary entry. */
 export type DraftProblem =
-  | 'name-invalid' | 'name-taken' | 'url-invalid' | 'command-missing' | 'token-missing'
+  | 'name-invalid' | 'name-taken' | 'url-invalid' | 'proxy-invalid' | 'command-missing' | 'token-missing'
   | 'row-key-missing' | 'row-key-duplicate' | 'row-key-reserved' | 'row-secret-missing' | 'authorization-header' | 'name-oauth'
 
 /** The server row config to write, and the secret values to store under the references it uses. */

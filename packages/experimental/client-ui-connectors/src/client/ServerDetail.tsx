@@ -164,6 +164,26 @@ export function ServerDetail({ initial, status, entry, taken, saving, t, account
             value={draft.transport} options={[{ value: 'stdio', label: t('form.stdio') }, { value: 'streamable-http', label: t('form.remote') }]}
             onChange={(transport) => { set({ transport }) }} />
         </div>
+        <label className={css.field}>
+          <span className={css.label}>{t('form.networkRoute')}</span>
+          <select className={css.routeSelect} value={draft.networkRoute?.mode ?? ''} onChange={(event) => {
+            const mode = event.currentTarget.value
+            if (mode === '') {
+              const next = { ...draft }
+              Reflect.deleteProperty(next, 'networkRoute')
+              setDraft(next)
+            } else if (mode === 'proxy') set({ networkRoute: { mode, url: '' } })
+            else if (mode === 'direct' || mode === 'system') set({ networkRoute: { mode } })
+          }}>
+            <option value="">{t('form.networkDefault')}</option>
+            <option value="direct">{t('form.networkDirect')}</option>
+            <option value="proxy">{t('form.networkProxy')}</option>
+            <option value="system">{t('form.networkSystem')}</option>
+          </select>
+        </label>
+        {draft.networkRoute?.mode === 'proxy'
+          ? field('form.proxyAddress', draft.networkRoute.url, (url) => { set({ networkRoute: { mode: 'proxy', url } }) },
+            { type: 'url' }) : null}
         {draft.transport === 'stdio'
           ? (
             <>

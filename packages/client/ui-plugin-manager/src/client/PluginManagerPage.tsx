@@ -792,7 +792,7 @@ function PackageDetail({
   readonly onSetRowEnabled: (row: PackageRow, enabled: boolean) => void
   /** Check a package's versions unless a check already started. */
   readonly onEnsureVersions: (packageName: string) => void
-  readonly onCheckVersions: () => void
+  readonly onCheckVersions: (networkRoute?: NetworkRouteSelection) => void
   /** Ask before installing one listed newer version. */
   readonly onUpdateVersion: (version: string) => void
 }): ReactNode {
@@ -1910,7 +1910,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
               onSetRowEnabled={setRowEnabled}
               versions={state.versions[openPkg.name]}
               onEnsureVersions={props.ensureVersions}
-              onCheckVersions={() => { props.checkVersions(openPkg.name) }}
+              onCheckVersions={(networkRoute) => { props.checkVersions(openPkg.name, networkRoute) }}
               onUpdateVersion={(version) => { props.openUpdate(openPkg.name, version) }}
             />
           )

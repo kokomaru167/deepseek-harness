@@ -69,6 +69,16 @@ async function installProxy(url = proxyUrl): Promise<() => Promise<void>> {
 }
 
 describe('fetching through a proxy', () => {
+  it('uses a route chosen for one fetch without changing a simultaneous direct local fetch', async () => {
+    const provider = new HttpFetchProvider(limits)
+    const [throughProxy, local] = await Promise.all([
+      provider.fetch({ url: proxyTarget, networkRoute: { mode: 'proxy', url: proxyUrl } }),
+      provider.fetch({ url: originUrl, networkRoute: { mode: 'direct' } }),
+    ])
+    expect(throughProxy.body.content).toBe('via-proxy')
+    expect(local.body.content).toBe('direct')
+    expect(proxied).toEqual([proxyTarget])
+  })
   it('tunnels the request through the installed proxy', async () => {
     disposeProxy = await installProxy()
 

@@ -7,6 +7,8 @@ kind: "package-reference"
 
 English | [中文](README.zh.md)
 
+`ctx.web.search()` and `ctx.web.fetch()` each accept `networkRoute` to choose direct, system, or an HTTP(S) proxy for that request. The built-in providers also have separate configured defaults, so search and fetch can use different routes. Third-party providers receive the request field and must implement their own routing.
+
 ## Summary
 
 Use `dsh-web` to search the web or fetch a URL without tying callers to a specific vendor. It selects a usable backend for each operation and gives callers consistent cancellation, errors, and result limits. Choose it for plugins or tools that call `ctx.web.search()` or `ctx.web.fetch()`; the shipped `dsh-tool-web` tools load it for you. A search or fetch requires a configured, usable provider because this package does not make network requests on its own.

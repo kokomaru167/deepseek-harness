@@ -12,6 +12,7 @@ import type { Volatile } from '@deepseek-ai/cordis'
 
 import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
+import { assertNetworkRouteSelection, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import type {} from '@deepseek-ai/dsh-agent'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { DeepSeekAuthRequest } from '@deepseek-ai/dsh-deepseek-auth'
@@ -27,6 +28,13 @@ import {
   DEEPSEEK_DEFAULT_MODEL,
 } from './provider.ts'
 import type { DeepSeekSearchProviderOptions } from './provider.ts'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Desktop's per-destination operating-system proxy resolution. */
+    systemProxyResolver: SystemProxyResolver
+  }
+}
 
 export {
   DeepSeekSearchProvider,
@@ -49,6 +57,8 @@ const DEFAULT_API_KEY_ENV = 'DEEPSEEK_API_KEY'
 
 /** Plugin config (all optional — `apply` fills env-var and constant defaults). */
 export interface Config {
+  /** Default outbound route for search; a request may override it. */
+  networkRoute: Volatile<NetworkRouteSelection | undefined>
   /** Literal DeepSeek API key; prefer {@link apiKeyEnv} so no secret enters configuration files. */
   apiKey: Volatile<string | undefined>
   /** Credential reference resolved for each search; defaults to `DEEPSEEK_API_KEY`. */
@@ -66,6 +76,10 @@ export interface Config {
 }
 
 export const Config = z.object({
+  networkRoute: z.union([
+    z.object({ mode: z.const('direct') }), z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]).volatile(),
   apiKey: z.string().role('secret').volatile(),
   apiKeyEnv: z.string().role('credential-ref').default(DEFAULT_API_KEY_ENV).volatile(),
   // Declared here rather than only at the use site: a configuration surface
@@ -132,6 +146,8 @@ function resolveOptions(
     }
   }
   return {
+    ...config.networkRoute === undefined ? {} : { networkRoute: config.networkRoute },
+    systemProxyResolver: () => ctx.get('systemProxyResolver'),
     ...literalApiKey === undefined ? {} : { apiKey: literalApiKey },
     authRequest,
     authorize: async (endpoint, signal) => {
@@ -186,7 +202,10 @@ async function searchConfigured(
  * search for a model request on the given route would have a credential to send.
  */
 export function apply(ctx: Context, config: Config): void {
+  const initialRoute = config.networkRoute.get()
+  if (initialRoute !== undefined) assertNetworkRouteSelection(initialRoute)
   const options = () => resolveOptions(ctx, {
+    networkRoute: config.networkRoute.get(),
     apiKey: config.apiKey.get(), apiKeyEnv: config.apiKeyEnv.get(), baseURL: config.baseURL.get(), model: config.model.get(),
     apiVersion: config.apiVersion.get(), maxTokens: config.maxTokens.get(), maxUses: config.maxUses.get(),
   })
