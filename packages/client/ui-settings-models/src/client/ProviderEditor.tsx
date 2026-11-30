@@ -50,6 +50,7 @@ import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
 import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './RetryPolicyEditor.tsx'
+import { NetworkRouteEditor, routeOf } from './NetworkRouteEditor.tsx'
 import styles from './ModelsSection.module.css'
 
 /** Per-adapter-family curated field sets (unknown namespaces get the hint alone). */
@@ -313,6 +314,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const keyRequirementQuiet = protocolKeyMissing && !refused.keyMissing
   // An edited-but-unsaved endpoint, and a key typed but not yet stored.
   const probeBaseURL = stringAt(draft, 'baseURL') ?? stringAt(fallback, 'baseURL')
+  const probeRoute = routeOf(schema.getPath(draft, ['networkRoute']))
   const probe = {
     settingsNs: adapterNs,
     // Naming the route lets an adapter that already describes it answer from
@@ -321,6 +323,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     ...probeBaseURL === undefined ? {} : { baseURL: probeBaseURL },
     ...probeApi === undefined ? {} : { api: probeApi },
     ...keyValue.length === 0 ? {} : { apiKey: keyValue },
+    ...probeRoute === undefined ? {} : { networkRoute: probeRoute },
   }
   /**
    * The write for this card, or a failure message. Every edit travels as
@@ -562,6 +565,13 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                   />
                 )}
               <FoldSection title={t('customized')} open={customizedOpen} onToggle={setCustomizedOpen}>
+                <NetworkRouteEditor
+                  value={schema.getPath(draft, ['networkRoute'])}
+                  t={t} disabled={disabled} inherit="environment"
+                  onChange={value => setDraft(current => value === undefined
+                    ? schema.deletePath(current, ['networkRoute'])
+                    : schema.setPath(current, ['networkRoute'], value))}
+                />
                 {/* The name and the protocol are the create card's two remaining
                     profile fields; a route the adapter ships defaults both from
                     its catalog entry and neither belongs on its card. */}

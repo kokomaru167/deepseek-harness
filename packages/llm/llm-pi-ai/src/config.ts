@@ -18,6 +18,7 @@ import type { Volatile } from '@deepseek-ai/cordis'
 
 import type { CacheRetention, ChatTemplateKwargValue, ModelThinkingLevel, Provider, ThinkingBudgets, Transport } from '@earendil-works/pi-ai'
 import z from '@deepseek-ai/schemastery'
+import { assertNetworkRouteSelection, type NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { CredentialRef } from '@deepseek-ai/dsh-credentials'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
@@ -116,6 +117,8 @@ export interface PiAiProviderProfile {
   api?: string
   /** Endpoint for this route's models; defaults to the installed catalog's endpoint. */
   baseURL?: string
+  /** Outbound route for this provider, overridden by a model or individual request. */
+  networkRoute?: NetworkRouteSelection
   /**
    * This route's model catalog. Omission serves the installed catalog for the
    * route unchanged; an explicit list replaces it, each entry defaulting its
@@ -253,6 +256,8 @@ export interface ResolvedPiAiProviderProfile
    * own, so a catalog capability must not appear here.
    */
   configuredMaxTokens: ReadonlyMap<string, number>
+  /** Explicit model route choices, independent of pi-ai's materialized model descriptors. */
+  modelNetworkRoutes: ReadonlyMap<string, NetworkRouteSelection>
 }
 
 /** Plugin configuration: the provider routes this instance owns. */
@@ -348,6 +353,11 @@ const reasoningEfforts = z.dict(
 
 /** The fields a `models` entry and a `modelOverrides` value share; only the id's home differs. */
 const modelFields = {
+  networkRoute: z.union([
+    z.object({ mode: z.const('direct') }),
+    z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]),
   name: z.string(),
   contextWindow: z.number().step(1).min(1),
   maxTokens: z.number().step(1).min(1),
@@ -375,6 +385,7 @@ const profile = z.object({
   displayName: z.string(),
   api: z.union(supportedProtocols()),
   baseURL: z.string(),
+  networkRoute: modelFields.networkRoute,
   models: z.array(modelProfile),
   modelOverrides: z.dict(modelOverride),
   compat: compatProfile,
@@ -505,6 +516,20 @@ export function resolveProfiles(
     if (source.baseURL !== undefined && source.baseURL.length === 0) {
       throw new Error(`llm-pi-ai: provider "${provider}" has an empty baseURL`)
     }
+    if (source.networkRoute !== undefined) assertNetworkRouteSelection(source.networkRoute)
+    const modelNetworkRoutes = new Map<string, NetworkRouteSelection>()
+    for (const model of source.models ?? []) {
+      if (model.networkRoute !== undefined) {
+        assertNetworkRouteSelection(model.networkRoute)
+        modelNetworkRoutes.set(model.id, model.networkRoute)
+      }
+    }
+    for (const [id, model] of Object.entries(source.modelOverrides ?? {})) {
+      if (model.networkRoute !== undefined) {
+        assertNetworkRouteSelection(model.networkRoute)
+        modelNetworkRoutes.set(id, model.networkRoute)
+      }
+    }
     if (source.displayName !== undefined && source.displayName.length === 0) {
       throw new Error(`llm-pi-ai: provider "${provider}" has an empty displayName`)
     }
@@ -604,6 +629,7 @@ export function resolveProfiles(
       ...rest.headers === undefined ? {} : { headers: { ...rest.headers } },
       ...rest.thinkingBudgets === undefined ? {} : { thinkingBudgets: { ...rest.thinkingBudgets } },
       configuredMaxTokens: catalog?.configuredMaxTokens ?? new Map(),
+      modelNetworkRoutes,
       modelErrors: catalog?.modelErrors ?? new Map(),
       ...piProvider === undefined ? {} : { piProvider },
       ...catalogError === undefined ? {} : { catalogError },

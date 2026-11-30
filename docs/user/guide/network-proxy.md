@@ -2,7 +2,7 @@
 
 English | [中文](network-proxy.zh.md)
 
-DSH routes its outbound requests — model calls, web search, page fetches, and MCP servers over HTTP — through the proxy named by the standard proxy environment variables. It reads them at launch; nothing else needs configuring. A few paths stay direct by design or by runtime limit, listed under "What stays direct" below.
+DSH routes its outbound requests — model calls, web search, page fetches, and MCP servers over HTTP — through the proxy named by the standard proxy environment variables. It reads them at launch. Plugin installation and model settings can override that route for their own requests. A few paths stay direct by design or by runtime limit, listed under "What stays direct" below.
 
 ## Export the variables
 
@@ -27,7 +27,15 @@ This is the most common surprise, and it is not specific to DSH. There is no sin
 
 The "system proxy" switch in a proxy application such as Clash writes only the first one. Browsers pick it up; command-line tools never see it. That is why exporting the variables is a separate step, and why turning on TUN mode makes both work without any variables at all.
 
-DSH does not read the operating system's proxy settings. Export the variables, or use TUN mode.
+The default DSH route does not read the operating system's proxy settings. Desktop operations that offer **System proxy** ask Electron to resolve the destination through the operating system's proxy configuration.
+
+## Choose a route for each operation
+
+The Desktop plugin installation dialog starts with **Use launch proxy settings** and offers three explicit choices: **No proxy**, **Use proxy**, and **System proxy**. **Use proxy** requires an `http://` or `https://` proxy address without credentials or a path. An explicit choice applies to that installation's registry inspection, Git checks, and package downloads; it does not change concurrent model calls. The system choice resolves each destination separately, including dependency downloads on other hosts. A system rule naming an unsupported proxy protocol fails the operation instead of connecting directly.
+
+The Models page offers the same explicit choices in each provider's Advanced settings and each model row. A model setting overrides its provider; an individual API request can override both. An unset choice inherits the next broader setting, ultimately the launch environment. Model-list discovery from an unsaved provider form uses that form's selected route. Loopback model endpoints stay direct in every mode, so a local LLM never leaves this machine through a proxy.
+
+System proxy resolution currently requires the Desktop Host. A Web or CLI Host without that resolver reports that the system choice is unavailable; select **No proxy**, **Use proxy**, or configure the launch environment there.
 
 ## Choose what stays direct
 

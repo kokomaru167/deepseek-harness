@@ -53,13 +53,14 @@ afterAll(() => {
 })
 
 /** Drive the shipping adapter's Messages request at an unresolvable endpoint. */
-async function streamOnce(): Promise<void> {
+async function streamOnce(networkRoute?: import('@deepseek-ai/dsh-http-proxy').NetworkRouteSelection): Promise<void> {
   const ctx = new Context()
   await ctx.plugin(LlmRuntime)
   await ctx.plugin(DeepSeekLlmApiExtensionRegistry)
   await ctx.plugin(DeepSeekAuth)
   await ctx.plugin(LlmDeepSeek, { baseURL: 'http://deepseek-probe.invalid/v1', models: [{ id: 'm' }] })
-  for await (const _chunk of ctx.llm.stream({ provider: 'deepseek-official', model: 'm', messages: [] })) {
+  for await (const _chunk of ctx.llm.stream({ provider: 'deepseek-official', model: 'm', messages: [],
+    ...networkRoute === undefined ? {} : { networkRoute } })) {
     // The endpoint never answers; the proxy record is the assertion.
   }
 }
@@ -68,5 +69,11 @@ describe('llm-deepseek egress', () => {
   it('sends the Messages request through the proxy', async () => {
     const observed = await observe(streamOnce)
     expect(observed.join('|')).toContain('deepseek-probe.invalid')
+  })
+
+  it('uses an explicit route for one model call independently of the launch proxy', async () => {
+    seen = []
+    await streamOnce({ mode: 'proxy', url: proxyUrl }).catch(() => undefined)
+    expect(seen.join('|')).toContain('deepseek-probe.invalid')
   })
 })

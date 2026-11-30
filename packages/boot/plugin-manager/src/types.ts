@@ -6,6 +6,8 @@ export type { PluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory/types
 import type { PluginEntryId } from '@deepseek-ai/dsh-host-plugin-inventory/types'
 import type {} from '@deepseek-ai/dsh-typert-protocol'
 import type { DetailFailureReason } from '@deepseek-ai/dsh-plugin-detail/types'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
+export type { NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 
 declare module '@deepseek-ai/dsh-typert-protocol' {
   interface RemoteErrorDetailsMap {
@@ -214,6 +216,8 @@ export interface InstallBundleOptions {
   approvedBuilds?: string[]
   /** The registry asked first; absent, the configured one. The configured fallbacks follow while a registry is unreachable or stale. */
   registry?: Registry
+  /** Outbound route for this installation's Git and package-manager requests. */
+  networkRoute?: NetworkRouteSelection
   /**
    * The package and manifest version the spec must install. An installation that leaves this package missing or at
    * another version, or that adds or changes another direct dependency, is undone with its profile files and modules
@@ -227,6 +231,8 @@ export interface InstallBundleOptions {
 export interface InspectOptions {
   /** The registry asked first; absent, the configured one. */
   readonly registry?: Registry
+  /** Outbound route for registry inspection. */
+  readonly networkRoute?: NetworkRouteSelection
 }
 
 /** The form one install spec takes, in pnpm's vocabulary. */

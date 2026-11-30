@@ -78,6 +78,9 @@
       "path": "../../util/timeout"
     },
     {
+      "path": "../../util/http-proxy"
+    },
+    {
       "path": "../../client/connection/tsconfig.host.json"
     }
   ]

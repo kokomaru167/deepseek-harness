@@ -868,6 +868,25 @@
   box-shadow: inset 0 0 0 0.5px var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
 }
 
+.networkRouteField {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+
+.networkRouteField select,
+.networkRouteField input {
+  width: 100%;
+  height: 40px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: var(--dsw-radius-md);
+  padding: 0 14px;
+  background: var(--dsw-alias-bg-layer-3);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+}
+
 /* The guide under the field: opened by a text button, it names the npm package name and shows its example. */
 .guideToggle {
   display: inline-flex;

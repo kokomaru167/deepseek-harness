@@ -53,6 +53,8 @@ kind: "package-reference"
 
 ### 安装一个组合包
 
+安装对话框可以为源检查和安装覆盖启动时的代理设置：不使用代理、指定 HTTP(S) 代理地址，或使用桌面系统代理。保留默认选项时沿用启动设置。显式选择仅用于当前安装，不改变模型请求。只有选择指定代理时才需要填写代理地址。
+
 **添加插件**控件包含主按钮和独立箭头，箭头用于选择添加方式。
 
 | 按钮或菜单项 | 结果 |
@@ -139,7 +141,7 @@ ctx.slots.inject('plugins.detail.section', () => ctx.slots.register({
 
 ### 注册
 
-Host 入口通过生成的 Remote 接口暴露 `pluginRegistryProbe.fastest()`，共享进行中的比较、让缓存按时过期，并在卸载时中止和等待未完成探测。卸载后调用会返回拒绝的 Promise。
+Host 入口通过生成的 Remote 接口暴露 `pluginRegistryProbe.fastest(networkRoute)`。显式选择的仓库路径使用 `pluginManager.createNetworkFetch` 创建的传输；默认路径沿用启动策略。探测按路径共享进行中的比较和缓存，并在卸载时中止和等待未完成探测。卸载后调用会返回拒绝的 Promise。
 
 浏览器插件通过 `ctx.slots.inject()` 注册 `plugins` 侧栏入口与它的 `main` 面板，使两者跟随 slot 延迟声明、本地化变化与销毁。页面为全局页面，不属于任何 Session。显示文本来自包元信息与页面字典。
 

@@ -670,6 +670,8 @@ interface GenerateOptions<Purpose extends string = LlmRequestPurpose> {
   /** Registered provider route selecting the adapter instance. */
   provider: string
   model: string
+  /** Outbound route for this single call, overriding its model and provider settings. */
+  networkRoute?: NetworkRouteSelection
   /** Adapter-owned reasoning effort selected for this exact model. */
   reasoningEffort?: ReasoningEffortId
   /**
@@ -765,6 +767,8 @@ interface ToolSchema {
  * route: a provider being added has no route to name.
  */
 interface LlmModelDiscoveryRequest {
+  /** Outbound route for this one endpoint interrogation. */
+  networkRoute?: NetworkRouteSelection
   /**
    * Route the draft is editing, when it edits an existing one. A route whose
    * adapter already knows its models answers from that knowledge instead of

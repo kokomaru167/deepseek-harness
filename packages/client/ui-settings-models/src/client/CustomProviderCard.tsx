@@ -28,11 +28,13 @@
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 import { apiKeyFailure } from './apiKey.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
 import { EditorFooter } from './EditorFooter.tsx'
 import { validateDeepSeekModels } from './DeepSeekModelsEditor.tsx'
 import { ModelListEditor } from './ModelListEditor.tsx'
+import { NetworkRouteEditor } from './NetworkRouteEditor.tsx'
 import type { ModelDraft } from './ModelListEditor.tsx'
 import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
 import { deriveKeyRef } from './store.ts'
@@ -119,6 +121,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   const [route, setRoute] = useState('')
   const [displayName, setDisplayName] = useState('')
   const [baseURL, setBaseURL] = useState('')
+  const [networkRoute, setNetworkRoute] = useState<NetworkRouteSelection | undefined>()
   const [protocol, setProtocol] = useState(protocols[0] ?? '')
   const [keyDraft, setKeyDraft] = useState('')
   const [models, setModels] = useState<readonly ModelDraft[]>([])
@@ -183,6 +186,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
         ...storesKey ? { apiKeyEnv: keyRef } : {},
         api: protocol,
         baseURL: normalizedBaseURL,
+        ...networkRoute === undefined ? {} : { networkRoute },
         models: models.map(model => ({ ...model })),
       }
       // `taken` is a snapshot too, so the id check alone cannot see a route
@@ -293,6 +297,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
           {reported('baseURL') && !baseUrlInvalid ? <p className={styles['error']}>{t('customNeedsBaseUrl')}</p> : null}
         </div>
       </div>
+      <NetworkRouteEditor value={networkRoute} onChange={setNetworkRoute} t={t} disabled={profileDisabled} inherit="environment" />
       <div className={styles['field']}>
         <span className={styles['fieldLabel']}>{t('keyInput')}</span>
         <ApiKeyInput
@@ -326,6 +331,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
           settingsNs: NS,
           baseURL: normalizedBaseURL,
           api: protocol,
+          ...networkRoute === undefined ? {} : { networkRoute },
           ...keyValue.length === 0 ? {} : { apiKey: keyValue },
         }}
         probeBlocked={baseUrlInvalid

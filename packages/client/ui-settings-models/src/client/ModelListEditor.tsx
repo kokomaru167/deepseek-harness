@@ -69,6 +69,8 @@ export interface ProbeTarget {
   api?: string
   /** Key typed into the form and not yet stored, when there is one. */
   apiKey?: string
+  /** The card's pending network route, even before its settings are saved. */
+  networkRoute?: import('@deepseek-ai/dsh-http-proxy').NetworkRouteSelection
 }
 
 /** Props of {@link ModelListEditor}. */
@@ -235,6 +237,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
         ...probe.baseURL === undefined || probe.baseURL.length === 0 ? {} : { baseURL: probe.baseURL },
         ...probe.api === undefined ? {} : { api: probe.api },
         ...probe.apiKey === undefined ? {} : { apiKey: probe.apiKey },
+        ...probe.networkRoute === undefined ? {} : { networkRoute: probe.networkRoute },
       })
       if (answer.kind === 'refused') {
         setFailure(answer.message)
@@ -389,6 +392,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
             expanded={expanded}
             failures={shownFailures(marked, failures[index] as ModelRowFailures)}
             disabled={disabled}
+            networkRouteEnabled
             t={t}
             contextWindow={{
               value: capacityText(model, index, 'contextWindow'),

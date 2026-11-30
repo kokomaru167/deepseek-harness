@@ -2,6 +2,13 @@
 
 /** English strings (the key-set source of truth for this pair). */
 export const en = {
+  networkRouteLabel: 'Network route',
+  networkRouteInheritProvider: 'Use provider setting',
+  networkRouteInheritEnvironment: 'Use launch environment',
+  networkRouteDirect: 'No proxy',
+  networkRouteProxy: 'Use proxy',
+  networkRouteSystem: 'System proxy',
+  networkRouteAddress: 'Proxy address',
   nav: 'Models',
   deepSeekAccount: 'DeepSeek Account',
   title: 'Models',
@@ -178,6 +185,13 @@ export const en = {
 
 /** Korean feature dictionary. */
 export const ko = {
+  networkRouteLabel: '네트워크 연결',
+  networkRouteInheritProvider: '프로바이더 설정 사용',
+  networkRouteInheritEnvironment: '시작 환경 설정 사용',
+  networkRouteDirect: '프록시 미사용',
+  networkRouteProxy: '프록시 사용',
+  networkRouteSystem: '시스템 프록시 사용',
+  networkRouteAddress: '프록시 주소',
   nav: '모델',
   deepSeekAccount: 'DeepSeek 계정',
   title: '모델',
@@ -358,6 +372,13 @@ export type ModelsKey = keyof typeof en
 
 /** Chinese strings (same keys as {@link en}). */
 export const zh: { [Key in keyof typeof en]: string } = {
+  networkRouteLabel: '网络连接',
+  networkRouteInheritProvider: '使用服务商设置',
+  networkRouteInheritEnvironment: '使用启动环境',
+  networkRouteDirect: '不使用代理',
+  networkRouteProxy: '使用代理',
+  networkRouteSystem: '使用系统代理',
+  networkRouteAddress: '代理地址',
   nav: '模型',
   deepSeekAccount: 'DeepSeek 账号',
   title: '模型',
@@ -534,6 +555,13 @@ export const zh: { [Key in keyof typeof en]: string } = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  networkRouteLabel: 'ネットワーク接続',
+  networkRouteInheritProvider: 'プロバイダーの設定を使用',
+  networkRouteInheritEnvironment: '起動環境の設定を使用',
+  networkRouteDirect: 'プロキシを使用しない',
+  networkRouteProxy: 'プロキシを使用',
+  networkRouteSystem: 'システムプロキシを使用',
+  networkRouteAddress: 'プロキシのアドレス',
   'nav': 'モデル',
   'deepSeekAccount': 'DeepSeekアカウント',
   'title': 'モデル',
@@ -710,6 +738,13 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  networkRouteLabel: 'Conexión de red',
+  networkRouteInheritProvider: 'Usar configuración del proveedor',
+  networkRouteInheritEnvironment: 'Usar entorno de inicio',
+  networkRouteDirect: 'Sin proxy',
+  networkRouteProxy: 'Usar proxy',
+  networkRouteSystem: 'Proxy del sistema',
+  networkRouteAddress: 'Dirección del proxy',
   nav: 'Modelos',
   deepSeekAccount: 'Cuenta DeepSeek',
   title: 'Modelos',
@@ -886,6 +921,13 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  networkRouteLabel: 'Connexion réseau',
+  networkRouteInheritProvider: 'Utiliser le réglage du fournisseur',
+  networkRouteInheritEnvironment: 'Utiliser l’environnement de lancement',
+  networkRouteDirect: 'Sans proxy',
+  networkRouteProxy: 'Utiliser un proxy',
+  networkRouteSystem: 'Proxy système',
+  networkRouteAddress: 'Adresse du proxy',
   nav: 'Modèles',
   deepSeekAccount: 'Compte DeepSeek',
   title: 'Modèles',
@@ -1062,6 +1104,13 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  networkRouteLabel: 'Netzwerkverbindung',
+  networkRouteInheritProvider: 'Anbietereinstellung verwenden',
+  networkRouteInheritEnvironment: 'Startumgebung verwenden',
+  networkRouteDirect: 'Kein Proxy',
+  networkRouteProxy: 'Proxy verwenden',
+  networkRouteSystem: 'Systemproxy',
+  networkRouteAddress: 'Proxyadresse',
   nav: 'Modelle',
   deepSeekAccount: 'DeepSeek-Konto',
   title: 'Modelle',
@@ -1238,6 +1287,13 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  networkRouteLabel: 'Сетевое подключение',
+  networkRouteInheritProvider: 'Использовать настройку провайдера',
+  networkRouteInheritEnvironment: 'Использовать среду запуска',
+  networkRouteDirect: 'Без прокси',
+  networkRouteProxy: 'Использовать прокси',
+  networkRouteSystem: 'Системный прокси',
+  networkRouteAddress: 'Адрес прокси',
   nav: 'Модели',
   deepSeekAccount: 'DeepSeek Аккаунт',
   title: 'Модели',
@@ -1414,6 +1470,13 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  networkRouteLabel: 'Conexão de rede',
+  networkRouteInheritProvider: 'Usar configuração do provedor',
+  networkRouteInheritEnvironment: 'Usar ambiente de inicialização',
+  networkRouteDirect: 'Sem proxy',
+  networkRouteProxy: 'Usar proxy',
+  networkRouteSystem: 'Proxy do sistema',
+  networkRouteAddress: 'Endereço do proxy',
   nav: 'Modelos',
   deepSeekAccount: 'DeepSeek Conta',
   title: 'Modelos',

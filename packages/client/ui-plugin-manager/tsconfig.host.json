@@ -19,6 +19,9 @@
       "path": "../../util/timeout"
     },
     {
+      "path": "../../boot/plugin-manager"
+    },
+    {
       "path": "../../typert/protocol"
     }
   ]

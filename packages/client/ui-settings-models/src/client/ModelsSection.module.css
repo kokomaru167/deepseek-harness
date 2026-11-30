@@ -921,6 +921,12 @@
   padding: 16px 0 6px;
 }
 
+.networkRouteEditor {
+  display: grid;
+  gap: 10px;
+  grid-column: 1 / -1;
+}
+
 /* Retry-policy fields under the mode select: codes and count, then the folded backoff values. */
 .retryBody {
   display: flex;

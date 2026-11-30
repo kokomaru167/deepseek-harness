@@ -246,6 +246,7 @@ export function DeepSeekModelsEditor(props: DeepSeekModelsEditorProps): ReactNod
             expanded={expanded}
             failures={shownFailures(marked, failures[index] as ModelRowFailures)}
             disabled={props.disabled}
+            networkRouteEnabled
             t={props.t}
             contextWindow={capacityInput(model, index, 'contextWindow', props.defaultContextWindow)}
             maxTokens={capacityInput(model, index, 'maxTokens', props.defaultMaxTokens)}

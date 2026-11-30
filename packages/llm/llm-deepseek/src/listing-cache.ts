@@ -6,9 +6,12 @@ import { serializeAuthHeaders } from './auth-headers.ts'
 import type { ListingSettings } from './listing-config.ts'
 import { LISTING_TIMEOUT } from './listing.ts'
 import type { ModelListing } from './listing.ts'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 
 /** Host-owned inputs of one cache instance. */
 export interface ListingCacheDependencies {
+  /** Current outbound route, included in the cache identity. */
+  readonly networkRoute?: () => NetworkRouteSelection | undefined
   /** Latest route configuration for automatic refresh; `undefined` stops following the listing. */
   readonly settings: () => ListingSettings | undefined
   /** Headers carrying the credential the route sends to `url`, or `undefined` when it has none. */
@@ -86,7 +89,7 @@ export class ModelListingCache {
     if (this.closed) return this.current()
     const scope = headers === undefined
       ? undefined
-      : `${settings.url}\n${createHash('sha256').update(serializeAuthHeaders(headers)).digest('hex')}`
+      : `${settings.url}\n${createHash('sha256').update(serializeAuthHeaders(headers)).digest('hex')}\n${JSON.stringify(this.dependencies.networkRoute?.())}`
     if (scope !== this.scope) this.rescope(scope)
     if (headers !== undefined) {
       if (this.settledAt === undefined) await abandonable(this.start(settings, headers), signal)

@@ -85,6 +85,14 @@ import { normalizeApiKey } from '@deepseek-ai/dsh-credentials'
 import type { ApiKeyRejection } from '@deepseek-ai/dsh-credentials'
 import { INVALID_CREDENTIAL_CODE, LlmError, resolveImageAttachmentAccess } from '@deepseek-ai/dsh-llm'
 import type { AdapterRegistrationHandle, DirectoryRegistrationHandle, LlmConfigurableProvider } from '@deepseek-ai/dsh-llm'
+import type { SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Resolve an outbound URL through Desktop's operating-system proxy configuration, when available. */
+    systemProxyResolver: SystemProxyResolver
+  }
+}
 import type {} from '@deepseek-ai/dsh-fs'
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
 import { PiAiAdapter } from './adapter.ts'
@@ -295,6 +303,7 @@ export function apply(ctx: Context, config: Config): void {
   const auth = { credentials: credentialStoreFrom(ctx), authContext: authContextFrom(ctx) }
   const adapter = new PiAiAdapter({
     profiles,
+    systemProxyResolver: () => ctx.get('systemProxyResolver'),
     resolveApiKey,
     auth,
     prepareHeaders: (request, headers) => ctx.waterfall('llm-pi-ai/request-headers', request, headers, () => headers),
@@ -351,6 +360,7 @@ export function apply(ctx: Context, config: Config): void {
     if (profile === undefined) return undefined
     return {
       headers: profile.headers,
+      ...profile.networkRoute === undefined ? {} : { networkRoute: profile.networkRoute },
       resolveApiKey: () => resolveApiKey(provider, profile),
     }
   }
@@ -363,6 +373,7 @@ export function apply(ctx: Context, config: Config): void {
   ctx.llm.registerModelDiscovery(settingsNs, (request, signal) => discoverModels(
     { ...request, ...signal === undefined ? {} : { signal } },
     () => storedDiscoveryProfile(request.provider),
+    ctx.get('systemProxyResolver'),
   ))
   // Route effects bind to this apply fiber via the stable `ctx` reference,
   // even when a provider row's registration causes the swap. A bare

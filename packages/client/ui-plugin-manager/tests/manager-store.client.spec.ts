@@ -697,6 +697,22 @@ describe('PluginManagerController', () => {
     expect(state().install.open).toBe(false)
   })
 
+  it('keeps the chosen proxy for inspection and installation', async () => {
+    const { plugins, face, state, controller } = bench()
+    await controller.load()
+    face.openInstall()
+    face.chooseNetworkRoute({ mode: 'proxy', url: 'http://127.0.0.1:7890' })
+    face.editInstallSpec('dsh-new')
+    face.runInstall()
+    await vi.waitFor(() => { expect(state().install.phase).toBe('done') })
+    expect(plugins.inspect).toHaveBeenCalledWith('dsh-new', {
+      registry: null, networkRoute: { mode: 'proxy', url: 'http://127.0.0.1:7890' },
+    }, expect.any(AbortSignal))
+    expect(plugins.installBundle).toHaveBeenCalledWith('dsh-new', expect.objectContaining({
+      networkRoute: { mode: 'proxy', url: 'http://127.0.0.1:7890' },
+    }))
+  })
+
   it('refuses a spec the list already shows without asking the Host, and words what the Host refused', async () => {
     const shipped: BundleInfo = { ...BUNDLE, name: '@deepseek-ai/dsh-official', installed: false, official: true, availability: 'installation', optional: true, removable: false }
     const { plugins, face, state, controller } = bench({
@@ -1817,6 +1833,23 @@ describe('Host registry response recommendation', () => {
     await vi.waitFor(() => { expect(plugins.inspect).toHaveBeenCalled() })
     expect(plugins.inspect).toHaveBeenCalledWith('dsh-new', { registry: MIRROR }, expect.any(AbortSignal))
     expect(state().install.registry).toEqual({ kind: 'offered', registry: MIRROR })
+  })
+
+  it('probes registries again through the selected installation route', async () => {
+    const direct = deferred<ReturnType<typeof ok<string | null>>>()
+    const proxied = deferred<ReturnType<typeof ok<string | null>>>()
+    const fastest = vi.fn((route?: { mode: string }) => route?.mode === 'proxy' ? proxied.promise : direct.promise)
+    const { face, state, probe } = bench({ fastest })
+    face.openInstall()
+    await vi.waitFor(() => { expect(probe.fastest).toHaveBeenCalledWith(undefined) })
+    const route = { mode: 'proxy' as const, url: 'http://127.0.0.1:7890' }
+    face.chooseNetworkRoute(route)
+    await vi.waitFor(() => { expect(probe.fastest).toHaveBeenCalledWith(route) })
+    direct.resolve(ok(MIRROR))
+    await direct.promise
+    expect(state().install.registry).toEqual({ kind: 'offered', registry: null })
+    proxied.resolve(ok(MIRROR))
+    await vi.waitFor(() => { expect(state().install.registry).toEqual({ kind: 'offered', registry: MIRROR }) })
   })
 
   it.each([OFFICIAL, null])('keeps the default for probe result %s', async (winner) => {

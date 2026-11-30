@@ -17,10 +17,13 @@ import { installDesktopUpdateTaskControl } from './update-tasks.ts'
 import { installDesktopQuitInspection } from './quit-inspection.ts'
 import { installPlatformSessionPublisher } from './platform-session.ts'
 import { installOperationDiagnostics } from './operation-diagnostics.ts'
+import { desktopSystemProxy } from './system-proxy.ts'
 import { DesktopAuthenticationEnd, receiveDesktopSecret } from './authentication.ts'
 import * as DesktopAuthentication from '@deepseek-ai/dsh-host-authentication-desktop'
 
 async function main(): Promise<void> {
+  const systemProxy = desktopSystemProxy(process)
+  process.once('disconnect', systemProxy.dispose)
   const runId = randomUUID() as PluginOperationRunId
   const authentication = receiveDesktopSecret(process)
   if (process.connected) process.send?.({ type: 'starting', runId }, (error) => {
@@ -60,6 +63,7 @@ async function main(): Promise<void> {
     resolvedProfile: { profile, installAnchor },
     patchFiles: [],
     args: ['--no-open', '--host', '127.0.0.1', '--port', '0'],
+    systemProxyResolver: systemProxy.resolve,
     ...(pnpm === undefined ? {} : {
       packageManager: {
         command: process.execPath,
@@ -92,6 +96,7 @@ async function main(): Promise<void> {
     if (running !== undefined) process.exit()
   })()
   process.on('message', (message: unknown) => {
+    if (systemProxy.receive(message)) return
     if (typeof message !== 'object' || message === null || !('type' in message)) return
     if (message.type === 'shutdown') { void stop(); return }
     if (message.type === 'file-drag-cancel') {
@@ -155,6 +160,7 @@ async function main(): Promise<void> {
   const { ctx } = await application
   const canPublish = (): boolean => stopping === undefined && process.connected && !authentication.signal.aborted
   if (!canPublish()) return
+  ctx.effect(() => systemProxy.dispose, 'desktop-host: system proxy')
   ctx.effect(() => () => {
     authentication.signal.removeEventListener('abort', onAuthenticationEnd)
     authentication.dispose()

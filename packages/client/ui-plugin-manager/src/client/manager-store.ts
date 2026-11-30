@@ -32,6 +32,7 @@ import type {
   RestartReason,
 } from '@deepseek-ai/dsh-api-remotes/client'
 import { normalizeRegistry, NPMMIRROR_REGISTRY, OFFICIAL_NPM_REGISTRY, REGISTRY_URL } from '@deepseek-ai/dsh-plugin-manager/registry'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-plugin-manager'
 import { createSnapshotStore, type SnapshotStore } from '@deepseek-ai/dsh-client-store'
 import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { LocalizedText, PluginLocalizedMeta } from '@deepseek-ai/dsh-package-manifest'
@@ -233,6 +234,10 @@ export interface InstallState {
   readonly registries: PluginRegistries | null
   /** The registry this install asks first: the one last used, else the Host's first. */
   readonly registry: RegistryChoice
+  /** Explicit route for this inspection and installation; absent follows the launch proxy policy. */
+  readonly networkRoute: NetworkRouteSelection | undefined
+  /** Whether the manual proxy URL is incomplete. */
+  readonly networkRouteError: boolean
   /** Whether the registry options are unfolded under the spec. */
   readonly registryOpen: boolean
   /** Whether the typed registry was refused for not being an http(s) URL. */
@@ -482,6 +487,8 @@ export interface PluginManagerFace {
   toggleRegistryOptions: () => void
   /** Pick the registry the install asks first, or type one. */
   chooseRegistry: (choice: RegistryChoice) => void
+  /** Choose this installation's outbound network route. */
+  chooseNetworkRoute: (route: NetworkRouteSelection | undefined) => void
   /** From the failed screen: back to the spec with the registry options unfolded. */
   changeRegistry: () => void
   /** Return from a GitHub connection failure to an empty spec asking the offered mainland mirror, keeping a choice that asks it. */
@@ -631,16 +638,17 @@ export function sortPackages(packages: readonly PackageView[]): PackageView[] {
 }
 
 const IDLE_INSTALL: InstallState = {
-  open: false, spec: '', registries: null, registry: OFFICIAL_REGISTRY, registryOpen: false, registryError: false, attempts: null,
+  open: false, spec: '', registries: null, registry: OFFICIAL_REGISTRY, networkRoute: undefined, networkRouteError: false,
+  registryOpen: false, registryError: false, attempts: null,
   phase: 'idle', inputError: null, subject: null, runs: [], detailsOpen: false, logPath: null,
   installed: null, installedVersion: null, restartRequired: false, failure: null, approvedBuilds: [], enabling: false,
 }
 
 /** The dialog back at its spec: the run and its outcome forgotten, the spec and the registries kept. */
 function specAgain(install: InstallState): InstallState {
-  const { open, spec, registries, registry, mirrorRecovery, confirmed } = install
+  const { open, spec, registries, registry, networkRoute, mirrorRecovery, confirmed } = install
   return {
-    ...IDLE_INSTALL, open, spec, registries, registry,
+    ...IDLE_INSTALL, open, spec, registries, registry, networkRoute,
     ...install.subject?.selection === undefined ? {} : { subject: install.subject },
     ...mirrorRecovery === undefined ? {} : { mirrorRecovery }, ...confirmed === undefined ? {} : { confirmed },
   }
@@ -820,6 +828,16 @@ export class PluginManagerController {
         if (this.getSnapshot().install.phase !== 'idle') return
         this.transientRegistry = false
         this.patchInstall({ registry: choice, registryError: false })
+      },
+      chooseNetworkRoute: (networkRoute) => {
+        const install = this.getSnapshot().install
+        if (install.phase !== 'idle') return
+        this.patchInstall({ networkRoute, networkRouteError: false })
+        const read = this.registryRead
+        if (!install.open || read === undefined || install.registry !== read.choice) return
+        const next: RegistryRead = { choice: install.registry }
+        this.registryRead = next
+        next.done = this.readRegistries(next).finally(() => { delete next.done })
       },
       changeRegistry: () => {
         const install = this.getSnapshot().install
@@ -1071,9 +1089,10 @@ export class PluginManagerController {
     this.patchInstall({ registries: answer.value, ...untouched ? { registry: read.choice } : {} })
     const mirror = eligibleMirror(answer.value)
     if (!untouched || remembered !== null || mirror === undefined) return
-    const fastest = await this.ctx.remote.pluginRegistryProbe.fastest()
+    const fastest = await this.ctx.remote.pluginRegistryProbe.fastest(install.networkRoute)
     const current = this.getSnapshot().install
-    if (!this.currentRegistryRead(read) || !current.open || (current.phase !== 'idle' && current.phase !== 'checking')
+    if (!this.currentRegistryRead(read) || !current.open || current.networkRoute !== install.networkRoute
+      || (current.phase !== 'idle' && current.phase !== 'checking')
       || current.registry !== read.choice || !fastest.ok || fastest.value !== mirror) return
     read.choice = { kind: 'offered', registry: mirror }
     this.patchInstall({ registry: read.choice })
@@ -1287,6 +1306,14 @@ export class PluginManagerController {
       return
     }
     const choice = install.registry
+    if (install.networkRoute?.mode === 'proxy') {
+      const proxy = URL.parse(install.networkRoute.url)
+      if (proxy === null || !['http:', 'https:'].includes(proxy.protocol) || proxy.hostname === ''
+        || proxy.username !== '' || proxy.password !== '' || proxy.pathname !== '/' || proxy.search !== '' || proxy.hash !== '') {
+        this.patchInstall({ networkRouteError: true })
+        return
+      }
+    }
     const typed = choice.kind === 'custom' ? choice.url.trim() : undefined
     if (typed !== undefined && !REGISTRY_URL.test(typed)) {
       this.finishAnalytics('failed', 'invalid-registry')
@@ -1314,7 +1341,9 @@ export class PluginManagerController {
       await this.startInstall({ ...catalogSubject, registry })
       return
     }
-    const inspected = await this.ctx.remote.pluginManager.inspect(spec, { registry }, controller.signal)
+    const inspected = await this.ctx.remote.pluginManager.inspect(spec, {
+      registry, ...install.networkRoute === undefined ? {} : { networkRoute: install.networkRoute },
+    }, controller.signal)
     if (this.gone(controller.signal)) return
     this.inspectAbort = undefined
     if (!inspected.ok) {
@@ -1348,8 +1377,10 @@ export class PluginManagerController {
     // The Host announces `plugin-manager/changed` while the run is still on
     // the wire, and every such event reads again; those reads must not cancel
     // the run's settlement.
+    const networkRoute = this.getSnapshot().install.networkRoute
     const result = await this.ctx.remote.pluginManager.installBundle(spec, {
       enabled: subject.selection ?? false, requestId, registry,
+      ...networkRoute === undefined ? {} : { networkRoute },
       ...subject.saveExact === undefined ? {} : { saveExact: subject.saveExact },
       ...approvedBuilds === undefined ? {} : { approvedBuilds: [...approvedBuilds] },
     })

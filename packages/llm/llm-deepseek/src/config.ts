@@ -8,6 +8,7 @@ import { resolveRetryPolicy, RetryPolicySchema } from '@deepseek-ai/dsh-llm'
 import type { ModelModality, RetryPolicyConfig } from '@deepseek-ai/dsh-llm'
 import type { LaunchEnvironmentSnapshot } from '@deepseek-ai/dsh-launch-environment'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { assertNetworkRouteSelection, type NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 import type { DeepSeekCatalogModel, DeepSeekConnectionOptions } from './types.ts'
 import { DEFAULT_MODELS } from './models.ts'
 import { MAX_IMAGE_BYTES, MAX_FILE_UPLOAD_CONCURRENCY, MAX_FILE_UPLOAD_RETRIES, DEFAULT_FILE_UPLOAD_RETRY_DELAY_MS, DEFAULT_STREAM_IDLE_TIMEOUT_MS, DEFAULT_CONTEXT_WINDOW, DEFAULT_MAX_TOKENS, DEFAULT_MAX_INLINE_REQUEST_IMAGE_BYTES, DEFAULT_IMAGE_OFFLOAD_BYTE_QUANTUM, DEFAULT_INLINE_IMAGE_OFFLOAD_BYTE_QUANTUM, DEFAULT_IMAGE_OFFLOAD_COUNT_QUANTUM, DEFAULT_FILE_EXPIRY_SECONDS, DEFAULT_FILE_REFRESH_MARGIN_SECONDS, DEFAULT_FILE_QUOTA_CLEANUP_BATCH, DEFAULT_FILES_API_TIMEOUT_MS } from './defaults.ts'
@@ -19,6 +20,8 @@ const MODEL_MODALITIES = ['text', 'image'] as const satisfies readonly ModelModa
 export interface Config {
   /** Endpoint base; falls back to $DEEPSEEK_BASE_URL from a trusted environment layer, then the public API. */
   baseURL: Volatile<string | undefined>
+  /** Provider outbound route, overridden by a model or request. */
+  networkRoute: Volatile<NetworkRouteSelection | undefined>
   /** Deployment thinking policy; `disabled` limits every conversation request to `off`. */
   thinking: Volatile<'enabled' | 'disabled' | undefined>
   /** Default thinking effort (default `high`); `off` disables thinking per request. */
@@ -78,6 +81,11 @@ export function plainOptions(config: Config): Options {
  * provider's per-model overrides.
  */
 export const catalogModelFields = {
+  networkRoute: z.union([
+    z.object({ mode: z.const('direct') }),
+    z.object({ mode: z.const('proxy'), url: z.string().required() }),
+    z.object({ mode: z.const('system') }),
+  ]),
   name: z.string(),
   description: z.string(),
   contextWindow: z.number().step(1).min(1),
@@ -97,6 +105,7 @@ const catalogModel: z<DeepSeekCatalogModel> = z.object({
 /** Shared schema fields for Messages protocol options. */
 export const deepSeekConfigFields = {
   baseURL: z.string().volatile(),
+  networkRoute: catalogModelFields.networkRoute.volatile(),
   thinking: z.union(['enabled', 'disabled']).volatile(),
   reasoningEffort: z.union(['off', 'low', 'high', 'max']).volatile(),
   maxTokens: z.number().step(1).min(1).max(Number.MAX_SAFE_INTEGER).default(DEFAULT_MAX_TOKENS).volatile(),
@@ -333,12 +342,17 @@ export function resolveAdapterOptions(config: Options, environment?: LaunchEnvir
     throw new Error('llm-deepseek: fileQuotaCleanupBatch must be an integer from 1 through 1000')
   }
   const baseURL = config.baseURL ?? environment?.get(BASE_URL_ENV)?.value ?? PUBLIC_BASE_URL
+  if (config.networkRoute !== undefined) assertNetworkRouteSelection(config.networkRoute)
+  for (const model of config.models ?? []) {
+    if (model.networkRoute !== undefined) assertNetworkRouteSelection(model.networkRoute)
+  }
   const parsed = new URL(baseURL)
   if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
     throw new Error('llm-deepseek: Messages baseURL must be an HTTP(S) root without credentials, query, or fragment')
   }
   return {
     baseURL,
+    ...config.networkRoute === undefined ? {} : { networkRoute: config.networkRoute },
     defaults: {
       thinking: config.thinking,
       reasoningEffort: config.reasoningEffort,

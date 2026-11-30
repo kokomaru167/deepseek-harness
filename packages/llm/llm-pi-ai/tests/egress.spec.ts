@@ -38,7 +38,7 @@ import * as LlmPiAi from '../src/index.ts'
 import { discoverModels } from '../src/discovery.ts'
 
 /** Drive the shipping adapter's provider stream at an unresolvable endpoint. */
-async function streamOnce(): Promise<void> {
+async function streamOnce(networkRoute?: import('@deepseek-ai/dsh-http-proxy').NetworkRouteSelection): Promise<void> {
   vi.stubEnv('PI_TEST_KEY', 'probe-key')
   try {
     const ctx = new Context()
@@ -46,7 +46,8 @@ async function streamOnce(): Promise<void> {
     await ctx.plugin(LlmPiAi, {
       providers: { deepseek: { apiKeyEnv: 'PI_TEST_KEY', baseURL: 'http://pi-stream-probe.invalid' } },
     })
-    for await (const _chunk of ctx.llm.stream({ provider: 'deepseek', model: 'deepseek-flash', messages: [] })) {
+    for await (const _chunk of ctx.llm.stream({ provider: 'deepseek', model: 'deepseek-flash', messages: [],
+      ...networkRoute === undefined ? {} : { networkRoute } })) {
       // The endpoint never answers; the proxy record is the assertion.
     }
   } finally {
@@ -64,5 +65,11 @@ describe('pi-ai provider stream egress', () => {
   it('sends the inference request through the proxy', async () => {
     const observed = await observe(streamOnce)
     expect(observed.join('|')).toContain('pi-stream-probe.invalid')
+  })
+
+  it('uses an explicit route for one model call independently of the launch proxy', async () => {
+    seen = []
+    await streamOnce({ mode: 'proxy', url: proxyUrl }).catch(() => undefined)
+    expect(seen.join('|')).toContain('pi-stream-probe.invalid')
   })
 })

@@ -37,6 +37,7 @@ import type {
   SimpleStreamOptions,
   ThinkingLevel,
 } from '@earendil-works/pi-ai'
+import { createSelectedFetch, type NetworkRouteSelection, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import {
   attributionHeaders,
   contentHasImage,
@@ -89,6 +90,8 @@ interface PiAiSnapshot {
 export interface PiAiAdapterOptions {
   /** Current validated profiles by provider route; called once per operation. */
   profiles: () => ReadonlyMap<string, ResolvedPiAiProviderProfile>
+  /** Desktop's per-URL system proxy resolver, queried only by a call selecting system mode. */
+  systemProxyResolver?: () => SystemProxyResolver | undefined
   /**
    * Resolve the credential for one already-resolved profile; called once per
    * stream call and frozen for that call, and by `listModels`, which offers no
@@ -419,6 +422,9 @@ export class PiAiAdapter extends LlmAdapter {
     // the one it started with and the next call picks up the new one.
     const profile = this.profileOf(snapshot, options.provider)
     const model = this.modelOf(snapshot, options.provider, options.model)
+    const modelRoute = profile.modelNetworkRoutes.get(options.model)
+    const choice: NetworkRouteSelection | undefined = options.networkRoute ?? modelRoute ?? profile.networkRoute
+    await using selectedFetch = choice === undefined ? undefined : createSelectedFetch(choice, this.config.systemProxyResolver?.())
     const updates = conversationUpdates(model)
     // pi-ai collapses Anthropic tool updates without an initially active declaration.
     const tools = options.tools ?? []
@@ -472,6 +478,9 @@ export class PiAiAdapter extends LlmAdapter {
       })
       const events = snapshot.models.streamSimple(model, context, {
         ...profileOptions(profile, reasoning, apiKey),
+        // The SDK's custom fetch only owns HTTP requests; explicit routing must not silently use WebSocket.
+        ...selectedFetch === undefined ? {} : { transport: 'sse' },
+        ...selectedFetch === undefined ? {} : { fetch: selectedFetch.fetch },
         ...options.temperature === undefined ? {} : { temperature: options.temperature },
         ...options.maxTokens === undefined ? {} : { maxTokens: options.maxTokens },
         ...options.sessionId === undefined ? {} : { sessionId: String(options.sessionId) },

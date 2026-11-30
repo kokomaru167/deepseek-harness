@@ -4,16 +4,15 @@
  * Node's built-in `fetch` ignores `HTTP_PROXY` and friends, so every harness request would connect
  * directly no matter what the user exported. The launcher resolves one policy from the launch
  * environment and installs it as undici's global dispatcher, which is what `fetch` resolves — so
- * LLM adapters, web search, MCP over HTTP, and telemetry are covered without touching their code.
+ * LLM adapters, web search, and MCP over HTTP are covered without touching their code.
  *
- * This is a library, not a plugin: transport policy has one answer per process, so there is nothing
- * for a composition to mount, swap, or scope.
+ * This is a library, not a plugin: the launch policy stays process-wide, while callers that own an
+ * explicit operation choice construct and dispose their own transport.
  *
- * Five functions, one per way a caller needs the policy — install it, build a dispatcher with its
- * own transport choices, ask how to send one request, build a child's environment, and strip the
- * ambient one for a replay.
+ * The explicit fetch and child-process routes do not modify concurrent requests.
  * @module @deepseek-ai/dsh-http-proxy
  */
+
 
 export {
   clearedProxyEnv,
@@ -24,3 +23,8 @@ export {
   type DispatcherOptions,
   type ProxyRoute,
 } from './install.ts'
+
+export { assertNetworkRouteSelection, resolveNetworkRoute, selectNetworkRoute } from './selection.ts'
+export type { NetworkRoute, NetworkRouteSelection, SystemProxyResolver } from './types.ts'
+export { createSelectedFetch, type SelectedFetch } from './selected-fetch.ts'
+export { createChildNetworkRoute, type ChildNetworkRoute } from './child-route.ts'

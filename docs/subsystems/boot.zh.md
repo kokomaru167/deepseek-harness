@@ -374,6 +374,13 @@ Manage profile files and apply their declared reload lifecycle.
 
 ```ts cordis-catalog
 /**
+ * Create a caller-owned HTTP transport for a plugin-management operation.
+ * @param networkRoute - explicit route chosen for this operation.
+ * @returns a transport whose caller consumes response bodies and closes it.
+ */
+createNetworkFetch(networkRoute: NetworkRouteSelection): SelectedFetch
+
+/**
  * Read a bundle's long description: the Markdown file its locale `meta.detail` names in `language`, otherwise its
  * README. An installed bundle is read from its directory without network access; an official bundle the installation
  * offers before it is installed is read from the npm file CDNs at its offered version. Nothing is cached.
@@ -513,6 +520,8 @@ Manage profile files and apply their declared reload lifecycle.
 @Remote removeBundle(name: string): Promise<ChangeResult>
 ```
 
+Types: [NetworkRouteSelection](../../packages/util/http-proxy/README.zh.md#use-this-package) · [SelectedFetch](../../packages/util/http-proxy/README.zh.md#use-this-package)
+
 Source: [`packages/boot/plugin-manager/src/index.ts`](../../packages/boot/plugin-manager/src/index.ts)
 
 <a id="ctxpluginmarket--pluginmarket"></a>
@@ -616,11 +625,14 @@ Compares public registry responses on the Host; the Client owns the initial sele
 /**
  * Race npm and npmmirror HTTPS ping responses through the Host's fetch proxy.
  * Concurrent readers share a probe; a winner cancels and awaits the other request.
- * @returns the first registry with a successful response, or null when disabled or neither responds successfully; results are cached.
+ * @param networkRoute - the current installation's explicit outbound route.
+ * @returns the first registry with a successful response, or null when disabled or neither responds successfully; results are cached per route.
  * @throws rejects when the service has been unloaded.
  */
-@Remote async fastest(): Promise<string | null>
+@Remote async fastest(networkRoute?: NetworkRouteSelection): Promise<string | null>
 ```
+
+Types: [NetworkRouteSelection](../../packages/util/http-proxy/README.zh.md#use-this-package)
 
 Source: [`packages/client/ui-plugin-manager/src/index.ts`](../../packages/client/ui-plugin-manager/src/index.ts)
 

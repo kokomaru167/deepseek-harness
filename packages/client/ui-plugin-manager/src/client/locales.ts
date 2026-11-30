@@ -7,6 +7,13 @@ export const INSTALL_PATH_EXAMPLE = '/Users/name/my-plugin'
 
 /** Simplified Chinese dictionary and key source of truth. */
 export const zh = {
+  networkRouteLabel: '网络连接',
+  networkRouteDefault: '使用启动时的代理设置',
+  networkRouteDirect: '不使用代理',
+  networkRouteProxy: '使用代理',
+  networkRouteSystem: '使用系统代理',
+  networkRouteAddress: '代理地址',
+  networkRouteInvalid: '请输入不含凭据和路径的 HTTP(S) 代理地址。',
   panel: '插件',
   settingsEntry: '插件管理',
   clientSyncing: '正在同步本页面的插件…',
@@ -321,6 +328,13 @@ export type PluginManagerLocaleKey = keyof typeof zh
 
 /** English dictionary checked against the Chinese key set. */
 export const en = {
+  networkRouteLabel: 'Network route',
+  networkRouteDefault: 'Use launch proxy settings',
+  networkRouteDirect: 'No proxy',
+  networkRouteProxy: 'Use proxy',
+  networkRouteSystem: 'System proxy',
+  networkRouteAddress: 'Proxy address',
+  networkRouteInvalid: 'Enter an HTTP(S) proxy origin without credentials or a path.',
   panel: 'Plugins',
   settingsEntry: 'Plugins',
   clientSyncing: 'Syncing plugins on this page…',
@@ -632,6 +646,13 @@ export const en = {
 
 /** Korean feature dictionary. */
 export const ko = {
+  networkRouteLabel: '네트워크 연결',
+  networkRouteDefault: '시작 시 프록시 설정 사용',
+  networkRouteDirect: '프록시 미사용',
+  networkRouteProxy: '프록시 사용',
+  networkRouteSystem: '시스템 프록시 사용',
+  networkRouteAddress: '프록시 주소',
+  networkRouteInvalid: '인증 정보나 경로가 없는 HTTP(S) 프록시 주소를 입력하세요.',
   panel: '플러그인',
   settingsEntry: '플러그인',
   clientSyncing: '이 페이지에서 플러그인을 동기화하는 중…',
@@ -944,6 +965,13 @@ export const ko = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  networkRouteLabel: 'ネットワーク接続',
+  networkRouteDefault: '起動時のプロキシ設定を使用',
+  networkRouteDirect: 'プロキシを使用しない',
+  networkRouteProxy: 'プロキシを使用',
+  networkRouteSystem: 'システムプロキシを使用',
+  networkRouteAddress: 'プロキシのアドレス',
+  networkRouteInvalid: '認証情報やパスを含まない HTTP(S) プロキシのアドレスを入力してください。',
   'reasonUnsupportedPlatform': 'このプラグインは現在の OS に対応していません。',
   'reasonUnsupportedPlatformList': 'このプラグインは {platforms} にのみ対応しています。',
   'platformListSeparator': '、',
@@ -1255,6 +1283,13 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  networkRouteLabel: 'Conexión de red',
+  networkRouteDefault: 'Usar ajustes de proxy de inicio',
+  networkRouteDirect: 'Sin proxy',
+  networkRouteProxy: 'Usar proxy',
+  networkRouteSystem: 'Proxy del sistema',
+  networkRouteAddress: 'Dirección del proxy',
+  networkRouteInvalid: 'Introduzca un origen de proxy HTTP(S) sin credenciales ni ruta.',
   reasonUnsupportedPlatform: 'Este complemento no es compatible con este sistema operativo.',
   reasonUnsupportedPlatformList: 'Este complemento solo es compatible con {platforms}.',
   platformListSeparator: ', ',
@@ -1566,6 +1601,13 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  networkRouteLabel: 'Connexion réseau',
+  networkRouteDefault: 'Utiliser les réglages proxy du démarrage',
+  networkRouteDirect: 'Sans proxy',
+  networkRouteProxy: 'Utiliser un proxy',
+  networkRouteSystem: 'Proxy système',
+  networkRouteAddress: 'Adresse du proxy',
+  networkRouteInvalid: 'Saisissez une origine de proxy HTTP(S) sans identifiants ni chemin.',
   reasonUnsupportedPlatform: 'Ce plugin n’est pas compatible avec ce système d’exploitation.',
   reasonUnsupportedPlatformList: 'Ce plugin est uniquement compatible avec {platforms}.',
   platformListSeparator: ', ',
@@ -1877,6 +1919,13 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  networkRouteLabel: 'Netzwerkverbindung',
+  networkRouteDefault: 'Proxy-Einstellungen beim Start verwenden',
+  networkRouteDirect: 'Kein Proxy',
+  networkRouteProxy: 'Proxy verwenden',
+  networkRouteSystem: 'Systemproxy',
+  networkRouteAddress: 'Proxyadresse',
+  networkRouteInvalid: 'Geben Sie eine HTTP(S)-Proxyadresse ohne Anmeldedaten oder Pfad ein.',
   reasonUnsupportedPlatform: 'Dieses Plugin unterstützt dieses Betriebssystem nicht.',
   reasonUnsupportedPlatformList: 'Dieses Plugin unterstützt nur {platforms}.',
   platformListSeparator: ', ',
@@ -2188,6 +2237,13 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  networkRouteLabel: 'Сетевое подключение',
+  networkRouteDefault: 'Использовать настройки прокси при запуске',
+  networkRouteDirect: 'Без прокси',
+  networkRouteProxy: 'Использовать прокси',
+  networkRouteSystem: 'Системный прокси',
+  networkRouteAddress: 'Адрес прокси',
+  networkRouteInvalid: 'Введите адрес HTTP(S)-прокси без учетных данных и пути.',
   reasonUnsupportedPlatform: 'Этот плагин не поддерживает текущую операционную систему.',
   reasonUnsupportedPlatformList: 'Этот плагин поддерживает только {platforms}.',
   platformListSeparator: ', ',
@@ -2499,6 +2555,13 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  networkRouteLabel: 'Conexão de rede',
+  networkRouteDefault: 'Usar configurações de proxy da inicialização',
+  networkRouteDirect: 'Sem proxy',
+  networkRouteProxy: 'Usar proxy',
+  networkRouteSystem: 'Proxy do sistema',
+  networkRouteAddress: 'Endereço do proxy',
+  networkRouteInvalid: 'Insira uma origem de proxy HTTP(S) sem credenciais ou caminho.',
   reasonUnsupportedPlatform: 'Este plugin não é compatível com este sistema operacional.',
   reasonUnsupportedPlatformList: 'Este plugin é compatível apenas com {platforms}.',
   platformListSeparator: ', ',

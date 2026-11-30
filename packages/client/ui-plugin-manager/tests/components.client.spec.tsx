@@ -74,7 +74,8 @@ const UNREAD_OPTION = `${en.registryDefault} registry.npmjs.org`
 const MIRROR_OPTION = `${en.registryNpmmirror} registry.npmmirror.com`
 
 const IDLE_INSTALL: InstallState = {
-  open: false, spec: '', registries: null, registry: { kind: 'offered', registry: null }, registryOpen: false, registryError: false, attempts: null,
+  open: false, spec: '', registries: null, registry: { kind: 'offered', registry: null }, registryOpen: false, registryError: false,
+  networkRoute: undefined, networkRouteError: false, attempts: null,
   phase: 'idle', inputError: null, subject: null, runs: [], detailsOpen: false, logPath: null,
   installed: null, installedVersion: null, restartRequired: false, failure: null, approvedBuilds: [], enabling: false,
 }
@@ -136,6 +137,7 @@ function renderTab(
     toggleInstallDetails: vi.fn(),
     toggleRegistryOptions: vi.fn(),
     chooseRegistry: vi.fn(),
+    chooseNetworkRoute: vi.fn(),
     changeRegistry: vi.fn(),
     useGithubMirror: vi.fn(),
     approveBuildsAndRetry: vi.fn(),

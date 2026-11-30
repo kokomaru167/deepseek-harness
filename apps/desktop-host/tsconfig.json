@@ -37,6 +37,9 @@
       "path": "../../packages/boot/plugin-manager"
     },
     {
+      "path": "../../packages/util/http-proxy"
+    },
+    {
       "path": "../../packages/fs/fs"
     },
     {

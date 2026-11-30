@@ -51,6 +51,8 @@ kind: "package-reference"
 
 `inspect(spec, options)` 在任何东西安装之前读出 spec 指向什么：注册表包名通过 `pnpm view` 询问注册表，在 profile 目录中运行，因而与安装使用同样的代理与认证设置；绝对路径读取其 `package.json`；git 地址或 tarball 只答复自己的形式和它被拉取的 `host`。答复携带名称、版本、描述、该包是否声明组合包，以及作答的 `registry`，否则给出 `problem`：`invalid-spec`、`already-installed`、`not-found`、`not-a-package`、`not-a-bundle`、`network` 或 `unknown`，并附上问过的 `registries`。调用方的 `signal` 或 `inspectTimeoutMs` 会结束查询。
 
+`InspectOptions.networkRoute` 与 `InstallBundleOptions.networkRoute` 为单次操作选择出站路径：`{ mode: 'direct' }`、`{ mode: 'proxy', url: 'http://127.0.0.1:7890' }` 或 `{ mode: 'system' }`。省略时继承启动环境。Web 安装对话框把同一选择发送给检查和安装。安装器将它用于 pnpm 和 Git 子进程，不改变其他请求；系统模式通过短期运行的 loopback 中继，按下载主机分别查询桌面版的操作系统代理配置。Host 的仓库探测从 `pluginManager.createNetworkFetch` 获取显式选择的 HTTP 传输，并在响应体处理完后关闭。没有系统解析器或代理规则不受支持时，操作会失败。显式代理或系统选择要求 HTTP(S) Git；SSH 地址会被拒绝，HTTPS Git 也保持 HTTPS，不回退到 SSH。
+
 已发布的安装提供 `package@<当前 DSH 版本>`。源码 Web 与开发 Desktop 提供 `link:<工作区包的绝对目录>`，目录来自当前 CLI 的安装位置，包括其开发符号链接。包名通过工作区清单解析；当前工作目录和预发布版本后缀不用于选择 checkout。包、bundle patch 或已构建入口缺失时报告诊断，不回退到注册表。使用 `pnpm install` 和 `pnpm run build` 准备 checkout。链接包使用该 checkout 的依赖与 peer；代码改变后仍需重新构建并重启。即使版本相同，注册表副本或其他 checkout 的链接也可能需要替换。
 
 官方按需安装调用和其他组合包相同的 `installBundle` 操作。注册表目标使用 `saveExact: true`；开发目标保留普通 `link:` 依赖。显式更新先删除已安装的包，再以当前 `enabled` 选择状态安装目标；没有 HMR 时，自启动起运行的组合包无法删除，因此安装直接覆盖它并报告 `restart-required`。删除之后安装失败或被取消时，该包保持未安装，重新安装的组合包排在选择列表末尾。关闭仅取消选择配置层，移除使用原有移除检查。安装失败恢复 profile 清单和锁文件；安装成功后激活失败可能保留已保存的依赖和选择。原有 peer 兼容性检查继续生效，不增加仅针对官方条目的版本准入规则。

@@ -67,6 +67,7 @@ export function apply(ctx: Context, config: Config): void {
   )
   const listings = createModelListingCache(ctx, name, PROVIDER, {
     settings: () => options().listing,
+    networkRoute: () => options().networkRoute,
     credential: async url => (await resolveAuth(options(), url))?.headers,
   })
   let reportedListing: ModelListing | undefined

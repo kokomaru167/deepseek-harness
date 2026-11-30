@@ -4,6 +4,8 @@ import type { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-plugin-manager/types'
+import type {} from '@deepseek-ai/dsh-plugin-manager'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -30,38 +32,49 @@ export default class PluginRegistryProbe extends TypertRemoteService {
   })
 
   private readonly lifetime = new AbortController()
-  private pending: Promise<string | null> | undefined
-  private cached: { registry: string | null; expiresAt: number } | undefined
+  private readonly pending = new Map<string, Promise<string | null>>()
+  private readonly cached = new Map<string, { registry: string | null; expiresAt: number }>()
+  private readonly ownerContext: Context
 
   constructor(ctx: Context, private readonly config: Config) {
     super(ctx, 'pluginRegistryProbe')
+    this.ownerContext = ctx
     ctx.effect(() => async () => {
       this.lifetime.abort()
-      await this.pending
+      await Promise.all(this.pending.values())
     })
   }
 
   /**
    * Race npm and npmmirror HTTPS ping responses through the Host's fetch proxy.
    * Concurrent readers share a probe; a winner cancels and awaits the other request.
-   * @returns the first registry with a successful response, or null when disabled or neither responds successfully; results are cached.
+   * @param networkRoute - the current installation's explicit outbound route.
+   * @returns the first successful registry, or null when disabled or neither responds; results are cached per route.
    * @throws rejects when the service has been unloaded.
    */
   @Remote
-  async fastest(): Promise<string | null> {
+  async fastest(networkRoute?: NetworkRouteSelection): Promise<string | null> {
     this.lifetime.signal.throwIfAborted()
     if (!this.config.registryProbeEnabled) return null
-    if (this.cached !== undefined && this.cached.expiresAt > Date.now()) return this.cached.registry
-    this.pending ??= this.probe().finally(() => { this.pending = undefined })
-    return this.pending
+    const key = JSON.stringify(networkRoute ?? null)
+    const cached = this.cached.get(key)
+    if (cached !== undefined && cached.expiresAt > Date.now()) return cached.registry
+    let pending = this.pending.get(key)
+    if (pending === undefined) {
+      pending = this.probe(networkRoute, key).finally(() => { this.pending.delete(key) })
+      this.pending.set(key, pending)
+    }
+    return pending
   }
 
-  private async probe(): Promise<string | null> {
+  private async probe(networkRoute: NetworkRouteSelection | undefined, key: string): Promise<string | null> {
+    await using transport = networkRoute === undefined ? undefined
+      : this.selectedFetch(networkRoute)
     const finished = new AbortController()
     const signal = AbortSignal.any([this.lifetime.signal, finished.signal, AbortSignal.timeout(this.config.registryProbeTimeoutMs)])
     const requests = ['https://registry.npmjs.org/-/ping', 'https://registry.npmmirror.com/-/ping'].map(async endpoint => ({
       registry: new URL('/', endpoint).href,
-      response: await fetch(endpoint, { signal, redirect: 'error' }),
+      response: await (transport?.fetch ?? fetch)(endpoint, { signal, redirect: 'error' }),
     }))
     const successful = requests.map(async (request) => {
       const { registry, response } = await request
@@ -80,7 +93,14 @@ export default class PluginRegistryProbe extends TypertRemoteService {
         if (result.status === 'fulfilled') await result.value.response.body?.cancel()
       }))
     }
-    if (!this.lifetime.signal.aborted) this.cached = { registry, expiresAt: Date.now() + this.config.registryProbeCacheTtlMs }
+    if (!this.lifetime.signal.aborted) this.cached.set(key, { registry, expiresAt: Date.now() + this.config.registryProbeCacheTtlMs })
     return registry
+  }
+
+  /** Use the plugin manager's Host transport for one explicit registry comparison. */
+  private selectedFetch(networkRoute: NetworkRouteSelection) {
+    const manager = this.ownerContext.get('pluginManager')
+    if (manager === undefined) throw new Error('Plugin manager is unavailable')
+    return manager.createNetworkFetch(networkRoute)
   }
 }

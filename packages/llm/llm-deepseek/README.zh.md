@@ -55,6 +55,7 @@ kind: "package-reference"
 | 字段 | 默认值 | 含义 |
 |---|---|---|
 | `baseURL` | `https://api.deepseek.com/anthropic` | 显式值优先，其次为 `$DEEPSEEK_BASE_URL`，最后为官方根地址 |
+| `networkRoute` | 启动环境 | `direct`、`system`，或带 HTTP(S) `url` 的 `proxy`；模型和单次请求的选择优先 |
 | `thinking` | `enabled` | 部署策略；`disabled` 把所有请求锁定为 `off` |
 | `reasoningEffort` | `high` | 默认强度：`off`、`low`、`high` 或 `max` |
 | `maxTokens` | `256,000` | 单次请求输出上限；模型自身上限与显式请求值优先 |
@@ -75,6 +76,8 @@ kind: "package-reference"
 | `fileRefreshMarginSeconds` | `3,600` | 低于此剩余复用期时替换 id |
 | `fileQuotaCleanupBatch` | `100` | 配额重试前删除的、归 harness 所有的最旧文件数 |
 | `retryPolicy` | normal，5 次重试 | 由 `dsh-llm-retry` 执行的提供方自有重试策略 |
+
+每个 `models[]` 条目都可以选择自己的 `networkRoute`。模型页面可编辑提供方和模型的选择。模型请求及其 Files API 调用使用同一路由；官方模型列表刷新使用提供方路由。系统代理选择需要桌面 Host 的解析器，loopback 端点保持直连。
 
 生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-llm-deepseek-api-key)是每个受支持字段及其 JSDoc 的穷尽式真源。
 

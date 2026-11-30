@@ -4,6 +4,7 @@ import { attributionHeaders, LlmAdapter, LlmError } from '@deepseek-ai/dsh-llm'
 import type { GenerateOptions, ImageAttachmentAccessResolver, PreparedAdapterCall, StreamChunk } from '@deepseek-ai/dsh-llm'
 import type { DeepSeekLlmApiExtensionRequest, DeepSeekLlmApiJson } from '@deepseek-ai/dsh-deepseek-llm-api-extensions'
 import { idleWatchdog, timeoutOf } from '@deepseek-ai/dsh-timeout'
+import { createSelectedFetch } from '@deepseek-ai/dsh-http-proxy'
 import { modelInfo } from './model-info.ts'
 import type { DeepSeekAdapterOptions, DeepSeekConnectionOptions as Connection } from './types.ts'
 import { DeepSeekFileStore } from './file-store.ts'
@@ -97,6 +98,10 @@ export class DeepSeekAdapter<C extends Connection = Connection> extends LlmAdapt
     options: GenerateOptions<string>, connection: C, signal: AbortSignal, activity: () => void,
   ): AsyncGenerator<StreamChunk> {
     signal.throwIfAborted()
+    const choice = options.networkRoute
+      ?? connection.models.find(model => model.id === options.model)?.networkRoute
+      ?? connection.networkRoute
+    await using selectedFetch = choice === undefined ? undefined : createSelectedFetch(choice, this.dependencies.systemProxyResolver?.())
     const { messages, versions } = await prepareImages(
       options.messages, connection, options.model, this.dependencies.resolveAttachments?.(), this.imageAccess, signal,
     )
@@ -107,6 +112,7 @@ export class DeepSeekAdapter<C extends Connection = Connection> extends LlmAdapt
     try {
       const files = new RequestFiles(this.files, {
         baseURL: connection.baseURL, headers: auth.headers,
+        ...selectedFetch === undefined ? {} : { fetch: selectedFetch.fetch },
       },
       connection.filePolicy, live, activity)
       let inline = false
@@ -147,7 +153,7 @@ export class DeepSeekAdapter<C extends Connection = Connection> extends LlmAdapt
             ? [MESSAGES_TOOL_CHANGES_BETA]
             : [],
         ]
-        const response = await fetch(`${messagesApiRoot(connection.baseURL)}/messages`, {
+        const response = await (selectedFetch?.fetch ?? fetch)(`${messagesApiRoot(connection.baseURL)}/messages`, {
           method: 'POST', signal: live, body: extensions.payload, redirect: 'error',
           headers: {
             ...attributionHeaders(),

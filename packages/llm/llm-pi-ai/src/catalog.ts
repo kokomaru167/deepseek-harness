@@ -604,6 +604,8 @@ function assertOfferedCompatFields(
 export interface PiAiModelProfile {
   /** Model id sent to the provider and accepted by {@link GenerateOptions.model}. */
   id: string
+  /** Outbound route for this model, overriding its provider route. */
+  networkRoute?: import('@deepseek-ai/dsh-http-proxy').NetworkRouteSelection
   /** Display name for selectors; defaults to the catalog name, then the id. */
   name?: string
   /** Maximum combined request and response context in tokens. */

@@ -3,6 +3,7 @@ import type {
   ImageAttachmentAccess, LlmError, LlmModelInfo, ModelModality, ResolvedRetryPolicy,
   SystemPromptUpdate, ToolUpdate,
 } from '@deepseek-ai/dsh-llm'
+import type { NetworkRouteSelection, SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import type { AttachmentStore, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import type { AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
 import type {
@@ -14,6 +15,8 @@ import type { DeepSeekFileStore, DeepSeekFilePolicy } from './file-store.ts'
 export interface DeepSeekCatalogModel {
   /** Wire model id accepted by the configured endpoint. */
   id: string
+  /** Outbound route for this model, overriding the provider route. */
+  networkRoute?: NetworkRouteSelection
   /** Selector label; defaults to {@link id}. */
   name?: string
   /** Optional selector detail for deployments with similar model variants. */
@@ -56,6 +59,8 @@ export interface DeepSeekCatalogModel {
 export interface DeepSeekConnectionOptions {
   /** Messages API root; custom paths remain unchanged. */
   baseURL: string
+  /** Provider route used unless a model or request overrides it. */
+  networkRoute?: NetworkRouteSelection
   /** Request defaults applied to every call (thinking mode, effort). */
   defaults: RequestDefaults
   /** Default per-request output cap; explicit request values win. */
@@ -108,6 +113,8 @@ export interface DeepSeekRequestAuth {
 
 /** Constructor options for {@link DeepSeekAdapter}: the operation-local resolution hooks the plugin owns. */
 export interface DeepSeekAdapterOptions<Connection extends DeepSeekConnectionOptions = DeepSeekConnectionOptions> {
+  /** Desktop's per-URL system proxy resolver for explicitly selected system routes. */
+  systemProxyResolver?: () => SystemProxyResolver | undefined
   /** Report unusable native Messages replay metadata without exposing content or signatures. */
   onReplayDegrade?: (detail: { provider: string; model: string; reason: string }) => void
   /** Report extension fields omitted from one request because the merged request failed to serialize. */

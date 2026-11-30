@@ -14,6 +14,7 @@ import { TypertRemoteService, Remote, RemoteError, remoteErrorOf } from '@deepse
 import { detailImageResponse, NPM_FILE_SOURCES } from '@deepseek-ai/dsh-plugin-detail'
 import type { NpmFileSource } from '@deepseek-ai/dsh-plugin-detail/types'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
+import { createChildNetworkRoute, createSelectedFetch, type NetworkRouteSelection, type SelectedFetch, type SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import { readBundleDocument, readBundleImage, type BundleDetailOptions } from './bundle-detail.ts'
 import { pluginEntryId, readPluginInventory } from '@deepseek-ai/dsh-host-plugin-inventory'
@@ -52,6 +53,13 @@ export type * from './types.ts'
 export { classifyInstallFailure, type InstallFailureFacts } from './install-failure.ts'
 export { PluginManagerError, type PluginManagerErrorCode } from './error.ts'
 export { InvalidInstallSpecError, parseInstallSpec, pinnedGitOrigin, type ParsedInstallSpec } from './install-spec.ts'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Desktop's per-destination operating-system proxy resolution. */
+    systemProxyResolver: SystemProxyResolver
+  }
+}
 
 /** The pnpm executable, registries, and limits for diagnostics, lookups and connection checks. */
 export interface Config {
@@ -342,6 +350,15 @@ export class PluginManager extends TypertRemoteService {
     detailFetchTimeoutMs: z.natural().min(1).max(MAX_TIMER_DELAY_MS).default(15000),
     detailNpmFileSources: z.array(z.union(NPM_FILE_SOURCES)).min(1).default([...NPM_FILE_SOURCES]),
   })
+
+  /**
+   * Create a caller-owned HTTP transport for a plugin-management operation.
+   * @param networkRoute - explicit route chosen for this operation.
+   * @returns a transport whose caller consumes response bodies and closes it.
+   */
+  createNetworkFetch(networkRoute: NetworkRouteSelection): SelectedFetch {
+    return createSelectedFetch(networkRoute, this.ownerContext.get('systemProxyResolver'))
+  }
   /** Management bundles remain protected if their files become unreadable. */
   private readonly managementBundles = new Set<string>()
   /**
@@ -679,7 +696,7 @@ export class PluginManager extends TypertRemoteService {
       }
       case 'registry': {
         if (known.has(parsed.name)) return refused('already-installed', `${parsed.name} is already installed`)
-        const asked = await this.askRegistries(spec.trim(), INSPECT_FIELDS, plan, parsed, signal)
+        const asked = await this.askRegistries(spec.trim(), INSPECT_FIELDS, plan, parsed, signal, options?.networkRoute)
         const registries = asked.attempts.map(attempt => attempt.registry)
         if (asked.status === 'refused') return { status: 'refused', problem: asked.problem, reason: asked.reason, registries }
         // pnpm prints a range's highest match as one object; npm's array of every match is read by its last entry.
@@ -934,11 +951,15 @@ export class PluginManager extends TypertRemoteService {
    */
   private async askRegistries(
     spec: string, fields: readonly string[], plan: readonly Registry[], parsed: ParsedInstallSpec, signal?: AbortSignal,
+    networkRoute?: NetworkRouteSelection,
   ): Promise<RegistryAnswer> {
     const attempts: RegistryAttempt[] = []
     for (const [index, registry] of plan.entries()) {
+      await using childRoute = networkRoute === undefined ? undefined
+        : await createChildNetworkRoute(networkRoute, this.ownerContext.get('systemProxyResolver'))
       const view = await viewProfilePackage(this.profile.dir, spec, {
         ...this.profile.packageManager ?? { command: this.pnpmCommand },
+        ...childRoute === undefined ? {} : { env: { ...this.profile.packageManager?.env, ...childRoute.env } },
         fields, timeoutMs: this.inspectTimeoutMs, ...signal === undefined ? {} : { signal }, registry,
       })
       const printed = view.stdout.replace(ANSI_SEQUENCE, '').trim()
@@ -1039,8 +1060,24 @@ export class PluginManager extends TypertRemoteService {
       try {
         result.registries = []
         const parsed = parsedForRegistry(spec)
+        const explicitRoute = options?.networkRoute
+        let routedSpec = parsed.spec
+        if (explicitRoute !== undefined && explicitRoute.mode !== 'direct' && parsed.kind === 'git') {
+          routedSpec = routedSpec.replace(/^(github|gitlab|bitbucket|gist):/i, (_match, host: string) => {
+            const domains: Record<string, string> = {
+              github: 'github.com', gitlab: 'gitlab.com', bitbucket: 'bitbucket.org', gist: 'gist.github.com',
+            }
+            return `https://${domains[host.toLowerCase()]}/`
+          })
+          if (!/^https?:\/\//i.test(routedSpec) && !/^git\+https?:\/\//i.test(routedSpec)) {
+            throw new Error('Proxy routing for Git requires an HTTP(S) repository address')
+          }
+          if (!routedSpec.startsWith('git+')) routedSpec = `git+${routedSpec}`
+        }
         const signal = AbortSignal.any([this.abort.signal, control.abort.signal])
-        const env = this.profile.packageManager?.env === undefined ? {} : { env: this.profile.packageManager.env }
+        await using childRoute = options?.networkRoute === undefined ? undefined
+          : await createChildNetworkRoute(options.networkRoute, this.ownerContext.get('systemProxyResolver'))
+        const env = { env: { ...this.profile.packageManager?.env, ...childRoute?.env } }
         const connection = checkGithubConnection(parsed, this.profile.dir, {
           timeoutMs: this.githubConnectionTimeoutMs, outputBytes: this.outputBytes, signal, ...env,
         })
@@ -1064,7 +1101,9 @@ export class PluginManager extends TypertRemoteService {
           }
           throw new Error(connectionFailure.output)
         }
-        const transport = chooseGitTransport(parsed, this.profile.dir, { timeoutMs: this.gitTransportTimeoutMs, signal, ...env })
+        const transport = explicitRoute !== undefined && explicitRoute.mode !== 'direct'
+          ? Promise.resolve(routedSpec)
+          : chooseGitTransport(parsed, this.profile.dir, { timeoutMs: this.gitTransportTimeoutMs, signal, ...env })
         this.packageOperations.add(transport)
         let installSpec: string
         try { installSpec = await transport }
@@ -1083,7 +1122,7 @@ export class PluginManager extends TypertRemoteService {
           announce('installing', { registry, index: index + 1, total: plan.length })
           run = await this.runPnpm(
             ['add', installSpec, ...options?.saveExact === true ? ['--save-exact'] : [], ...registryArguments(registry)],
-            control.abort.signal, requestId, options?.expected,
+            control.abort.signal, requestId, options?.expected, childRoute?.env,
           )
           result.packageResult = run
           if (stopped()) throw new InstallCancelledError()
@@ -1261,6 +1300,7 @@ export class PluginManager extends TypertRemoteService {
   /** Run one pnpm command in the profile, streaming its output as install-log chunks; `expected` is the package an `add` must install. */
   private async runPnpm(
     args: readonly string[], signal?: AbortSignal, requestId?: PluginInstallRequestId, expected?: InstallBundleOptions['expected'],
+    networkEnv?: Readonly<Record<string, string>>,
   ): Promise<PackageResult> {
     const jobId = randomUUID()
     const argv = ['pnpm', ...args]
@@ -1268,6 +1308,7 @@ export class PluginManager extends TypertRemoteService {
     const identity = requestId === undefined ? {} : { requestId }
     const task = runProfilePnpm({ ...this.profile, profile: this.profile.name }, args, {
       execution: 'service', ...this.profile.packageManager ?? { command: this.pnpmCommand },
+      ...networkEnv === undefined ? {} : { env: { ...this.profile.packageManager?.env, ...networkEnv } },
       signal: signal === undefined ? this.abort.signal : AbortSignal.any([this.abort.signal, signal]),
       outputBytes: this.outputBytes, activateNewBundles: false, idleTimeoutMs: this.idleTimeoutMs,
       lookupTimeoutMs: this.inspectTimeoutMs, ...expected === undefined ? {} : { expected },

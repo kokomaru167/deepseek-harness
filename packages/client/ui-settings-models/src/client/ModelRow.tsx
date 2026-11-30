@@ -16,6 +16,7 @@ import type { DeepSeekModelDraft, ModelFailureField } from './DeepSeekModelsEdit
 import type { ModelsKey } from './locales.ts'
 import { ModelInputTypes } from './ModelInputTypes.tsx'
 import { ModelReasoningEfforts } from './ModelReasoningEfforts.tsx'
+import { NetworkRouteEditor } from './NetworkRouteEditor.tsx'
 import type { ModelRowOrder } from './useModelRows.ts'
 import styles from './ModelsSection.module.css'
 
@@ -50,6 +51,8 @@ interface ModelRowProps {
   onFieldChange: (field: 'id' | 'name', value: string | undefined) => void
   onIdBlur?: (value: string) => void
   onChange: (model: DeepSeekModelDraft) => void
+  /** Pi-ai models may override their provider's outbound route. */
+  networkRouteEnabled?: boolean
   onToggle: () => void
   onRemove: () => void
 }
@@ -208,6 +211,15 @@ export function ModelRow(props: ModelRowProps): ReactNode {
                 model={model} field={props.inputField} position={position}
                 fallback={props.inputFallback} disabled={disabled || props.inputLoading === true} t={t} onChange={props.onChange}
               />
+              {props.networkRouteEnabled === true ? <NetworkRouteEditor
+                value={model['networkRoute']} t={t} disabled={disabled} inherit="provider"
+                onChange={(value) => {
+                  const next = { ...model }
+                  if (value === undefined) delete next['networkRoute']
+                  else next['networkRoute'] = value
+                  props.onChange(next)
+                }}
+              /> : null}
               {props.reasoningLevels !== undefined && props.reasoningLevels.length > 0
                 ? (
                   <ModelReasoningEfforts

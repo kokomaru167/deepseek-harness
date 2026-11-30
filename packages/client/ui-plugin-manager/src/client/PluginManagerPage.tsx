@@ -35,6 +35,7 @@ import {
   type InstallInputError, type InstallState, type InstallSubject, type PackageRow, type PackageView,
   type PluginManagerFace, type PluginManagerState, type RegistryChoice, type VersionCheck,
 } from './manager-store.ts'
+import type { NetworkRouteSelection } from '@deepseek-ai/dsh-plugin-manager'
 import { managementText, noticeText, packageText, registryText, restartText, rowText, type Translate } from './presentation.ts'
 import type { PluginPackageRef, PluginRowRef, PluginsSubject } from './slot-contract.ts'
 import type { ConfigPageForm } from './slot-contract.ts'
@@ -1077,7 +1078,7 @@ function useInstallComposition(active: boolean) {
  */
 function InstallDialog({
   install, t, onClose, onEditSpec, onRun, onCancel, onReconcile, onToggleDetails, onEnableNow, onApproveBuilds,
-  onToggleRegistry, onChooseRegistry, onChangeRegistry, onUseGithubMirror, Portal,
+  onToggleRegistry, onChooseRegistry, onChooseNetworkRoute, onChangeRegistry, onUseGithubMirror, Portal,
 }: {
   readonly install: InstallState
   readonly t: Translate
@@ -1093,6 +1094,7 @@ function InstallDialog({
   readonly onApproveBuilds: () => void
   readonly onToggleRegistry: () => void
   readonly onChooseRegistry: (choice: RegistryChoice) => void
+  readonly onChooseNetworkRoute: (route: NetworkRouteSelection | undefined) => void
   /** From the failed screen: back to the spec with the registry options unfolded. */
   readonly onChangeRegistry: () => void
   readonly onUseGithubMirror: () => void
@@ -1248,6 +1250,26 @@ function InstallDialog({
           {inputSentence === null && templateHint !== null
             ? <p id={templateHintId} className={css.templateHint} role="status">{templateHint}</p>
             : null}
+          <label className={css.networkRouteField}>
+            <span>{t('networkRouteLabel')}</span>
+            <select value={install.networkRoute?.mode ?? ''} disabled={checking} onChange={(event) => {
+              const mode = event.currentTarget.value
+              onChooseNetworkRoute(mode === 'proxy' ? { mode, url: '' }
+                : mode === 'system' || mode === 'direct' ? { mode } : undefined)
+            }}>
+              <option value="">{t('networkRouteDefault')}</option>
+              <option value="direct">{t('networkRouteDirect')}</option>
+              <option value="proxy">{t('networkRouteProxy')}</option>
+              <option value="system">{t('networkRouteSystem')}</option>
+            </select>
+          </label>
+          {install.networkRoute?.mode === 'proxy' ? <label className={css.networkRouteField}>
+            <span>{t('networkRouteAddress')}</span>
+            <input type="url" value={install.networkRoute.url} disabled={checking}
+              aria-invalid={install.networkRouteError}
+              onChange={(event) => { onChooseNetworkRoute({ mode: 'proxy', url: event.currentTarget.value }) }} />
+            {install.networkRouteError ? <span className={css.inputError} role="alert">{t('networkRouteInvalid')}</span> : null}
+          </label> : null}
           <div className={css.optionsRow}>
             <button
               type="button"
@@ -1957,6 +1979,7 @@ export function PluginManagerPage(props: PluginManagerPageProps): ReactNode {
         onApproveBuilds={props.approveBuildsAndRetry}
         onToggleRegistry={props.toggleRegistryOptions}
         onChooseRegistry={props.chooseRegistry}
+        onChooseNetworkRoute={props.chooseNetworkRoute}
         onChangeRegistry={props.changeRegistry}
         onUseGithubMirror={props.useGithubMirror}
       />

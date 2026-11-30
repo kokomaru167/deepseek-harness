@@ -1325,6 +1325,13 @@ it('reads what a spec names before installing it', async () => {
     status: 'accepted', kind: 'registry', name: 'dsh-x', version: '1.4.2', description: 'A sidebar.', bundle: true, registry: null,
   })
   expect(view).toHaveBeenCalledWith(dir, 'dsh-x', { command: 'pnpm-test', fields: ['name', 'version', 'description', 'dsh'], timeoutMs: 1000, registry: null })
+  answers(JSON.stringify({ name: 'dsh-x', version: '1.4.2', dsh: { bundle: { patch: './cordis.patch.yml' } } }))
+  expect(await manager.inspect('dsh-x', { networkRoute: { mode: 'proxy', url: 'http://127.0.0.1:7890' } }))
+    .toMatchObject({ status: 'accepted', name: 'dsh-x' })
+  const gitConfigSlot = Number(process.env.GIT_CONFIG_COUNT ?? 0)
+  expect(view).toHaveBeenLastCalledWith(dir, 'dsh-x', expect.objectContaining({
+    env: expect.objectContaining({ HTTPS_PROXY: 'http://127.0.0.1:7890', [`GIT_CONFIG_VALUE_${gitConfigSlot}`]: 'http://127.0.0.1:7890' }),
+  }))
   const signal = AbortSignal.abort()
   answers(JSON.stringify([{ name: 'dsh-lib', version: '1.0.0', dsh: { bundle: {} } }, { name: 'dsh-lib', version: '1.1.0', dsh: null }]))
   expect(await manager.inspect('dsh-lib@^1', undefined, signal)).toEqual({ status: 'refused', problem: 'not-a-bundle', reason: 'dsh-lib declares no dsh.bundle', registries: [null] })
@@ -1381,7 +1388,7 @@ it('reads what a spec names before installing it', async () => {
   writeFileSync(join(dir, 'package.json'), '{}')
   writeFileSync(profile.installAnchor, '{}')
   expect(await manager.inspect(local)).toEqual({ status: 'accepted', kind: 'path', name: 'core', bundle: true, registry: null })
-  expect(view).toHaveBeenCalledTimes(13)
+  expect(view).toHaveBeenCalledTimes(14)
 })
 
 it('announces each manager operation as a change, and a patch generation applied outside it not at all', async () => {

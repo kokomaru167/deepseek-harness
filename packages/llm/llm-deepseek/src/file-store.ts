@@ -43,6 +43,8 @@ export interface DeepSeekFileConnection {
   baseURL: string
   /** Provider-resolved authentication headers for this endpoint. */
   headers: Readonly<Record<string, string>>
+  /** Request-local transport shared with the Messages request. */
+  fetch?: typeof globalThis.fetch
 }
 
 /** Result of one file-id resolution. */
@@ -162,10 +164,11 @@ export class DeepSeekFileStore {
   }
 
   private client(connection: DeepSeekFileConnection): DeepSeekFilesClient {
+    const transport = connection.fetch ?? this.fetchImpl
     return new DeepSeekFilesClient({
       baseURL: connection.baseURL,
       headers: connection.headers,
-      ...this.fetchImpl === undefined ? {} : { fetch: this.fetchImpl },
+      ...transport === undefined ? {} : { fetch: transport },
     })
   }
 

@@ -53,6 +53,8 @@ The **Refresh** button shows its tooltip after 500 ms of hovering or keyboard fo
 
 ### Installing a bundle
 
+The install dialog can override the launch proxy settings for both registry inspection and installation: no proxy, an HTTP(S) proxy address, or the Desktop system proxy. Leaving the route at its default keeps the launch settings. An explicit choice belongs to the current installation and does not change model requests. A proxy address is required only for the proxy choice.
+
 The **Add plugin** control has a main button and a separate arrow for choosing how to add a plugin.
 
 | Button or menu item | Result |
@@ -139,7 +141,7 @@ Package management uses the profile's dependency records: installed bundles can 
 
 ### Registration
 
-The Host entry exposes `pluginRegistryProbe.fastest()` through the generated Remote interface. It shares pending comparisons, expires cached results, and aborts and awaits outstanding probes on unload. Calls after unload return a rejected Promise.
+The Host entry exposes `pluginRegistryProbe.fastest(networkRoute)` through the generated Remote interface. Explicit registry routes use a transport created by `pluginManager.createNetworkFetch`; the default route uses the launch policy. Probes share pending comparisons per route, expire cached results, and abort and await outstanding probes on unload. Calls after unload return a rejected Promise.
 
 The browser plugin registers the `plugins` sidebar entry and its `main` panel through `ctx.slots.inject()`, so both follow late slot declaration, locale changes and teardown. The page is global and belongs to no Session. Display text comes from package metadata and the page's dictionary.
 

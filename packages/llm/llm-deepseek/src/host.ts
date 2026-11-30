@@ -7,6 +7,15 @@ import { resolveImageAttachmentAccess } from '@deepseek-ai/dsh-llm'
 import { getOrCreateAnonymousUserId, type AnonymousUserId } from '@deepseek-ai/dsh-anonymous-user-id'
 import { deepEqualJson } from '@deepseek-ai/dsh-util-values'
 import { DeepSeekAdapter } from './adapter.ts'
+import type { SystemProxyResolver } from '@deepseek-ai/dsh-http-proxy'
+import { createSelectedFetch } from '@deepseek-ai/dsh-http-proxy'
+
+declare module '@deepseek-ai/cordis' {
+  interface Context {
+    /** Desktop's per-destination operating-system proxy resolution. */
+    systemProxyResolver: SystemProxyResolver
+  }
+}
 import type { DeepSeekAdapterOptions, DeepSeekConnectionOptions } from './types.ts'
 import { requestModelListing } from './listing.ts'
 import { ModelListingCache, type ListingCacheDependencies } from './listing-cache.ts'
@@ -21,12 +30,17 @@ import { ModelListingCache, type ListingCacheDependencies } from './listing-cach
  */
 export function createModelListingCache(
   ctx: Context, owner: string, provider: string,
-  dependencies: Pick<ListingCacheDependencies, 'settings' | 'credential'> & Partial<Pick<ListingCacheDependencies, 'load'>>,
+  dependencies: Pick<ListingCacheDependencies, 'settings' | 'credential'>
+    & Partial<Pick<ListingCacheDependencies, 'load' | 'networkRoute'>>,
 ): ModelListingCache {
   const tag = `[${owner}]`
   const cache = new ModelListingCache({
     ...dependencies,
-    load: dependencies.load ?? requestModelListing,
+    load: dependencies.load ?? (async (url, headers, signal) => {
+      const choice = dependencies.networkRoute?.()
+      await using transport = choice === undefined ? undefined : createSelectedFetch(choice, ctx.get('systemProxyResolver'))
+      return requestModelListing(url, headers, signal, transport?.fetch ?? fetch)
+    }),
     now: () => Date.now(),
     // ACP reserves stdout for protocol messages, including during successful catalog loads.
     info: (message) => { console.error(tag, message) },
@@ -54,6 +68,7 @@ export function registerDeepSeekProvider<C extends DeepSeekConnectionOptions>(
   const unacceptedRoutes = new Set<string>()
   const adapter = new DeepSeekAdapter({
     ...dependencies,
+    systemProxyResolver: () => ctx.get('systemProxyResolver'),
     resolveUserId: () => userId ??= getOrCreateAnonymousUserId(),
     onReplayDegrade: ({ provider, model, reason }) => {
       const key = `${provider}/${model}\u0000${reason}`
