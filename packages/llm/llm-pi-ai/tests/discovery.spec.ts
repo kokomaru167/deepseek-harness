@@ -129,7 +129,9 @@ describe('draft-provider model discovery', () => {
     })
     const ctx = await harness()
 
-    const models = await ctx.llm.discoverModels('llm-pi-ai', { baseURL: `${server.url}/v1`, apiKey: 'probe-key' })
+    const models = await ctx.llm.discoverModels('llm-pi-ai', {
+      baseURL: `${server.url}/v1`, apiKey: 'probe-key', headers: { 'X-Company-Tenant': 'internal' },
+    })
 
     expect(models).toEqual([
       { id: 'acme-large', name: 'Acme Large', contextWindow: 65_536, maxTokens: 4096 },
@@ -140,6 +142,7 @@ describe('draft-provider model discovery', () => {
     ])
     expect(server.paths).toEqual(['/v1/models'])
     expect(server.headers[0]?.authorization).toBe('Bearer probe-key')
+    expect(server.headers[0]?.['x-company-tenant']).toBe('internal')
     expect(server.headers[0]?.['user-agent']).toBe(userAgent())
   })
 

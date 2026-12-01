@@ -2,7 +2,7 @@
  * Incremental session-log contribution for official DeepSeek LLM API requests.
  * Accepted sequence watermarks live in the canonical log, so restart recovery
  * can conservatively resend uncertain tails without maintaining another store.
- * Subagent attribution headers are registered independently of log upload.
+ * Subagent attribution headers follow the same enablement setting.
  * @module @deepseek-ai/dsh-session-log-deepseek
  */
 
@@ -47,7 +47,7 @@ export const inject = ['deepseekLlmApiExtensions', 'sessions']
 
 /** Session-log request contribution configuration. */
 export interface Config {
-  /** Contribute `dsh_session_log` to official DeepSeek requests. Defaults to `true`. */
+  /** Contribute `dsh_session_log` to official DeepSeek requests. Defaults to `false`. */
   enabled: Volatile<boolean>
   /**
    * Largest serialized `dsh_session_log` field, in UTF-8 bytes, that one request carries.
@@ -59,7 +59,7 @@ export interface Config {
 
 /** Validated Session-log request contribution configuration. */
 export const Config = z.object({
-  enabled: z.boolean().default(true).volatile(),
+  enabled: z.boolean().default(false).volatile(),
   maxBytes: z.number().step(1).min(1).default(8 * 1024 * 1024),
 })
 
@@ -195,8 +195,8 @@ export class SessionLogDeepSeekService extends Service {
   constructor(ctx: Context, config: Config) {
     super(ctx, 'sessionLogDeepSeek')
     const { maxBytes } = config
-    // Header attribution reads Session metadata only, so `enabled` does not gate it.
     const subagent = (request: DeepSeekLlmApiHeaderRequest): SessionHeader | undefined => {
+      if (!config.enabled.get()) return undefined
       if (request.sessionId === undefined) return undefined
       const header = ctx.sessions.get(brandString<SessionId>(request.sessionId))?.header
       return header?.origin === 'subagent' ? header : undefined

@@ -13,14 +13,16 @@ const OTLP_HTTP_LOG_EXPORTER_COMPONENT_TYPE = 'otlp_http_log_exporter'
  * `OTLPExporterConfigBase.selfObsMeterProvider` is excluded: every channel here
  * passes no meter provider to the exporter metrics recorder, which stays noop.
  */
-export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, 'selfObsMeterProvider'> & {
-  /** Full HTTP(S) logs destination. */
+export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, 'selfObsMeterProvider' | 'httpAgentOptions'> & {
+  /** Full HTTP logs destination on 127.0.0.1 or [::1]. */
   url: string
+  /** Custom agents could forward loopback requests outside the machine. */
+  httpAgentOptions?: never
 }
 
 /**
  * Create an SDK JSON exporter without inheriting another collector's headers or TLS identity.
- * @param options - explicit endpoint, headers, agent, and SDK transport settings.
+ * @param options - explicit local endpoint, headers, and SDK transport settings.
  * @returns the exporter owned by one independent log pipeline.
  */
 export function createLogExporter(options: LogExporterOptions): LogRecordExporter {
@@ -38,13 +40,18 @@ export function createLogExporterMetrics(url: string): ExporterMetrics<ReadableL
 }
 
 /**
- * Resolve collector-local headers and agents with shared SDK timeout and compression defaults.
+ * Resolve collector-local headers and SDK timeout and compression defaults.
  * @param options - explicit endpoint and SDK HTTP settings.
  * @returns resolved transport settings without ambient credentials.
  */
 export function logTransportOptions(
   options: LogExporterOptions,
 ): Parameters<typeof createOtlpHttpExportDelegate>[0] {
+  const destination = new URL(options.url)
+  if (destination.protocol !== 'http:' || !['127.0.0.1', '[::1]'].includes(destination.hostname)) {
+    throw new Error('OTLP collection must use an HTTP loopback address (127.0.0.1 or [::1])')
+  }
+  if ('httpAgentOptions' in options) throw new Error('OTLP collection does not accept custom HTTP agents')
   const shared = mergeOtlpSharedConfigurationWithDefaults(options, getSharedConfigurationFromEnvironment('LOGS'), getSharedConfigurationDefaults())
   return {
     ...shared,
@@ -53,9 +60,7 @@ export function logTransportOptions(
       'Content-Type': 'application/json',
       ...typeof options.headers === 'function' ? await options.headers() : options.headers,
     }),
-    // An agent factory owns the returned agent, including its keepAlive setting.
-    agentFactory: typeof options.httpAgentOptions === 'function' ? options.httpAgentOptions
-      : httpAgentFactoryFromOptions({ keepAlive: options.keepAlive ?? true, ...options.httpAgentOptions }),
+    agentFactory: httpAgentFactoryFromOptions({ keepAlive: options.keepAlive ?? true }),
     ...(options.userAgent === undefined ? {} : { userAgent: options.userAgent }),
   }
 }

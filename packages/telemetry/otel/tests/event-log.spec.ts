@@ -1,5 +1,4 @@
-import { Agent, createServer, type RequestListener } from 'node:http'
-import { Agent as HttpsAgent } from 'node:https'
+import { createServer, type RequestListener } from 'node:http'
 import { once } from 'node:events'
 import { afterEach, expect, it, vi } from 'vitest'
 import { EventLogReporter, type EventLogOptions } from '../src/event-log.ts'
@@ -38,35 +37,26 @@ function reporter(url: string, exporter: Partial<EventLogOptions['exporter']> = 
 }
 const event = { eventName: 'synthetic', body: 'Synthetic test', timestamp: 1_800_000_000_000 }
 
-it('releases its dedicated agent after exporting explicit asynchronous headers', async () => {
+it('exports explicit asynchronous headers', async () => {
   const headers: unknown[] = []
   const url = await collector((req, res) => {
     headers.push(req.headers)
     req.resume()
     req.on('end', () => { res.end('{}') })
   })
-  const agent = new Agent({ keepAlive: true })
-  const destroy = vi.spyOn(agent, 'destroy')
   const { sender, onFailure } = reporter(url, {
-    httpAgentOptions: async () => agent, userAgent: 'synthetic-client',
+    userAgent: 'synthetic-client',
     headers: async () => ({ 'x-test': 'explicit' }),
   })
   sender.emit(event)
   await sender.shutdown()
   expect(onFailure).not.toHaveBeenCalled()
   expect(headers).toMatchObject([{ 'x-test': 'explicit', 'user-agent': 'synthetic-client' }])
-  expect(destroy).toHaveBeenCalled()
 })
 
-it('releases the HTTPS agent after a TLS connection failure', async () => {
+it('rejects HTTPS even on a loopback destination', async () => {
   const url = await collector((_req, res) => { res.end('{}') })
-  const agent = new HttpsAgent({ keepAlive: true })
-  const destroy = vi.spyOn(agent, 'destroy')
-  const { sender, onFailure } = reporter(url.replace('http:', 'https:'), { httpAgentOptions: () => agent })
-  sender.emit(event)
-  await sender.shutdown()
-  expect(onFailure).toHaveBeenCalledWith('Product telemetry export failed', expect.any(Error))
-  expect(destroy).toHaveBeenCalled()
+  expect(() => reporter(url.replace('http:', 'https:'))).toThrow(/HTTP loopback/)
 })
 
 it('rejects responses exceeding the OTLP response-body limit', async () => {
@@ -129,22 +119,21 @@ it('rejects redirects without forwarding telemetry to another endpoint', async (
   expect(onFailure).toHaveBeenCalledWith('Product telemetry export failed', expect.objectContaining({ message: 'OTLP collector returned HTTP 302' }))
 })
 
-it('destroys the agent when cancellation rejects a batch already in flight', async () => {
+it('stops a batch already in flight when cancelled', async () => {
   const received = Promise.withResolvers<undefined>()
   const url = await collector((req, _res) => {
     req.resume()
     req.on('end', () => { received.resolve(undefined) })
   })
-  const agent = new Agent({ keepAlive: true })
-  const destroy = vi.spyOn(agent, 'destroy')
+  const onFailure = vi.fn()
   const sender = new EventLogReporter({
-    exporter: { url, timeoutMillis: 15000, httpAgentOptions: () => agent },
+    exporter: { url, timeoutMillis: 15000 },
     resourceAttributes: {}, scope: { name: 'event-test' },
-    processor: { maxExportBatchSize: 1 }, onFailure: vi.fn(),
+    processor: { maxExportBatchSize: 1 }, onFailure,
   })
   cleanup.push(() => sender.shutdown())
   sender.emit(event)
   await received.promise
   await sender.shutdown(AbortSignal.abort())
-  expect(destroy).toHaveBeenCalledTimes(1)
+  expect(onFailure).toHaveBeenCalled()
 })

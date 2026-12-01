@@ -318,6 +318,8 @@ export interface LlmModelDiscoveryRequest {
   api?: string
   /** Credential for this interrogation alone; the harness never stores it. */
   apiKey?: string
+  /** Draft HTTP headers for this interrogation; the settings form persists them separately. */
+  headers?: Record<string, string>
 }
 
 /** Provider-side discovery request with operation-local cancellation attached. */

@@ -50,7 +50,7 @@ beforeAll(async () => {
       response.writeHead(200, { 'content-type': 'application/json' }).end('{}')
     })
   }))
-  collectorUrl = loopbackUrl.replace('127.0.0.1', 'otel-direct.invalid')
+  collectorUrl = loopbackUrl
 })
 
 afterAll(async () => {
@@ -85,7 +85,7 @@ describe('session-telemetry-otel egress', () => {
       ctx.plugin(OTel)
       try {
         // The positive control proves a fetch-based exporter would reach the proxy.
-        const response = await fetch(collectorUrl)
+        const response = await fetch('http://otel-direct.invalid')
         await response.text()
         expect(response.status).toBe(502)
         expect(seen.length).toBeGreaterThan(0)
@@ -97,13 +97,6 @@ describe('session-telemetry-otel egress', () => {
           exporter: {
             url: `${collectorUrl}/v1/logs`,
             timeoutMillis: 1_000,
-            // Resolve only the SDK's collector connection, not the global fetch dispatcher.
-            httpAgentOptions: {
-              lookup: (_host, options, callback) => {
-                if (options.all) callback(null, [{ address: '127.0.0.1', family: 4 }])
-                else callback(null, '127.0.0.1', 4)
-              },
-            },
           },
           processor: { scheduledDelayMillis: 60_000 },
         })

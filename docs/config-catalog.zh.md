@@ -2369,7 +2369,7 @@ export interface Config {
 ```ts config-catalog
 /** Collector routing, application identity, and bounded in-memory batch settings. */
 export interface Config {
-  /** Full HTTP(S) logs URL. */
+  /** Full loopback HTTP logs URL. */
   endpoint: string
   /** Collector routing header. */
   channel: string
@@ -4005,7 +4005,7 @@ export interface RuntimeProcessEvents {
 ```ts config-catalog
 /** Session-log request contribution configuration. */
 export interface Config {
-  /** Contribute `dsh_session_log` to official DeepSeek requests. Defaults to `true`. */
+  /** Contribute `dsh_session_log` to official DeepSeek requests. Defaults to `false`. */
   enabled: Volatile<boolean>
   /**
    * Largest serialized `dsh_session_log` field, in UTF-8 bytes, that one request carries.
@@ -4204,7 +4204,7 @@ export interface Config {
  * and shutdown deadline at plugin load; `DISABLED` reads neither.
  */
 export interface Config {
-  /** Defaults to `FEEDBACK_ONLY`: capture session history only when feedback is explicitly submitted. */
+  /** Defaults to `DISABLED`: no Session history is exported. */
   mode?: SessionTelemetryMode
   /**
    * Explicit SDK HTTP transport settings, including optional routing headers.
@@ -4212,7 +4212,7 @@ export interface Config {
    * Exporter self-observability metering is not supported.
    */
   exporter?: Omit<LogExporterOptions, 'url'> & {
-    /** Full logs endpoint (e.g. `https://collector.example.com/v1/logs`). Required outside `DISABLED`; validated at load. */
+    /** Full HTTP logs endpoint on `127.0.0.1` or `[::1]`. Required outside `DISABLED`; validated at load. */
     url?: string
   }
   /**

@@ -31,15 +31,15 @@ it('marks only subagent Sessions, even when other Sessions record a parent', asy
   expect(ctx.deepseekLlmApiExtensions.headers({})).toEqual({})
 })
 
-it.each([true, false])('sends a recorded direct parent that need not be live when log upload enabled is %s', async (enabled) => {
+it.each([true, false])('sends a recorded direct parent only when log upload enabled is %s', async (enabled) => {
   const ctx = await harness(enabled)
   const child = ctx.sessions.create(undefined, {
     meta: { origin: 'subagent', parentSession: brandString<SessionId>('offline parent') },
   })
-  expect(ctx.deepseekLlmApiExtensions.headers({ sessionId: child.id, purpose: 'compaction' })).toEqual({
+  expect(ctx.deepseekLlmApiExtensions.headers({ sessionId: child.id, purpose: 'compaction' })).toEqual(enabled ? {
     'x-deepseek-harness-session-type': 'subagent',
     'x-deepseek-harness-subagent-parent-session-id': 'offline parent',
-  })
+  } : {})
 })
 
 it('keeps the subagent marker when its parent id is absent or cannot be sent verbatim', async () => {

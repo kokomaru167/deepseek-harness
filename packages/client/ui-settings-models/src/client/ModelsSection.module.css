@@ -1074,6 +1074,13 @@
   color: var(--dsw-alias-label-primary);
 }
 
+.headerTextarea {
+  height: auto;
+  min-height: 84px;
+  padding: 7px 10px;
+  resize: vertical;
+}
+
 /* Enum pickers hold a handful of short options; a field-width dropdown reads
    as a text field the user is expected to fill. */
 select.input {

@@ -49,6 +49,8 @@ import type { ModelsOperations } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
+import { HeaderLinesEditor } from './HeaderLinesEditor.tsx'
+import { formatHeaderLines, parseHeaderLines } from './header-lines.ts'
 import { RetryPolicyEditor, retryPolicyDefaults, retryPolicyFailure } from './RetryPolicyEditor.tsx'
 import { NetworkRouteEditor, routeOf } from './NetworkRouteEditor.tsx'
 import styles from './ModelsSection.module.css'
@@ -214,6 +216,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   })
   // Undefined is untouched; strings hold new input and a reference stages removal.
   const [keyDraft, setKeyDraft] = useState<string | { readonly ref: string; readonly removed?: true }>()
+  const [headersText, setHeadersText] = useState(() => formatHeaderLines(
+    schema.getPath(namespace.value, [...settingsPath, 'headers']),
+  ))
   const keyText = typeof keyDraft === 'string' ? keyDraft : ''
   const keyRemoval = typeof keyDraft === 'object' ? keyDraft : undefined
   const [busy, setBusy] = useState(false)
@@ -302,6 +307,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   // as "no key supplied" rather than as a key — that is how a card whose
   // provider already has a stored key is edited without re-entering it.
   const keyValue = keyText.trim()
+  const parsedHeaders = parseHeaderLines(headersText)
   // A route whose protocol cannot authenticate without a key needs a key reference or a typed key.
   const protocolNeedsKeyHere = layout === 'pi-ai' && protocolNeedsKey(probeApi)
     && stringAt(draft, 'apiKeyEnv') === undefined && stringAt(fallback, 'apiKeyEnv') === undefined
@@ -323,6 +329,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     ...probeBaseURL === undefined ? {} : { baseURL: probeBaseURL },
     ...probeApi === undefined ? {} : { api: probeApi },
     ...keyValue.length === 0 ? {} : { apiKey: keyValue },
+    ...!parsedHeaders.ok ? {} : { headers: parsedHeaders.headers },
     ...probeRoute === undefined ? {} : { networkRoute: probeRoute },
   }
   /**
@@ -332,6 +339,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
    * outside the card. Ops name only the fields this card can see.
    */
   const applyOnce = async (): Promise<string | undefined> => {
+    if (layout === 'pi-ai' && !parsedHeaders.ok) return t('additionalHeadersInvalid')
     const ns = namespace.ns
     // Removing a catalog route's conventional reference restores native auth.
     // Other aliases and custom routes keep their named environment fallback.
@@ -559,18 +567,34 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     reasoningLevelsOnly={reasoning.levelsOnly}
                     defaultInput={Array.isArray(defaultInput) ? defaultInput : undefined}
                     probe={probe}
-                    probeBlocked={keyRemoval !== undefined ? 'keyRemovePending' : shownKeyFailure}
+                    probeBlocked={keyRemoval !== undefined ? 'keyRemovePending'
+                      : !parsedHeaders.ok ? 'additionalHeadersInvalid' : shownKeyFailure}
                     operations={operations}
                     onBusyChange={setListBusy}
                   />
                 )}
               <FoldSection title={t('customized')} open={customizedOpen} onToggle={setCustomizedOpen}>
+                {family === 'pi-ai' ? <HeaderLinesEditor
+                  value={headersText}
+                  onChange={(value) => {
+                    setHeadersText(value)
+                    const parsed = parseHeaderLines(value)
+                    if (!parsed.ok) return
+                    setDraft(current => Object.keys(parsed.headers).length === 0
+                      && schema.getPath(namespace.base, [...settingsPath, 'headers']) === undefined
+                      ? schema.deletePath(current, ['headers'])
+                      : schema.setPath(current, ['headers'], parsed.headers))
+                  }}
+                  disabled={disabled}
+                  invalid={!parsedHeaders.ok}
+                  t={t}
+                /> : null}
                 <NetworkRouteEditor
                   value={schema.getPath(draft, ['networkRoute'])}
                   t={t} disabled={disabled} inherit="environment"
-                  onChange={value => setDraft(current => value === undefined
+                  onChange={(value) => { setDraft(current => value === undefined
                     ? schema.deletePath(current, ['networkRoute'])
-                    : schema.setPath(current, ['networkRoute'], value))}
+                    : schema.setPath(current, ['networkRoute'], value)) }}
                 />
                 {/* The name and the protocol are the create card's two remaining
                     profile fields; a route the adapter ships defaults both from
@@ -694,9 +718,10 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
         onCancel={() => { props.onClose(false) }}
         onSubmit={() => {
           if ((props.credentialOnly !== true && modelFailure !== undefined)
-            || retryFailure !== undefined || shownKeyFailure !== undefined) {
+            || retryFailure !== undefined || shownKeyFailure !== undefined
+            || (layout === 'pi-ai' && !parsedHeaders.ok)) {
             // The retry fields sit in a fold that may be closed; the model list unfolds its own rows.
-            if (retryFailure !== undefined) setCustomizedOpen(true)
+            if (retryFailure !== undefined || !parsedHeaders.ok) setCustomizedOpen(true)
             setRefused({ attempt: refused.attempt + 1, keyMissing: protocolKeyMissing })
             return
           }

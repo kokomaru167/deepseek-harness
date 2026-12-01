@@ -376,7 +376,8 @@ export async function discoverModels(
   const apiKey = supplied === undefined ? undefined : usableProbeKey(supplied)
   let response: Response
   try {
-    const headers = new Headers(stored?.headers === undefined ? undefined : Object.entries(stored.headers))
+    const configuredHeaders = request.headers ?? stored?.headers
+    const headers = new Headers(configuredHeaders === undefined ? undefined : Object.entries(configuredHeaders))
     headers.set('accept', 'application/json')
     if (api === 'anthropic-messages') {
       headers.set('anthropic-version', ANTHROPIC_VERSION)

@@ -785,6 +785,8 @@ interface LlmModelDiscoveryRequest {
   api?: string
   /** Credential for this interrogation alone; the harness never stores it. */
   apiKey?: string
+  /** Draft HTTP headers for this interrogation; the settings form persists them separately. */
+  headers?: Record<string, string>
 }
 ```
 
@@ -1113,7 +1115,7 @@ registerModelDiscovery( settingsNs: string, discover: ( request: LlmModelDiscove
  * writes settings or credentials — the caller owns both, and the reply is
  * candidate metadata a surface may offer for adoption.
  * @param settingsNs - namespace whose registered discovery serves this draft.
- * @param request - the endpoint, protocol, and one-shot credential to use.
+ * @param request - the endpoint, protocol, draft headers, and one-shot credential to use.
  * @param signal - caller cancellation.
  * @returns the advertised models, deduplicated in endpoint order.
  */

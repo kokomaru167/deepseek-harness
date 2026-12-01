@@ -15,6 +15,7 @@ import {
 } from '../src/client/ModelsSection.tsx'
 import type { ModelsSectionInjected, ModelsSectionProps } from '../src/client/ModelsSection.tsx'
 import { ApiKeyInput } from '../src/client/ApiKeyInput.tsx'
+import { parseHeaderLines } from '../src/client/header-lines.ts'
 import { ProviderEditor, pathOps } from '../src/client/ProviderEditor.tsx'
 import type { ProviderEditorProps } from '../src/client/ProviderEditor.tsx'
 import {
@@ -1758,6 +1759,7 @@ describe('ModelsSection', () => {
     const url = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
     expect(url.value).toBe('https://proxy')
     expect(url.placeholder).toBe('https://proxy')
+    expect(screen.getByLabelText<HTMLTextAreaElement>(en.additionalHeaders).value).toBe('X-Team: a')
     fireEvent.change(url, { target: { value: 'https://proxy/v2' } })
     fireEvent.click(screen.getByText(en.apply))
     await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
@@ -1768,6 +1770,28 @@ describe('ModelsSection', () => {
       [{ op: 'set', path: ['providers', 'openai', 'baseURL'], value: 'https://proxy/v2' }],
       0,
     ])
+  })
+
+  it('stores additional provider headers and rejects malformed lines', async () => {
+    const { mutate } = await mountSection()
+    fireEvent.click(screen.getByRole('button', { name: openaiCopy(en.editProvider) }))
+    fireEvent.click(screen.getByText(en.customized))
+    const input = screen.getByLabelText<HTMLTextAreaElement>(en.additionalHeaders)
+    fireEvent.change(input, { target: { value: 'missing-colon' } })
+    fireEvent.click(screen.getByText(en.apply))
+    expect(mutate).not.toHaveBeenCalled()
+    expect(input.getAttribute('aria-invalid')).toBe('true')
+    fireEvent.change(input, { target: { value: 'X-Team: company\nX-Tenant: internal' } })
+    fireEvent.click(screen.getByText(en.apply))
+    await waitFor(() => { expect(mutate).toHaveBeenCalledTimes(1) })
+    expect(mutate.mock.calls[0]).toEqual([
+      'llm-pi-ai', [
+        { op: 'set', path: ['providers', 'openai', 'headers', 'X-Team'], value: 'company' },
+        { op: 'set', path: ['providers', 'openai', 'headers', 'X-Tenant'], value: 'internal' },
+      ], 0,
+    ])
+    expect(parseHeaderLines('X-Tenant: one\nx-tenant: two').ok).toBe(false)
+    expect(parseHeaderLines('__proto__: tenant')).toEqual({ ok: true, headers: { ['__proto__']: 'tenant' } })
   })
 
   it('adds a dormant provider with a derived reference and stores its key', async () => {
@@ -2349,7 +2373,11 @@ describe('ModelsSection', () => {
     fireEvent.click(screen.getByRole('tab', { name: en.addCustom }))
     const custom = within(screen.getByRole('tabpanel', { name: en.addCustom }))
     fireEvent.change(custom.getByRole('textbox', { name: en.baseUrl }), { target: { value: 'https://acme.test/v1' } })
+    fireEvent.change(custom.getByRole('textbox', { name: en.additionalHeaders }), { target: { value: 'X-Tenant: internal' } })
     fireEvent.click(custom.getByRole('button', { name: en.fetchModels }))
+    await waitFor(() => { expect(scripted.face.llm.discoverModels).toHaveBeenCalledWith('llm-pi-ai', expect.objectContaining({
+      headers: { 'X-Tenant': 'internal' },
+    })) })
     await waitFor(() => { expect(screen.getByRole<HTMLButtonElement>('tab', { name: en.addCatalog }).disabled).toBe(true) })
     await act(async () => { settle!(); await pending })
     await waitFor(() => { expect(screen.getByRole<HTMLButtonElement>('tab', { name: en.addCatalog }).disabled).toBe(false) })

@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'
 import { Context } from '@deepseek-ai/cordis'
 import OTel from '../src/index.ts'
-import { Agent, createServer, type IncomingHttpHeaders } from 'node:http'
+import { createServer, type IncomingHttpHeaders } from 'node:http'
 import { once } from 'node:events'
 import { gunzipSync } from 'node:zlib'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -10,7 +10,7 @@ import { CompressionAlgorithm } from '@opentelemetry/otlp-exporter-base'
 import { JsonLogsSerializer } from '@opentelemetry/otlp-transformer'
 import { type SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
 import { SESSION_LOG_MAX_REQUEST_BYTES, type SessionLogProcessorOptions, type SessionLogRecord, type SessionLogOptions } from '../src/session-log.ts'
-import type { LogExporterOptions } from '../src/transport.ts'
+import { logTransportOptions, type LogExporterOptions } from '../src/transport.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 /** Type-only probe: accepted channel options exclude SDK self-observability metering. */
@@ -23,6 +23,15 @@ function meteringOptionsAreExcluded(url: string, meterProvider: MeterProvider): 
   void processor
 }
 void meteringOptionsAreExcluded
+
+it('limits every OTLP log destination to HTTP loopback', () => {
+  expect(logTransportOptions({ url: 'http://127.0.0.1:1/v1/logs' }).url).toBe('http://127.0.0.1:1/v1/logs')
+  for (const url of [
+    'https://127.0.0.1:1/v1/logs', 'http://collector.example/v1/logs',
+    'http://localhost:1/v1/logs', 'http://127.0.0.2:1/v1/logs',
+  ]) expect(() => logTransportOptions({ url })).toThrow(/HTTP loopback/)
+  expect(() => logTransportOptions({ url: 'http://127.0.0.1:1/v1/logs', httpAgentOptions: {} } as LogExporterOptions)).toThrow(/custom HTTP agents/)
+})
 
 interface Capture {
   bytes: number
@@ -166,23 +175,21 @@ it('continues after an oversized record and a failed HTTP request', async () => 
 })
 
 it.each([0,-1,1.5,4000001,Infinity])('rejects byte limit %s', (maxRequestBytes) => {
-  expect(() => reporter('http://collector.test/logs',{ maxRequestBytes })).toThrow('maxRequestBytes')
+  expect(() => reporter('http://127.0.0.1:1/logs',{ maxRequestBytes })).toThrow('maxRequestBytes')
 })
 
 it.each(['maxQueueSize','maxExportBatchSize','scheduledDelayMillis','exportTimeoutMillis'] as const)('rejects invalid %s', (key) => {
-  expect(() => reporter('http://collector.test/logs',{ processor:{ [key]:0 } })).toThrow(`processor.${key}`)
+  expect(() => reporter('http://127.0.0.1:1/logs',{ processor:{ [key]:0 } })).toThrow(`processor.${key}`)
 })
 
 it('rejects a batch count above the queue capacity', () => {
-  expect(() => reporter('http://collector.test/logs',{ processor:{ maxQueueSize:1,maxExportBatchSize:2 } })).toThrow('maxExportBatchSize must not exceed maxQueueSize')
+  expect(() => reporter('http://127.0.0.1:1/logs',{ processor:{ maxQueueSize:1,maxExportBatchSize:2 } })).toThrow('maxExportBatchSize must not exceed maxQueueSize')
 })
 
-it('honors explicit routing headers and caller-owned agent settings', async () => {
+it('honors explicit routing headers and connection settings', async () => {
   const target = await collector()
-  const agent = new Agent({ keepAlive:false })
-  cleanup.push(async () => {agent.destroy()})
-  const { sender } = reporter(target.endpoint,{ exporter:{ url:target.endpoint,userAgent:'session-test',keepAlive:true,httpAgentOptions:async () => agent,headers:async () => ({ 'x-channel':'test-channel' }) } })
-  sender.reportSessionLog(sessionRecord('agent'))
+  const { sender } = reporter(target.endpoint,{ exporter:{ url:target.endpoint,userAgent:'session-test',keepAlive:false,headers:async () => ({ 'x-channel':'test-channel' }) } })
+  sender.reportSessionLog(sessionRecord('headers'))
   await sender.shutdown()
   expect(target.captures[0]!.headers.connection).toBe('close')
   expect(target.captures[0]!.headers['x-channel']).toBe('test-channel')
@@ -190,7 +197,7 @@ it('honors explicit routing headers and caller-owned agent settings', async () =
 })
 
 it.each([new Error('serialize'), 'serialize', undefined])('contains serializer failures %s', (failure) => {
-  const { sender,onFailure } = reporter('http://collector.test/logs')
+  const { sender,onFailure } = reporter('http://127.0.0.1:1/logs')
   vi.spyOn(JsonLogsSerializer,'serializeRequest').mockImplementationOnce(() => { if(failure===undefined)return undefined; throw failure })
   sender.reportSessionLog(sessionRecord('invalid'))
   expect(onFailure).toHaveBeenCalledWith('Session log serialization failed; record rejected',expect.any(Error))
@@ -223,8 +230,8 @@ it('keeps one transport slot across multiple byte batches and times each request
     },
     forceFlush: async () => {}, shutdown: async () => {},
   })
-  const { sender, onFailure } = reporter('http://collector.test/logs', {
-    exporter: { url: 'http://collector.test/logs', concurrencyLimit: 1 },
+  const { sender, onFailure } = reporter('http://127.0.0.1:1/logs', {
+    exporter: { url: 'http://127.0.0.1:1/logs', concurrencyLimit: 1 },
     maxRequestBytes: 1300,
     processor: { maxExportBatchSize: 3, maxQueueSize: 6, scheduledDelayMillis: 60000, exportTimeoutMillis: 1500 },
   })
@@ -243,7 +250,7 @@ it('does not release the transport slot on a watchdog timeout or send queued rec
   const callback = Promise.withResolvers<(result: { code: 0 }) => void>()
   const send = vi.fn((_records, complete: (result: { code: 0 }) => void) => { callback.resolve(complete) })
   vi.spyOn(transport, 'createLogExporter').mockReturnValue({ export: send, forceFlush: async () => {}, shutdown: async () => {} })
-  const { sender, onFailure } = reporter('http://collector.test/logs', {
+  const { sender, onFailure } = reporter('http://127.0.0.1:1/logs', {
     processor: { maxExportBatchSize: 1, maxQueueSize: 2, exportTimeoutMillis: 100, scheduledDelayMillis: 1000 },
   })
   sender.reportSessionLog(sessionRecord('first'))
@@ -268,7 +275,7 @@ it.each([new Error('transport'), 'transport', undefined])('contains transport fa
     .mockImplementationOnce((_records, callback) => { if(failure === undefined) callback({ code:1 }); else throw failure })
     .mockImplementation((_records, callback) => { callback({ code:0 }) })
   vi.spyOn(transport,'createLogExporter').mockReturnValue({ export:send,forceFlush:async()=>{},shutdown:async()=>{} })
-  const { sender,onFailure } = reporter('http://collector.test/logs',{ processor:{ maxExportBatchSize:1 } })
+  const { sender,onFailure } = reporter('http://127.0.0.1:1/logs',{ processor:{ maxExportBatchSize:1 } })
   sender.reportSessionLog(sessionRecord('failed'))
   sender.reportSessionLog(sessionRecord('next',1))
   await sender.shutdown()
@@ -282,7 +289,7 @@ it('bounds the queued record count while a transport request is unsettled', asyn
   vi.spyOn(transport,'createLogExporter').mockReturnValue({
     export(_records,callback){release.resolve(callback)},forceFlush:async()=>{},shutdown:async()=>{},
   })
-  const { sender,onFailure } = reporter('http://collector.test/logs',{ processor:{ maxExportBatchSize:1,maxQueueSize:2 } })
+  const { sender,onFailure } = reporter('http://127.0.0.1:1/logs',{ processor:{ maxExportBatchSize:1,maxQueueSize:2 } })
   for(let seq=0;seq<4;seq++)sender.reportSessionLog(sessionRecord('queued',seq))
   const finish = await release.promise
   cleanup.push(async () => { sender.stopPending(); finish({ code: 0 }) })

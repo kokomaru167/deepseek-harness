@@ -2782,7 +2782,7 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
       {
         signature: 'async discoverModels( settingsNs: string, request: LlmModelDiscoveryRequest, signal?: AbortSignal, ): Promise<LlmDiscoveredModel[]>',
         description: 'Interrogate one provider endpoint for the models it advertises. The request describes a draft, not a stored route, so nothing here reads or writes settings or credentials — the caller owns both, and the reply is candidate metadata a surface may offer for adoption.',
-        parameters: [{ name: 'settingsNs', description: 'namespace whose registered discovery serves this draft.' }, { name: 'request', description: 'the endpoint, protocol, and one-shot credential to use.' }, { name: 'signal', description: 'caller cancellation.' }],
+        parameters: [{ name: 'settingsNs', description: 'namespace whose registered discovery serves this draft.' }, { name: 'request', description: 'the endpoint, protocol, draft headers, and one-shot credential to use.' }, { name: 'signal', description: 'caller cancellation.' }],
         returns: 'the advertised models, deduplicated in endpoint order.',
       },
       {
@@ -9298,7 +9298,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LlmModelDiscoveryRequest',
-    declaration: 'export interface LlmModelDiscoveryRequest {\n    networkRoute?: NetworkRouteSelection;\n    provider?: string;\n    baseURL?: string;\n    api?: string;\n    apiKey?: string;\n}',
+    declaration: 'export interface LlmModelDiscoveryRequest {\n    networkRoute?: NetworkRouteSelection;\n    provider?: string;\n    baseURL?: string;\n    api?: string;\n    apiKey?: string;\n    headers?: Record<string, string>;\n}',
   },
   {
     name: 'LlmModelInfo',
@@ -9346,7 +9346,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'LogExporterOptions',
-    declaration: 'export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, \'selfObsMeterProvider\'> & {\n    url: string;\n};',
+    declaration: 'export type LogExporterOptions = Omit<OTLPExporterNodeConfigBase, \'selfObsMeterProvider\' | \'httpAgentOptions\'> & {\n    url: string;\n    httpAgentOptions?: never;\n};',
   },
   {
     name: 'LspHover',

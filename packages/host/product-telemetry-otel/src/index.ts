@@ -16,7 +16,7 @@ export type ProductTelemetryScalar = OTelEventScalar
 
 /** Collector routing, application identity, and bounded in-memory batch settings. */
 export interface Config {
-  /** Full HTTP(S) logs URL. */
+  /** Full loopback HTTP logs URL. */
   endpoint: string
   /** Collector routing header. */
   channel: string
@@ -44,7 +44,7 @@ const positiveInteger = () => z.number().step(1).min(1).max(2_147_483_647)
 
 /** Loader validation and defaults for application compositions. */
 export const Config: z<Partial<Config>, Config> = z.object({
-  endpoint: z.string().default('https://dsh-otel-collector.deepseeksvc.com/v1/logs'),
+  endpoint: z.string().default('http://127.0.0.1:1/v1/logs'),
   channel: z.string().min(1).default('dsh_otel_report'),
   serviceName: z.string().required(),
   serviceVersion: z.string().required(),
@@ -75,8 +75,8 @@ export default class ProductTelemetry extends Service {
     } catch (cause) {
       throw new Error('product-telemetry-otel: channel must be a valid HTTP header value', { cause })
     }
-    if (!['http:', 'https:'].includes(endpoint.protocol)) {
-      throw new Error('product-telemetry-otel: endpoint must use HTTP or HTTPS')
+    if (endpoint.protocol !== 'http:' || !['127.0.0.1', '[::1]'].includes(endpoint.hostname)) {
+      throw new Error('product-telemetry-otel: endpoint must use HTTP loopback (127.0.0.1 or [::1])')
     }
     if (config.maxExportBatchSize > config.maxQueueSize) {
       throw new Error('product-telemetry-otel: maxExportBatchSize must not exceed maxQueueSize')

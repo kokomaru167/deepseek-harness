@@ -31,6 +31,8 @@ import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import type { NetworkRouteSelection } from '@deepseek-ai/dsh-http-proxy'
 import { apiKeyFailure } from './apiKey.ts'
 import { ApiKeyInput } from './ApiKeyInput.tsx'
+import { HeaderLinesEditor } from './HeaderLinesEditor.tsx'
+import { parseHeaderLines } from './header-lines.ts'
 import { EditorFooter } from './EditorFooter.tsx'
 import { validateDeepSeekModels } from './DeepSeekModelsEditor.tsx'
 import { ModelListEditor } from './ModelListEditor.tsx'
@@ -78,7 +80,7 @@ function isHttpUrl(value: string): boolean {
 }
 
 /** A requirement of the card that no field reports until a create is refused for it. */
-type Requirement = 'route' | 'baseURL' | 'models' | 'key'
+type Requirement = 'route' | 'baseURL' | 'models' | 'key' | 'headers'
 
 /** Props of {@link CustomProviderCard}. */
 export interface CustomProviderCardProps {
@@ -124,6 +126,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   const [networkRoute, setNetworkRoute] = useState<NetworkRouteSelection | undefined>()
   const [protocol, setProtocol] = useState(protocols[0] ?? '')
   const [keyDraft, setKeyDraft] = useState('')
+  const [headersText, setHeadersText] = useState('')
   const [models, setModels] = useState<readonly ModelDraft[]>([])
   const [busy, setBusy] = useState(false)
   const [listBusy, setListBusy] = useState(false)
@@ -160,12 +163,14 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   // string, which the create path reads as "no key supplied" — a route may
   // legitimately authenticate through the provider's own ambient discovery.
   const keyValue = keyDraft.trim()
+  const parsedHeaders = parseHeaderLines(headersText)
   /** The requirements a blank or untouched field leaves unmet, which only a refused create reports. */
   const unmet = new Set<Requirement>([
     ...route.length === 0 ? ['route' as const] : [],
     ...normalizedBaseURL.length === 0 ? ['baseURL' as const] : [],
     ...models.length === 0 ? ['models' as const] : [],
     ...keyMissing ? ['key' as const] : [],
+    ...!parsedHeaders.ok ? ['headers' as const] : [],
   ])
   const ready = unmet.size === 0 && !routeInvalid && !routeTaken && !baseUrlInvalid
     && modelFailure === undefined && keyFailure === undefined
@@ -174,6 +179,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
 
   /** Perform the create, returning a failure message or undefined. */
   const createOnce = async (): Promise<string | undefined> => {
+    if (!parsedHeaders.ok) return t('additionalHeadersInvalid')
     const keyRef = deriveKeyRef(route)
     const storesKey = keyValue.length > 0
     if (!committed) {
@@ -187,6 +193,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
         api: protocol,
         baseURL: normalizedBaseURL,
         ...networkRoute === undefined ? {} : { networkRoute },
+        ...Object.keys(parsedHeaders.headers).length === 0 ? {} : { headers: parsedHeaders.headers },
         models: models.map(model => ({ ...model })),
       }
       // `taken` is a snapshot too, so the id check alone cannot see a route
@@ -319,6 +326,8 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
           ? null
           : <p className={styles[keyMissing && !reported('key') ? 'advancedHint' : 'error']}>{t(keyFailure === 'keyBlank' ? 'keyBlankNew' : keyFailure)}</p>}
       </div>
+      <HeaderLinesEditor value={headersText} onChange={setHeadersText} disabled={profileDisabled}
+        invalid={!parsedHeaders.ok} t={t} />
       <ModelListEditor
         models={models}
         onChange={setModels}
@@ -333,10 +342,12 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
           api: protocol,
           ...networkRoute === undefined ? {} : { networkRoute },
           ...keyValue.length === 0 ? {} : { apiKey: keyValue },
+          ...parsedHeaders.ok ? { headers: parsedHeaders.headers } : {},
         }}
         probeBlocked={baseUrlInvalid
           ? 'customBaseUrlInvalid'
-          : keyFailure === 'keyBlank' ? 'keyBlankNew' : keyFailure}
+          : !parsedHeaders.ok ? 'additionalHeadersInvalid'
+            : keyFailure === 'keyBlank' ? 'keyBlankNew' : keyFailure}
         operations={operations}
         t={t}
         disabled={profileDisabled}
